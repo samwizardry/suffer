@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "suffer",
+  "version-semver": "0.1.0",
+  "default-features": [],
+  "dependencies": [
+    "fmt"
+  ],
+  "features": {
+    "client": {
+      "description": "Client dependencies.",
+      "dependencies": [
+        "sdl3"
+      ]
+    }
+  }
+}

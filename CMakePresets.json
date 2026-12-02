@@ -1,0 +1,192 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "installDir": "${sourceDir}/out/install/${presetName}",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "CMAKE_DISABLE_PRECOMPILE_HEADERS": "OFF"
+      }
+    },
+    {
+      "name": "windows-base",
+      "hidden": true,
+      "inherits": "base",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl.exe",
+        "CMAKE_CXX_COMPILER": "cl.exe"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "linux-base",
+      "hidden": true,
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "headless-base",
+      "hidden": true,
+      "cacheVariables": {
+        "SUFFER_BUILD_CLIENT": "OFF",
+        "SUFFER_BUILD_EDITOR": "OFF",
+        "VCPKG_MANIFEST_FEATURES": ""
+      }
+    },
+    {
+      "name": "client-base",
+      "hidden": true,
+      "cacheVariables": {
+        "SUFFER_BUILD_CLIENT": "ON",
+        "SUFFER_BUILD_EDITOR": "OFF",
+        "VCPKG_MANIFEST_FEATURES": "client"
+      }
+    },
+    {
+      "name": "editor-base",
+      "hidden": true,
+      "cacheVariables": {
+        "SUFFER_BUILD_CLIENT": "ON",
+        "SUFFER_BUILD_EDITOR": "ON",
+        "VCPKG_MANIFEST_FEATURES": "client"
+      }
+    },
+
+    {
+      "name": "win-x64-headless-debug",
+      "displayName": "Win x64 Headless (Debug)",
+      "inherits": [ "windows-base", "headless-base" ],
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "win-x64-headless-release",
+      "displayName": "Win x64 Headless (Release)",
+      "inherits": [ "windows-base", "headless-base" ],
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "win-x64-client-debug",
+      "displayName": "Win x64 Client (Debug)",
+      "inherits": [ "windows-base", "client-base" ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "SUFFER_RHI_D3D11": "ON",
+        "SUFFER_RHI_OPENGL": "ON"
+      }
+    },
+    {
+      "name": "win-x64-client-release",
+      "displayName": "Win x64 Client (Release)",
+      "inherits": [ "windows-base", "client-base" ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "win-x64-editor-debug",
+      "displayName": "Win x64 Editor (Debug)",
+      "inherits": [ "windows-base", "editor-base" ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "SUFFER_RHI_D3D11": "ON",
+        "SUFFER_RHI_OPENGL": "ON"
+      }
+    },
+    {
+      "name": "win-x64-editor-release",
+      "displayName": "Win x64 Editor (Release)",
+      "inherits": [ "windows-base", "editor-base" ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "linux-x64-headless-debug",
+      "displayName": "Linux x64 Headless (Debug)",
+      "inherits": [ "linux-base", "headless-base" ],
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "linux-x64-headless-release",
+      "displayName": "Linux x64 Headless (Release)",
+      "inherits": [ "linux-base", "headless-base" ],
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "linux-x64-client-debug",
+      "displayName": "Linux x64 Client (Debug)",
+      "inherits": [ "linux-base", "client-base" ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "SUFFER_RHI_D3D11": "OFF",
+        "SUFFER_RHI_OPENGL": "ON"
+      }
+    },
+    {
+      "name": "linux-x64-client-release",
+      "displayName": "Linux x64 Client (Release)",
+      "inherits": [ "linux-base", "client-base" ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "win-x64-headless-debug",
+      "configurePreset": "win-x64-headless-debug"
+    },
+    {
+      "name": "win-x64-headless-release",
+      "configurePreset": "win-x64-headless-release"
+    },
+    {
+      "name": "win-x64-client-debug",
+      "configurePreset": "win-x64-client-debug"
+    },
+    {
+      "name": "win-x64-client-release",
+      "configurePreset": "win-x64-client-release"
+    },
+    {
+      "name": "win-x64-editor-debug",
+      "configurePreset": "win-x64-editor-debug"
+    },
+    {
+      "name": "win-x64-editor-release",
+      "configurePreset": "win-x64-editor-release"
+    },
+    {
+      "name": "linux-x64-headless-debug",
+      "configurePreset": "linux-x64-headless-debug"
+    },
+    {
+      "name": "linux-x64-headless-release",
+      "configurePreset": "linux-x64-headless-release"
+    },
+    {
+      "name": "linux-x64-client-debug",
+      "configurePreset": "linux-x64-client-debug"
+    },
+    {
+      "name": "linux-x64-client-release",
+      "configurePreset": "linux-x64-client-release"
+    }
+  ]
+}
