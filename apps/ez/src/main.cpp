@@ -36,7 +36,7 @@ int main()
         return 1;
     }
 
-    auto device = rhi::opengl::CreateGLGraphicsDevice(*window);
+    auto device = rhi::opengl::CreateGLGraphicsDevice(window->GetGLContext());
     if (!device)
     {
         core::Log::Info("Failed to initialize graphics device.");
@@ -61,19 +61,19 @@ int main()
     auto vb = device->CreateBuffer(bd, vertices);
 
     // SHADER
-    const char* vsSource = "#version 330 core\n"
+    std::string_view vsSource = "#version 330 core\n"
         "layout (location = 0) in vec3 aPos;\n"
         "void main()\n"
         "{\n"
         "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-        "}\0";
+        "}";
 
-    const char* psSource = "#version 330 core\n"
+    std::string_view psSource = "#version 330 core\n"
         "out vec4 FragColor;\n"
         "void main()\n"
         "{\n"
         "FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
-        "}\0";
+        "}";
 
     rhi::ShaderDesc sd;
 

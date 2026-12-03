@@ -22,7 +22,7 @@ public:
     GLBuffer(GLBuffer&&) = delete;
     GLBuffer& operator=(GLBuffer&&) = delete;
 
-    [[nodiscard]] uint32_t GetNative() const { return m_Native; }
+    [[nodiscard]] uint32_t GetNative() const noexcept { return m_Native; }
 
 private:
     GLBuffer();

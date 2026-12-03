@@ -22,7 +22,7 @@ public:
     GLInputLayout(GLInputLayout&&) = delete;
     GLInputLayout& operator=(GLInputLayout&&) = delete;
 
-    [[nodiscard]] uint32_t GetNative() const { return m_Native; }
+    [[nodiscard]] uint32_t GetNative() const noexcept { return m_Native; }
 
 private:
     GLInputLayout();

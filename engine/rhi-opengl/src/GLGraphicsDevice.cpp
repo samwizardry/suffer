@@ -13,9 +13,8 @@
 
 namespace suffer::rhi::opengl {
 
-std::unique_ptr<GLGraphicsDevice> GLGraphicsDevice::Create(const suffer::platform::IWindow& window)
+std::unique_ptr<GLGraphicsDevice> GLGraphicsDevice::Create(suffer::platform::IGLContext* context)
 {
-    platform::IGLContext* context = window.GetGLContext();
     if (!context)
     {
         suffer::core::Log::Info("IGLContext was null.");
@@ -42,7 +41,7 @@ bool GLGraphicsDevice::Init()
     return true;
 }
 
-GLGraphicsDevice::GLGraphicsDevice(platform::IGLContext& context)
+GLGraphicsDevice::GLGraphicsDevice(suffer::platform::IGLContext& context)
     : m_Context{ context }
 {
 }
@@ -73,7 +72,7 @@ std::unique_ptr<IBuffer> GLGraphicsDevice::CreateBuffer(const BufferDesc& desc, 
     return GLBuffer::Create(desc, data);
 }
 
-std::unique_ptr<IShader> GLGraphicsDevice::CreateShader(const ShaderDesc& desc, const char* vsSource, const char* psSource)
+std::unique_ptr<IShader> GLGraphicsDevice::CreateShader(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource)
 {
     return GLShader::Create(desc, vsSource, psSource);
 }
@@ -120,9 +119,9 @@ void GLGraphicsDevice::Draw(uint32_t count)
     glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(count));
 }
 
-std::unique_ptr<IGraphicsDevice> CreateGLGraphicsDevice(const suffer::platform::IWindow& window)
+std::unique_ptr<IGraphicsDevice> CreateGLGraphicsDevice(suffer::platform::IGLContext* context)
 {
-    return GLGraphicsDevice::Create(window);
+    return GLGraphicsDevice::Create(context);
 }
 
 }

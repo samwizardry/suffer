@@ -2,6 +2,7 @@
 
 // std
 #include <memory>
+#include <string_view>
 
 // current target
 #include "RHI.h"
@@ -27,7 +28,7 @@ public:
     // Resource creation
     [[nodiscard]] virtual std::unique_ptr<IInputLayout> CreateInputLayout() = 0;
     [[nodiscard]] virtual std::unique_ptr<IBuffer> CreateBuffer(const BufferDesc& desc, const void* data) = 0;
-    [[nodiscard]] virtual std::unique_ptr<IShader> CreateShader(const ShaderDesc& desc, const char* vsSource, const char* psSource) = 0;
+    [[nodiscard]] virtual std::unique_ptr<IShader> CreateShader(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource) = 0;
 
     // Resource set
     virtual void SetInputLayout(const IInputLayout& inputLayout) = 0;

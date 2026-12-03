@@ -21,7 +21,7 @@ public:
     SDLWindow& operator=(SDLWindow&&) = delete;
 
     [[nodiscard]] const WindowHandle& GetWindowHandle() const noexcept override { return m_WindowHandle; }
-    [[nodiscard]] IGLContext* GetGLContext() const noexcept override { return m_GLContext.get(); }
+    [[nodiscard]] IGLContext* GetGLContext() noexcept override { return m_GLContext.get(); }
 
     [[nodiscard]] bool ShouldClose() const noexcept override { return m_ShouldClose; }
 

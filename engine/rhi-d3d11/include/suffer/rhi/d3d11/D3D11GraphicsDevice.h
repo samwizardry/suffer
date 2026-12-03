@@ -8,6 +8,6 @@
 
 namespace suffer::rhi::d3d11 {
 
-std::unique_ptr<IGraphicsDevice> CreateD3D11GraphicsDevice();
+[[nodiscard]] std::unique_ptr<IGraphicsDevice> CreateD3D11GraphicsDevice();
 
 }

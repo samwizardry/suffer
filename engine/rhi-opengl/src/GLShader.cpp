@@ -7,7 +7,7 @@
 
 namespace suffer::rhi::opengl {
 
-std::unique_ptr<GLShader> GLShader::Create(const ShaderDesc& desc, const char* vsSource, const char* psSource)
+std::unique_ptr<GLShader> GLShader::Create(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource)
 {
     auto shader = std::unique_ptr<GLShader>{ new GLShader{} };
     if (!shader->Init(desc, vsSource, psSource))
@@ -18,11 +18,12 @@ std::unique_ptr<GLShader> GLShader::Create(const ShaderDesc& desc, const char* v
     return shader;
 }
 
-bool GLShader::Init(const ShaderDesc& desc, const char* vsSource, const char* psSource)
+bool GLShader::Init(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource)
 {
-    unsigned int vs;
-    vs = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vs, 1, &vsSource, NULL);
+    std::uint32_t vs = glCreateShader(GL_VERTEX_SHADER);
+    const char* vsPtr = vsSource.data();
+    const GLint vsLen = static_cast<GLint>(vsSource.size());
+    glShaderSource(vs, 1, &vsPtr, &vsLen);
     glCompileShader(vs);
 
     int success;
@@ -38,9 +39,10 @@ bool GLShader::Init(const ShaderDesc& desc, const char* vsSource, const char* ps
         return false;
     }
 
-    unsigned int ps;
-    ps = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(ps, 1, &psSource, NULL);
+    std::uint32_t ps = glCreateShader(GL_FRAGMENT_SHADER);
+    const char* psPtr = psSource.data();
+    const GLint psLen = static_cast<GLint>(psSource.size());
+    glShaderSource(ps, 1, &psPtr, &psLen);
     glCompileShader(ps);
 
     glGetShaderiv(ps, GL_COMPILE_STATUS, &success);

@@ -54,7 +54,7 @@ public:
     IWindow& operator=(IWindow&&) = delete;
 
     [[nodiscard]] virtual const WindowHandle& GetWindowHandle() const noexcept = 0;
-    [[nodiscard]] virtual IGLContext* GetGLContext() const noexcept = 0;
+    [[nodiscard]] virtual IGLContext* GetGLContext() noexcept = 0;
 
     [[nodiscard]] virtual bool ShouldClose() const noexcept = 0;
 
