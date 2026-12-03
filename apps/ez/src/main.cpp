@@ -7,7 +7,7 @@
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/rhi/IGraphicsDevice.h>
-#include <suffer/rhi/opengl/GLGraphicsDevice.h>
+#include <suffer/rhi/opengl/OpenGLBackend.h>
 
 using namespace suffer;
 
@@ -43,8 +43,44 @@ int main()
         return 1;
     }
 
+    // set properties
     device->SetClearColor({ 0.2f, 0.3f, 0.3f, 1.0f });
     device->SetVSync(true);
+
+    // VERTEX BUFFER
+    float vertices[] =
+    {
+        -0.5f, -0.5f, 0.0f,
+         0.5f, -0.5f, 0.0f,
+         0.0f,  0.5f, 0.0f
+    };
+
+    rhi::BufferDesc bd;
+    bd.ByteSize = sizeof(vertices);
+
+    auto vb = device->CreateBuffer(bd, vertices);
+
+    // SHADER
+    const char* vsSource = "#version 330 core\n"
+        "layout (location = 0) in vec3 aPos;\n"
+        "void main()\n"
+        "{\n"
+        "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+        "}\0";
+
+    const char* psSource = "#version 330 core\n"
+        "out vec4 FragColor;\n"
+        "void main()\n"
+        "{\n"
+        "FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
+        "}\0";
+
+    rhi::ShaderDesc sd;
+
+    auto shader = device->CreateShader(sd, vsSource, psSource);
+
+    // INPUT LAYOUT
+    auto inputLayout = device->CreateInputLayout();
 
     core::Log::Info("ClientHost started");
 
@@ -61,6 +97,10 @@ int main()
         device->BeginFrame();
 
         // Draw
+        device->SetShader(*shader);
+        device->SetInputLayout(*inputLayout);
+        device->SetVertexBuffer(*vb);
+        device->Draw(3);
 
         device->EndFrame();
     }

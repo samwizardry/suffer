@@ -9,10 +9,10 @@ target_include_directories(suffer-glad SYSTEM PUBLIC
 )
 
 add_library(suffer-rhi-opengl STATIC
-    "include/suffer/rhi/opengl/GLGraphicsDevice.h"
+    "include/suffer/rhi/opengl/OpenGLBackend.h"
     "src/GLGraphicsDevice.h" "src/GLGraphicsDevice.cpp"
     "src/pch.h"
-)
+ "src/GLBuffer.h" "src/GLBuffer.cpp" "src/GLShader.h" "src/GLShader.cpp" "src/GLInputLayout.h" "src/GLInputLayout.cpp")
 
 suffer_configure_module(suffer-rhi-opengl
     ALIAS suffer::rhi-opengl
