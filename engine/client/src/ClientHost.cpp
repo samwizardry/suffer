@@ -15,8 +15,6 @@ ClientHost::ClientHost(platform::IPlatform& platform, platform::IWindow& window,
 
 void ClientHost::Run()
 {
-    core::Log::Info("ClientHost started");
-
     while (!m_Platform.ShouldClose()) {
         m_Platform.PollEvents();
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
@@ -29,8 +27,6 @@ void ClientHost::Run()
 
         m_GraphicsDevice.EndFrame();
     }
-
-    core::Log::Info("ClientHost stopped");
 }
 
 }

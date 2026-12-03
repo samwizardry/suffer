@@ -17,7 +17,7 @@ std::unique_ptr<GLGraphicsDevice> GLGraphicsDevice::Create(suffer::platform::IGL
 {
     if (!context)
     {
-        suffer::core::Log::Info("IGLContext was null.");
+        SUFFER_LOG_ERROR("IGLContext was null.");
         return nullptr;
     }
 
@@ -34,7 +34,7 @@ bool GLGraphicsDevice::Init()
 {
     if (!gladLoadGL(m_Context.GetProcAddressLoader()))
     {
-        suffer::core::Log::Info("gladLoadGL failed.");
+        SUFFER_LOG_ERROR("gladLoadGL failed.");
         return false;
     }
 

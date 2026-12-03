@@ -1,3 +1,5 @@
+#include <suffer/core/Core.h>
+
 // declaration
 #include "SDLWindow.h"
 
@@ -45,7 +47,7 @@ bool SDLWindow::Init(const WindowDesc& desc)
         windowFlags |= SDL_WINDOW_OPENGL;
         break;
     default:
-        core::Log::Info(std::string{ "Graphics API not supported" });
+        SUFFER_LOG_ERROR("Graphics API not supported");
         return false;
     }
 
@@ -57,7 +59,7 @@ bool SDLWindow::Init(const WindowDesc& desc)
 
     if (!m_Window)
     {
-        core::Log::Info(std::string("SDL_CreateWindow failed: ") + SDL_GetError());
+        SUFFER_LOG_ERROR("SDL_CreateWindow failed: {}", SDL_GetError());
         return false;
     }
 
@@ -67,12 +69,12 @@ bool SDLWindow::Init(const WindowDesc& desc)
         m_GLContext = GLContext::Create(m_Window);
         if (!m_GLContext)
         {
-            core::Log::Info("Failed to create gl context.");
+            SUFFER_LOG_ERROR("Failed to create gl context");
             return false;
         }
         break;
     default:
-        core::Log::Info("Graphics API not supported.");
+        SUFFER_LOG_ERROR("Graphics API not supported");
         return false;
     }
 
@@ -80,9 +82,9 @@ bool SDLWindow::Init(const WindowDesc& desc)
 
     SDL_PropertiesID props = SDL_GetWindowProperties(m_Window);
 
-#if defined(_WIN32)
+#if defined(SUFFER_PLATFORM_WINDOWS)
     m_WindowHandle.NativeWindow = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
-#elif defined(__linux__)
+#elif defined(SUFFER_PLATFORM_LINUX)
     m_WindowHandle.NativeDisplay = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
     m_WindowHandle.NativeWindow = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
     if (!m_WindowHandle.NativeWindow)

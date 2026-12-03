@@ -38,6 +38,7 @@ if(SUFFER_BUILD_CLIENT)
     add_subdirectory("engine/rhi")
 
     if(SUFFER_RHI_OPENGL)
+        add_subdirectory("vendor/glad")
         add_subdirectory("engine/rhi-opengl")
     endif()
 

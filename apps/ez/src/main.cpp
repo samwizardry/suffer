@@ -13,12 +13,13 @@ using namespace suffer;
 
 int main()
 {
-    core::Log::Info("Starting ez runtime...");
+    core::Log::Init();
+    SUFFER_LOG_INFO("Starting ez app");
 
     auto pl = platform::CreatePlatform();
     if (!pl)
     {
-        core::Log::Info("Failed to initialize platform.");
+        SUFFER_LOG_CRITICAL("Failed to initialize platform.");
         return 1;
     }
 
@@ -32,14 +33,14 @@ int main()
     auto window = pl->CreateWindow(windowDesc);
     if (!window)
     {
-        core::Log::Info("Failed to initialize window.");
+        SUFFER_LOG_CRITICAL("Failed to initialize window.");
         return 1;
     }
 
     auto device = rhi::opengl::CreateGLGraphicsDevice(window->GetGLContext());
     if (!device)
     {
-        core::Log::Info("Failed to initialize graphics device.");
+        SUFFER_LOG_CRITICAL("Failed to initialize graphics device.");
         return 1;
     }
 
@@ -82,8 +83,6 @@ int main()
     // INPUT LAYOUT
     auto inputLayout = device->CreateInputLayout();
 
-    core::Log::Info("ClientHost started");
-
     auto lastTime = std::chrono::system_clock::now();
     while (!pl->ShouldClose()) {
         auto now = std::chrono::system_clock::now();
@@ -105,7 +104,7 @@ int main()
         device->EndFrame();
     }
 
-    core::Log::Info("ClientHost stopped");
+    core::Log::Shutdown();
 
     return 0;
 }

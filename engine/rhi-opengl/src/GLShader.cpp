@@ -33,7 +33,7 @@ bool GLShader::Init(const ShaderDesc& desc, std::string_view vsSource, std::stri
     if (!success)
     {
         glGetShaderInfoLog(vs, 512, NULL, infoLog);
-        core::Log::Info("Vertex shader compilation failed: " + std::string{ infoLog });
+        SUFFER_LOG_ERROR("Vertex shader compilation failed: {}", infoLog);
 
         glDeleteShader(vs);
         return false;
@@ -49,7 +49,7 @@ bool GLShader::Init(const ShaderDesc& desc, std::string_view vsSource, std::stri
     if (!success)
     {
         glGetShaderInfoLog(ps, 512, NULL, infoLog);
-        core::Log::Info("Pixel shader compilation failed: " + std::string{ infoLog });
+        SUFFER_LOG_ERROR("Pixel shader compilation failed: {}", infoLog);
 
         glDeleteShader(ps);
         glDeleteShader(vs);
@@ -68,7 +68,7 @@ bool GLShader::Init(const ShaderDesc& desc, std::string_view vsSource, std::stri
     if (!success)
     {
         glGetProgramInfoLog(m_Native, 512, nullptr, infoLog);
-        core::Log::Info("Shader program link failed: " + std::string{ infoLog });
+        SUFFER_LOG_ERROR("Shader program link failed: {}", infoLog);
         return false;
     }
 

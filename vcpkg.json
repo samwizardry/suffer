@@ -4,7 +4,8 @@
   "version-semver": "0.1.0",
   "default-features": [],
   "dependencies": [
-    "fmt"
+    "fmt",
+    "spdlog"
   ],
   "features": {
     "client": {

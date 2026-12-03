@@ -26,7 +26,7 @@ bool SDLPlatform::Init()
     m_VideoInitialized = SDL_InitSubSystem(SDL_INIT_VIDEO);
     if (!m_VideoInitialized)
     {
-        core::Log::Info(std::string("SDL_InitSubSystem failed: ") + SDL_GetError());
+        SUFFER_LOG_ERROR("SDL_InitSubSystem failed: {}", SDL_GetError());
         return false;
     }
 

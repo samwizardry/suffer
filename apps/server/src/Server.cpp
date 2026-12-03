@@ -10,9 +10,7 @@ class DummySimulation final : public suffer::simulation::ISimulation {
 public:
     void FixedUpdate(std::uint64_t tick, double fixedDt) override
     {
-        suffer::core::Log::Info(
-            "Server tick #" + std::to_string(tick) +
-            " (dt=" + std::to_string(fixedDt) + ")");
+        SUFFER_LOG_INFO("Server tick #{} (dt={})", tick, fixedDt);
     }
 };
 
@@ -20,9 +18,17 @@ public:
 
 int main()
 {
-    suffer::core::Log::Info("Starting suffer server...");
+    suffer::core::LogConfig logConfig{};
+    logConfig.AppName = "server";
+    logConfig.FlushOnLevel = suffer::core::LogLevel::Info;
+    suffer::core::Log::Init(logConfig);
+
+    SUFFER_LOG_INFO("Starting suffer server...");
     DummySimulation sim;
     suffer::simulation::ServerHost host(sim);
     host.Run(5, 0.25);
+
+    suffer::core::Log::Shutdown();
+
     return 0;
 }
