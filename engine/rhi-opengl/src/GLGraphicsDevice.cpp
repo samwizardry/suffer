@@ -14,6 +14,11 @@
 
 namespace suffer::rhi::opengl {
 
+std::unique_ptr<IGraphicsDevice> CreateGLGraphicsDevice(suffer::platform::IGLContext* context)
+{
+    return GLGraphicsDevice::Create(context);
+}
+
 std::unique_ptr<GLGraphicsDevice> GLGraphicsDevice::Create(suffer::platform::IGLContext* context)
 {
     if (!context)
@@ -120,9 +125,9 @@ void GLGraphicsDevice::Draw(uint32_t count)
     glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(count));
 }
 
-std::unique_ptr<IGraphicsDevice> CreateGLGraphicsDevice(suffer::platform::IGLContext* context)
+void GLGraphicsDevice::DrawIndexed(uint32_t count)
 {
-    return GLGraphicsDevice::Create(context);
+    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(count), GL_UNSIGNED_INT, 0);
 }
 
 }

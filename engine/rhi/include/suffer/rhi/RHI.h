@@ -438,6 +438,7 @@ public:
     virtual void BeginFrame() = 0;
     virtual void EndFrame() = 0;
     virtual void Draw(uint32_t count) = 0;
+    virtual void DrawIndexed(uint32_t count) = 0;
 
 protected:
     IGraphicsDevice() = default;

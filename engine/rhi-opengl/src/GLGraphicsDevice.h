@@ -42,6 +42,7 @@ public:
     void BeginFrame() override;
     void EndFrame() override;
     void Draw(uint32_t count) override;
+    void DrawIndexed(uint32_t count) override;
 
 private:
     explicit GLGraphicsDevice(suffer::platform::IGLContext& context);

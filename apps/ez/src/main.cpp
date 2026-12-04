@@ -52,9 +52,10 @@ int main()
     // VERTEX BUFFER
     float vertices[] =
     {
-        -0.5f, -0.5f, 0.0f,
-         0.5f, -0.5f, 0.0f,
-         0.0f,  0.5f, 0.0f
+         0.5f,  0.5f, 0.0f,  // top right
+         0.5f, -0.5f, 0.0f,  // bottom right
+        -0.5f, -0.5f, 0.0f,  // bottom left
+        -0.5f,  0.5f, 0.0f   // top left
     };
 
     rhi::BufferDesc bd;
@@ -62,12 +63,23 @@ int main()
 
     auto vb = device->CreateBuffer(bd, vertices);
 
+    // INDEX BUFFER
+
+    unsigned int indices[] =
+    {  // note that we start from 0!
+        0, 1, 3,   // first triangle
+        1, 2, 3    // second triangle
+    };
+
+    bd.ByteSize = sizeof(indices);
+    auto ib = device->CreateBuffer(bd, indices);
+
     // SHADER
     std::string_view vsSource = "#version 330 core\n"
         "layout (location = 0) in vec3 aPos;\n"
         "void main()\n"
         "{\n"
-        "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0)\n"
+        "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
         "}";
 
     std::string_view psSource = "#version 330 core\n"
@@ -105,7 +117,8 @@ int main()
         device->SetShader(*shader);
         device->SetInputLayout(*inputLayout);
         device->SetVertexBuffer(*vb);
-        device->Draw(3);
+        device->SetIndexBuffer(*ib);
+        device->DrawIndexed(6);
 
         device->EndFrame();
     }
