@@ -1,7 +1,7 @@
 add_library(suffer-rhi STATIC
     
     
- "include/suffer/rhi/RHI.h" "src/pch.h"    "src/RHI.cpp")
+ "include/suffer/rhi/RHI.h" "src/pch.h"    "src/RHI.cpp" "src/Constants.h")
 
 suffer_configure_module(suffer-rhi
     ALIAS suffer::rhi

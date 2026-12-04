@@ -10,15 +10,17 @@
 
 using namespace suffer;
 
+inline constexpr suffer::core::LogCategory EZLogCat{ "EZ", suffer::core::LogLevel::Verbose };
+
 int main()
 {
     core::Log::Init();
-    SUFFER_LOG_INFO("Starting ez app");
+    SUFFER_LOG_INFO(EZLogCat, "Starting ez app...");
 
     auto pl = platform::CreatePlatform();
     if (!pl)
     {
-        SUFFER_LOG_CRITICAL("Failed to initialize platform.");
+        SUFFER_LOG_FATAL(EZLogCat, "Failed to initialize platform.");
         return 1;
     }
 
@@ -32,14 +34,14 @@ int main()
     auto window = pl->CreateWindow(windowDesc);
     if (!window)
     {
-        SUFFER_LOG_CRITICAL("Failed to initialize window.");
+        SUFFER_LOG_FATAL(EZLogCat, "Failed to initialize window.");
         return 1;
     }
 
     auto device = rhi::opengl::CreateGLGraphicsDevice(window->GetGLContext());
     if (!device)
     {
-        SUFFER_LOG_CRITICAL("Failed to initialize graphics device.");
+        SUFFER_LOG_FATAL(EZLogCat, "Failed to initialize graphics device.");
         return 1;
     }
 
@@ -65,7 +67,7 @@ int main()
         "layout (location = 0) in vec3 aPos;\n"
         "void main()\n"
         "{\n"
-        "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+        "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0)\n"
         "}";
 
     std::string_view psSource = "#version 330 core\n"
@@ -78,6 +80,11 @@ int main()
     rhi::ShaderDesc sd;
 
     auto shader = device->CreateShader(sd, vsSource, psSource);
+    if (!shader)
+    {
+        SUFFER_LOG_FATAL(EZLogCat, "Failed to create shader.");
+        return 1;
+    }
 
     // INPUT LAYOUT
     auto inputLayout = device->CreateInputLayout();

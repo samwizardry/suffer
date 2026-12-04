@@ -10,7 +10,12 @@
 // core
 #include <suffer/core/Core.h>
 
+// third party
+#include <suffer/core/Log.h>
+
 namespace suffer::rhi {
+
+inline constexpr suffer::core::LogCategory RHILogCategory{ "RHI" };
 
 static constexpr uint32_t c_MaxRenderTargets = 8;
 static constexpr uint32_t c_MaxViewports = 16;

@@ -4,7 +4,7 @@
 #include <memory>
 
 // third party
-#include <suffer/rhi/IGraphicsDevice.h>
+#include <suffer/rhi/RHI.h>
 
 namespace suffer::rhi::d3d11 {
 

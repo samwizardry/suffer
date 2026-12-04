@@ -7,6 +7,9 @@
 // third party
 #include <suffer/core/Log.h>
 
+// current target
+#include "Constants.h"
+
 namespace suffer::platform {
 
 std::unique_ptr<GLContext> GLContext::Create(SDL_Window* window)
@@ -24,7 +27,7 @@ bool GLContext::Init(SDL_Window* window)
 {
     if (!window)
     {
-        SUFFER_LOG_ERROR("Window was null.");
+        SUFFER_LOG_ERROR(PlatformLogCategory, "Window was null.");
         return false;
     }
 
@@ -32,7 +35,7 @@ bool GLContext::Init(SDL_Window* window)
     m_NativeGLContext = SDL_GL_CreateContext(m_Window);
     if (!m_NativeGLContext)
     {
-        SUFFER_LOG_ERROR("SDL_GL_CreateContext failed: {}", SDL_GetError());
+        SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_GL_CreateContext failed: {}", SDL_GetError());
         return false;
     }
 

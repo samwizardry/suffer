@@ -7,6 +7,7 @@
 #include <suffer/core/Log.h>
 
 // current target
+#include "Constants.h"
 #include "GLContext.h"
 
 namespace suffer::platform {
@@ -47,7 +48,7 @@ bool SDLWindow::Init(const WindowDesc& desc)
         windowFlags |= SDL_WINDOW_OPENGL;
         break;
     default:
-        SUFFER_LOG_ERROR("Graphics API not supported");
+        SUFFER_LOG_ERROR(PlatformLogCategory, "Graphics API not supported.");
         return false;
     }
 
@@ -59,7 +60,7 @@ bool SDLWindow::Init(const WindowDesc& desc)
 
     if (!m_Window)
     {
-        SUFFER_LOG_ERROR("SDL_CreateWindow failed: {}", SDL_GetError());
+        SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_CreateWindow failed: {}", SDL_GetError());
         return false;
     }
 
@@ -69,12 +70,12 @@ bool SDLWindow::Init(const WindowDesc& desc)
         m_GLContext = GLContext::Create(m_Window);
         if (!m_GLContext)
         {
-            SUFFER_LOG_ERROR("Failed to create gl context");
+            SUFFER_LOG_ERROR(PlatformLogCategory, "Failed to create gl context.");
             return false;
         }
         break;
     default:
-        SUFFER_LOG_ERROR("Graphics API not supported");
+        SUFFER_LOG_ERROR(PlatformLogCategory, "Graphics API not supported.");
         return false;
     }
 

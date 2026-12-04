@@ -7,6 +7,7 @@
 
 // current target
 #include "suffer/rhi/opengl/OpenGL.h"
+#include "Constants.h"
 #include "GLInputLayout.h"
 #include "GLBuffer.h"
 #include "GLShader.h"
@@ -17,7 +18,7 @@ std::unique_ptr<GLGraphicsDevice> GLGraphicsDevice::Create(suffer::platform::IGL
 {
     if (!context)
     {
-        SUFFER_LOG_ERROR("IGLContext was null.");
+        SUFFER_LOG_ERROR(OGLLogCategory, "IGLContext was null.");
         return nullptr;
     }
 
@@ -34,7 +35,7 @@ bool GLGraphicsDevice::Init()
 {
     if (!gladLoadGL(m_Context.GetProcAddressLoader()))
     {
-        SUFFER_LOG_ERROR("gladLoadGL failed.");
+        SUFFER_LOG_ERROR(OGLLogCategory, "gladLoadGL failed.");
         return false;
     }
 

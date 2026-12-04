@@ -5,6 +5,10 @@
 #include <glad/gl.h>
 #include <suffer/core/Log.h>
 
+// current target
+#include "suffer/rhi/opengl/OpenGL.h"
+#include "Constants.h"
+
 namespace suffer::rhi::opengl {
 
 std::unique_ptr<GLShader> GLShader::Create(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource)
@@ -33,7 +37,7 @@ bool GLShader::Init(const ShaderDesc& desc, std::string_view vsSource, std::stri
     if (!success)
     {
         glGetShaderInfoLog(vs, 512, NULL, infoLog);
-        SUFFER_LOG_ERROR("Vertex shader compilation failed: {}", infoLog);
+        SUFFER_LOG_ERROR(OGLLogCategory, "Vertex shader compilation failed: {}", infoLog);
 
         glDeleteShader(vs);
         return false;
@@ -49,7 +53,7 @@ bool GLShader::Init(const ShaderDesc& desc, std::string_view vsSource, std::stri
     if (!success)
     {
         glGetShaderInfoLog(ps, 512, NULL, infoLog);
-        SUFFER_LOG_ERROR("Pixel shader compilation failed: {}", infoLog);
+        SUFFER_LOG_ERROR(OGLLogCategory, "Pixel shader compilation failed: {}", infoLog);
 
         glDeleteShader(ps);
         glDeleteShader(vs);
@@ -68,7 +72,7 @@ bool GLShader::Init(const ShaderDesc& desc, std::string_view vsSource, std::stri
     if (!success)
     {
         glGetProgramInfoLog(m_Native, 512, nullptr, infoLog);
-        SUFFER_LOG_ERROR("Shader program link failed: {}", infoLog);
+        SUFFER_LOG_ERROR(OGLLogCategory, "Shader program link failed: {}", infoLog);
         return false;
     }
 
