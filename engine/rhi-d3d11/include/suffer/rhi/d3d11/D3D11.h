@@ -1,6 +1,6 @@
 #pragma once
 
-// std
+// c++ std
 #include <memory>
 
 // third party

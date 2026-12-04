@@ -1,13 +1,14 @@
-#include <suffer/core/Core.h>
-
 // declaration
 #include "suffer/core/Log.h"
 
-// std
+// c++ std
 #include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
+
+// core
+#include <suffer/core/Core.h>
 
 // third party
 #include <spdlog/spdlog.h>

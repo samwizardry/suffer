@@ -1,12 +1,11 @@
 #pragma once
 
-// std
+// c++ std
 #include <memory>
 #include <cstdint>
 
 // third party
 #include <suffer/rhi/RHI.h>
-#include <suffer/rhi/IBuffer.h>
 
 namespace suffer::rhi::opengl {
 

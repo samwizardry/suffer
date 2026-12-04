@@ -1,5 +1,5 @@
 add_library(suffer-rhi-opengl STATIC
-    "include/suffer/rhi/opengl/OpenGLBackend.h"
+    "include/suffer/rhi/opengl/OpenGL.h"
     "src/GLGraphicsDevice.h" "src/GLGraphicsDevice.cpp"
     "src/pch.h"
     "src/GLBuffer.h" "src/GLBuffer.cpp"

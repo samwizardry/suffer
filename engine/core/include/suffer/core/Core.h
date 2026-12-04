@@ -1,6 +1,6 @@
 #pragma once
 
-// std
+// c++ std
 #include <cstdint>
 
 #define ENUM_CLASS_FLAG_OPERATORS(T) \

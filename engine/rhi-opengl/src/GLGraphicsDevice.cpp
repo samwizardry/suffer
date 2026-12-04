@@ -6,7 +6,7 @@
 #include <suffer/core/Log.h>
 
 // current target
-#include "suffer/rhi/opengl/OpenGLBackend.h"
+#include "suffer/rhi/opengl/OpenGL.h"
 #include "GLInputLayout.h"
 #include "GLBuffer.h"
 #include "GLShader.h"

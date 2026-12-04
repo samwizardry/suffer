@@ -1,11 +1,11 @@
 #pragma once
 
-// std
+// c++ std
 #include <memory>
 #include <cstdint>
 
 // third party
-#include <suffer/rhi/IInputLayout.h>
+#include <suffer/rhi/RHI.h>
 
 namespace suffer::rhi::opengl {
 

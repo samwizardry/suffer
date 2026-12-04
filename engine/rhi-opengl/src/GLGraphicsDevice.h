@@ -1,13 +1,13 @@
 #pragma once
 
-// std
+// c++ std
 #include <memory>
 #include <cstdint>
 #include <string_view>
 
 // third party
 #include <suffer/platform/IGLContext.h>
-#include <suffer/rhi/IGraphicsDevice.h>
+#include <suffer/rhi/RHI.h>
 
 namespace suffer::rhi::opengl {
 
