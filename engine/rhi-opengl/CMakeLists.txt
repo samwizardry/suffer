@@ -5,7 +5,7 @@ add_library(suffer-rhi-opengl STATIC
     "src/GLBuffer.h" "src/GLBuffer.cpp"
     "src/GLShader.h" "src/GLShader.cpp"
     "src/GLInputLayout.h" "src/GLInputLayout.cpp"
- "src/Constants.h")
+    "src/Constants.h")
 
 suffer_configure_module(suffer-rhi-opengl
     ALIAS suffer::rhi-opengl
@@ -15,3 +15,5 @@ suffer_configure_module(suffer-rhi-opengl
     PRIVATE_DEPS
         glad::glad
 )
+
+target_compile_definitions(suffer-rhi-opengl PUBLIC SUFFER_WITH_OPENGL=1)

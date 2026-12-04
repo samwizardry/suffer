@@ -86,8 +86,8 @@
       "inherits": [ "windows-base", "client-base" ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "SUFFER_RHI_D3D11": "ON",
-        "SUFFER_RHI_OPENGL": "ON"
+        "SUFFER_WITH_D3D11": "ON",
+        "SUFFER_WITH_OPENGL": "ON"
       }
     },
     {
@@ -104,8 +104,8 @@
       "inherits": [ "windows-base", "editor-base" ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "SUFFER_RHI_D3D11": "ON",
-        "SUFFER_RHI_OPENGL": "ON"
+        "SUFFER_WITH_D3D11": "ON",
+        "SUFFER_WITH_OPENGL": "ON"
       }
     },
     {
@@ -134,8 +134,8 @@
       "inherits": [ "linux-base", "client-base" ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "SUFFER_RHI_D3D11": "OFF",
-        "SUFFER_RHI_OPENGL": "ON"
+        "SUFFER_WITH_D3D11": "OFF",
+        "SUFFER_WITH_OPENGL": "ON"
       }
     },
     {

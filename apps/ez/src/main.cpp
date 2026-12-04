@@ -8,6 +8,9 @@
 #include <suffer/platform/IPlatform.h>
 #include <suffer/rhi/opengl/OpenGL.h>
 
+#if defined(SUFFER_WITH_OPENGL)
+#endif
+
 using namespace suffer;
 
 inline constexpr suffer::core::LogCategory EZLogCat{ "EZ", suffer::core::LogLevel::Verbose };
@@ -47,7 +50,7 @@ int main()
 
     // set properties
     device->SetClearColor({ 0.2f, 0.3f, 0.3f, 1.0f });
-    device->SetVSync(true);
+    device->SetVSync(false);
 
     // VERTEX BUFFER
     float vertices[] =
@@ -101,11 +104,25 @@ int main()
     // INPUT LAYOUT
     auto inputLayout = device->CreateInputLayout();
 
+    int frameCount = 0;
+    double elapsed = 0.0;
+
     auto lastTime = std::chrono::system_clock::now();
+
     while (!pl->ShouldClose()) {
+        ++frameCount;
+
         auto now = std::chrono::system_clock::now();
         auto delta = std::chrono::duration<double>{ now - lastTime }.count();
         lastTime = now;
+
+        elapsed += delta;
+        if (elapsed >= 1.0)
+        {
+            SUFFER_LOG_INFO(EZLogCat, "FPS: {}", frameCount);
+            elapsed -= 1.0;
+            frameCount = 0;
+        }
 
         pl->PollEvents();
 

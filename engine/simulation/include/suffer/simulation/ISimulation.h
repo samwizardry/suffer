@@ -1,5 +1,6 @@
 #pragma once
 
+// c++ std
 #include <cstdint>
 
 namespace suffer::simulation {
@@ -10,4 +11,4 @@ public:
     virtual void FixedUpdate(std::uint64_t tick, double fixedDt) = 0;
 };
 
-} // namespace suffer::simulation
+}

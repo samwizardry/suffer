@@ -60,6 +60,10 @@ function(suffer_configure_app target_name)
     if(ARG_PCH)
         suffer_apply_pch(${target_name} "${ARG_PCH}")
     endif()
+
+    if(MSVC)
+        target_sources(${target_name} PRIVATE "${CMAKE_SOURCE_DIR}/cmake/SegmentHeap.manifest")
+    endif()
 endfunction()
 
 function(suffer_apply_pch target_name pch_file)

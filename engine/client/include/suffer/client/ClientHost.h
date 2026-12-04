@@ -1,8 +1,9 @@
 #pragma once
 
+// third party
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
-#include <suffer/rhi/IGraphicsDevice.h>
+#include <suffer/rhi/RHI.h>
 
 namespace suffer::client {
 
@@ -19,4 +20,4 @@ private:
     rhi::IGraphicsDevice& m_GraphicsDevice;
 };
 
-} // namespace suffer::client
+}

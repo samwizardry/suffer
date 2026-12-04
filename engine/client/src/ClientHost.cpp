@@ -1,8 +1,12 @@
+// declaration
 #include <suffer/client/ClientHost.h>
-#include <suffer/core/Log.h>
 
+// c++ std
 #include <chrono>
 #include <thread>
+
+// third party
+#include <suffer/core/Log.h>
 
 namespace suffer::client {
 

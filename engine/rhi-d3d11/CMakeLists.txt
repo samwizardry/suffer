@@ -9,3 +9,5 @@ suffer_configure_module(suffer-rhi-d3d11
     PUBLIC_DEPS
         suffer::rhi
 )
+
+target_compile_definitions(suffer-rhi-d3d11 PUBLIC SUFFER_WITH_D3D11=1)
