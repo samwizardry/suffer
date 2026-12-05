@@ -1,15 +1,16 @@
-// declaration
+// declt
 #include "suffer/simulation/ServerHost.h"
 
-// c++ std
+// std
 #include <chrono>
 #include <thread>
+#include <cstdint>
 
-// third party
-#include <suffer/core/Core.h>
+// deps
 #include <suffer/core/Log.h>
 
-// current target
+// target
+#include "suffer/simulation/ISimulation.h"
 #include "Constants.h"
 
 namespace suffer::simulation {

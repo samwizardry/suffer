@@ -3,7 +3,7 @@
 // std
 #include <memory>
 
-// current target
+// target
 #include "suffer/platform/IWindow.h"
 
 namespace suffer::platform {

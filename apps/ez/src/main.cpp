@@ -2,11 +2,13 @@
 #include <memory>
 #include <chrono>
 #include <array>
+#include <cstdint>
 
-// third party
+// deps
 #include <suffer/core/Log.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/IPlatform.h>
+#include <suffer/rhi/RHI.h>
 #include <suffer/rhi/opengl/OpenGL.h>
 
 using namespace suffer;

@@ -1,6 +1,6 @@
 #pragma once
 
-// c++ std
+// std
 #include <cstdint>
 #include <cmath>
 #include <string>
@@ -10,7 +10,7 @@
 // core
 #include <suffer/core/Core.h>
 
-// third party
+// deps
 #include <suffer/core/Log.h>
 
 namespace suffer::rhi {

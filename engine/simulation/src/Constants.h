@@ -1,6 +1,6 @@
 #pragma once
 
-// third party
+// deps
 #include <suffer/core/Log.h>
 
 namespace suffer::simulation {

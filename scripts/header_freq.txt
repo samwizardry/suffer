@@ -1,0 +1,6 @@
+Get-ChildItem -Path engine, apps -Recurse -Include *.h, *.cpp |
+  Select-String -Pattern '^\s*#include\s+[<"].+[>"]' |
+  ForEach-Object { ($_.Line.Trim() -replace '\s*//.*$', '') } |
+  Group-Object |
+  Sort-Object Count -Descending |
+  Select-Object Count, Name -First 1000

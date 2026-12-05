@@ -3,5 +3,5 @@
 // std
 #include <suffer/core/StdPch.h>
 
-// third party
+// deps
 #include <SDL3/SDL.h>

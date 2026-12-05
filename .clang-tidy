@@ -13,7 +13,6 @@ Checks: >
   -modernize-use-trailing-return-type,
   -cppcoreguidelines-owning-memory,
   -readability-identifier-length,
-  -misc-include-cleaner,
   -readability-uppercase-literal-suffix,
   -portability-avoid-pragma-once,
   -bugprone-easily-swappable-parameters,
@@ -39,3 +38,7 @@ CheckOptions:
   readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
   misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
   cppcoreguidelines-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
+  misc-include-cleaner.UnusedIncludes: true
+  misc-include-cleaner.MissingIncludes: true
+  misc-include-cleaner.DeduplicateFindings: true
+  misc-include-cleaner.IgnoreHeaders: 'SDL3[/\\].*;spdlog[/\\].*;fmt[/\\].*;glad[/\\].*'

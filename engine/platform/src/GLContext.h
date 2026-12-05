@@ -3,10 +3,10 @@
 // std
 #include <memory>
 
-// third party
+// deps
 #include <SDL3/SDL.h>
 
-// current target
+// target
 #include "suffer/platform/IGLContext.h"
 
 namespace suffer::platform {

@@ -1,9 +1,9 @@
 #pragma once
 
-// c++ std
+// std
 #include <memory>
 
-// third party
+// deps
 #include <suffer/rhi/RHI.h>
 
 namespace suffer::rhi::d3d11 {

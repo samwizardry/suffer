@@ -1,9 +1,9 @@
 #pragma once
 
-// c++ std
+// std
 #include <cstdint>
 
-// current target
+// target
 #include "suffer/simulation/ISimulation.h"
 
 namespace suffer::simulation {

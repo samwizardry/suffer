@@ -1,6 +1,6 @@
 #pragma once
 
-// c++ std
+// std
 #include <cstdint>
 
 namespace suffer::simulation {

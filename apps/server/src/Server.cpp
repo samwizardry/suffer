@@ -1,7 +1,7 @@
-// c++ std
-#include <string>
+// std
+#include <cstdint>
 
-// third party
+// deps
 #include <suffer/core/Log.h>
 #include <suffer/simulation/ISimulation.h>
 #include <suffer/simulation/ServerHost.h>

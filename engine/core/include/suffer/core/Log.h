@@ -1,11 +1,11 @@
 #pragma once
 
-// c++ std
+// std
 #include <cstdint>
 #include <functional>
 #include <string_view>
 
-// third party
+// deps
 #include <fmt/format.h>
 
 namespace suffer::core {

@@ -5,10 +5,10 @@
 #include <memory>
 #include <string>
 
-// third party
+// deps
 #include <suffer/core/Core.h>
 
-// current target
+// target
 #include "suffer/platform/IGLContext.h"
 
 namespace suffer::platform {

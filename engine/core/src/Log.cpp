@@ -1,15 +1,20 @@
-// declaration
+// decl
 #include "suffer/core/Log.h"
 
-// c++ std
+// std
 #include <memory>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <map>
 #include <algorithm>
+#include <cstddef>
+#include <utility>
+#include <functional>
+#include <ctime>
 
-// third party
+// deps
 #include <suffer/core/Core.h>
 #include <spdlog/spdlog.h>
 #include <spdlog/pattern_formatter.h>
@@ -146,7 +151,7 @@ void InitUnlocked(const LogConfig& config)
     if (!config.LogFilePath.empty())
     {
         constexpr auto maxFileSize = static_cast<size_t>(5 * 1024 * 1024); // 5 MB
-        constexpr std::size_t maxFiles = 3;
+        constexpr size_t maxFiles = 3;
         auto fileSink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(
             std::string{ config.LogFilePath }, maxFileSize, maxFiles);
         fileSink->set_formatter(MakeFormatter("[%Y-%m-%d %H:%M:%S.%e] [%n] [%*] %v"));

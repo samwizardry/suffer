@@ -3,7 +3,7 @@
 //// std
 //#include <memory>
 //
-//// third party
+//// deps
 //#include <suffer/rhi/IGraphicsDevice.h>
 //
 //namespace suffer::rhi::d3d11 {

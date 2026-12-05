@@ -1,7 +1,7 @@
 //// std
 //#include <memory>
 //
-//// third party
+//// deps
 //#include <suffer/client/ClientHost.h>
 //#include <suffer/core/Log.h>
 //#include <suffer/platform/IWindow.h>

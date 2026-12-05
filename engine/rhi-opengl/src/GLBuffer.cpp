@@ -1,8 +1,12 @@
-// declaration
+// decl
 #include "GLBuffer.h"
 
-// third party
+// std
+#include <memory>
+
+// deps
 #include <glad/gl.h>
+#include <suffer/rhi/RHI.h>
 
 namespace suffer::rhi::opengl {
 

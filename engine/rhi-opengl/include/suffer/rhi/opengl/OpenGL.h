@@ -1,9 +1,9 @@
 #pragma once
 
-// c++ std
+// std
 #include <memory>
 
-// third party
+// deps
 #include <suffer/core/Log.h>
 #include <suffer/platform/IGLContext.h>
 #include <suffer/rhi/RHI.h>

@@ -1,13 +1,13 @@
-// declaration
+// decl
 #include "GLContext.h"
 
 // std
-#include <string>
+#include <memory>
 
-// third party
+// deps
 #include <suffer/core/Log.h>
 
-// current target
+// target
 #include "Constants.h"
 
 namespace suffer::platform {

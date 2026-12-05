@@ -1,11 +1,11 @@
 #pragma once
 
-// c++ std
+// std
 #include <memory>
 #include <cstdint>
 #include <string_view>
 
-// third party
+// deps
 #include <suffer/platform/IGLContext.h>
 #include <suffer/rhi/RHI.h>
 

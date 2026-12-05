@@ -1,6 +1,6 @@
 #pragma once
 
-// current target
+// target
 #include "suffer/platform/IPlatform.h"
 
 namespace suffer::platform {

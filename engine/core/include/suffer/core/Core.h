@@ -1,6 +1,6 @@
 #pragma once
 
-// c++ std
+// std
 #include <cstdint>
 #include <type_traits>
 

@@ -1,7 +1,10 @@
-// declaration
+// decl
 #include "GLInputLayout.h"
 
-// third party
+// std
+#include <memory>
+
+// deps
 #include <glad/gl.h>
 
 namespace suffer::rhi::opengl {

@@ -1,9 +1,9 @@
 #pragma once
 
-// third party
+// deps
 #include <SDL3/SDL.h>
 
-// current target
+// target
 #include "suffer/platform/IWindow.h"
 
 namespace suffer::platform {

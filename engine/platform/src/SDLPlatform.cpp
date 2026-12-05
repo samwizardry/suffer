@@ -1,11 +1,16 @@
-// declaration
+// decl
 #include "SDLPlatform.h"
 
-// third party
+// std
+#include <memory>
+
+// deps
 #include <SDL3/SDL.h>
 #include <suffer/core/Log.h>
 
-// current target
+// target
+#include "suffer/platform/IPlatform.h"
+#include "suffer/platform/IWindow.h"
 #include "Constants.h"
 #include "SDLWindow.h"
 

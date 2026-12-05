@@ -1,7 +1,7 @@
-//// declaration
+//// decl
 //#include "D3D11GraphicsDevice.h"
 //
-//// current target
+//// target
 //#include "suffer/rhi/d3d11/D3D11GraphicsDevice.h"
 //
 //namespace suffer::rhi::d3d11 {

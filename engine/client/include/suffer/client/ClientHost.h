@@ -1,6 +1,6 @@
 #pragma once
 
-// third party
+// deps
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>

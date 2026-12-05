@@ -1,11 +1,17 @@
-// declaration
+// decl
 #include "GLGraphicsDevice.h"
 
-// third party
+// std
+#include <memory>
+#include <cstdint>
+
+// deps
 #include <glad/gl.h>
 #include <suffer/core/Log.h>
+#include <suffer/platform/IGLContext.h>
+#include <suffer/rhi/RHI.h>
 
-// current target
+// target
 #include "suffer/rhi/opengl/OpenGL.h"
 #include "Constants.h"
 #include "GLInputLayout.h"

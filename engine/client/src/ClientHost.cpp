@@ -1,12 +1,14 @@
-// declaration
+// declt
 #include <suffer/client/ClientHost.h>
 
-// c++ std
+// std
 #include <chrono>
 #include <thread>
 
-// third party
-#include <suffer/core/Log.h>
+// deps
+#include <suffer/platform/IPlatform.h>
+#include <suffer/platform/IWindow.h>
+#include <suffer/rhi/RHI.h>
 
 namespace suffer::client {
 

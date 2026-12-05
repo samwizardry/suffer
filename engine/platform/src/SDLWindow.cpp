@@ -1,11 +1,15 @@
-// declaration
+// decl
 #include "SDLWindow.h"
 
-// third party
+// std
+#include <memory>
+
+// deps
 #include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
 
-// current target
+// target
+#include "suffer/platform/IWindow.h"
 #include "Constants.h"
 #include "GLContext.h"
 

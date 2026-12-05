@@ -1,12 +1,19 @@
-// declaration
+// decl
 #include "GLShader.h"
 
-// third party
+// std
+#include <cstdint>
+#include <cstddef>
+#include <memory>
+#include <string>
+#include <string_view>
+
+// deps
 #include <glad/gl.h>
 #include <suffer/core/Log.h>
+#include <suffer/rhi/RHI.h>
 
-// current target
-#include "suffer/rhi/opengl/OpenGL.h"
+// target
 #include "Constants.h"
 
 namespace {
@@ -25,7 +32,6 @@ std::string GetShaderInfoLog(uint32_t shader)
     glGetShaderInfoLog(shader, len, nullptr, log.data());
     return log;
 }
-
 
 std::string GetProgramInfoLog(uint32_t program)
 {
