@@ -4,7 +4,7 @@ find_package(spdlog CONFIG REQUIRED)
 add_library(suffer-core STATIC
     "include/suffer/core/Log.h"
     "src/Log.cpp"
- "include/suffer/core/StdPch.h" "src/pch.h" "include/suffer/core/Core.h")
+ "include/suffer/core/CorePch.h" "src/pch.h" "include/suffer/core/Core.h")
 
 suffer_configure_module(suffer-core
     ALIAS suffer::core

@@ -1,7 +1,7 @@
 #pragma once
 
 // std
-#include <suffer/core/StdPch.h>
+#include <suffer/core/CorePch.h>
 
 // deps
 #include <glad/gl.h>
