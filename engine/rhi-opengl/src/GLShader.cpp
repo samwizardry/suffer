@@ -9,6 +9,41 @@
 #include "suffer/rhi/opengl/OpenGL.h"
 #include "Constants.h"
 
+namespace {
+
+std::string GetShaderInfoLog(uint32_t shader)
+{
+    int len{};
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &len);
+
+    if (len <= 1)
+    {
+        return {};
+    }
+
+    std::string log(static_cast<size_t>(len), '\0');
+    glGetShaderInfoLog(shader, len, nullptr, log.data());
+    return log;
+}
+
+
+std::string GetProgramInfoLog(uint32_t program)
+{
+    int len{};
+    glGetProgramiv(program, GL_LINK_STATUS, &len);
+
+    if (len <= 1)
+    {
+        return {};
+    }
+
+    std::string log(static_cast<size_t>(len), '\0');
+    glGetProgramInfoLog(program, len, nullptr, log.data());
+    return log;
+}
+
+}
+
 namespace suffer::rhi::opengl {
 
 std::unique_ptr<GLShader> GLShader::Create(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource)
@@ -24,37 +59,30 @@ std::unique_ptr<GLShader> GLShader::Create(const ShaderDesc& desc, std::string_v
 
 bool GLShader::Init(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource)
 {
-    std::uint32_t vs = glCreateShader(GL_VERTEX_SHADER);
+    const uint32_t vs = glCreateShader(GL_VERTEX_SHADER);
     const char* vsPtr = vsSource.data();
-    const GLint vsLen = static_cast<GLint>(vsSource.size());
+    const auto vsLen = static_cast<GLint>(vsSource.size());
     glShaderSource(vs, 1, &vsPtr, &vsLen);
     glCompileShader(vs);
 
-    int success;
-    char infoLog[512];
-
-    glGetShaderiv(vs, GL_COMPILE_STATUS, &success);
-    if (!success)
+    std::string infoLog = GetShaderInfoLog(vs);
+    if (!infoLog.empty())
     {
-        glGetShaderInfoLog(vs, 512, NULL, infoLog);
         SUFFER_LOG_ERROR(OGLLogCategory, "Vertex shader compilation failed: {}", infoLog);
-
         glDeleteShader(vs);
         return false;
     }
 
-    std::uint32_t ps = glCreateShader(GL_FRAGMENT_SHADER);
+    const uint32_t ps = glCreateShader(GL_FRAGMENT_SHADER);
     const char* psPtr = psSource.data();
-    const GLint psLen = static_cast<GLint>(psSource.size());
+    const auto psLen = static_cast<GLint>(psSource.size());
     glShaderSource(ps, 1, &psPtr, &psLen);
     glCompileShader(ps);
 
-    glGetShaderiv(ps, GL_COMPILE_STATUS, &success);
-    if (!success)
+    infoLog = GetShaderInfoLog(ps);
+    if (!infoLog.empty())
     {
-        glGetShaderInfoLog(ps, 512, NULL, infoLog);
         SUFFER_LOG_ERROR(OGLLogCategory, "Pixel shader compilation failed: {}", infoLog);
-
         glDeleteShader(ps);
         glDeleteShader(vs);
         return false;
@@ -68,19 +96,14 @@ bool GLShader::Init(const ShaderDesc& desc, std::string_view vsSource, std::stri
     glDeleteShader(vs);
     glDeleteShader(ps);
 
-    glGetProgramiv(m_Native, GL_LINK_STATUS, &success);
-    if (!success)
+    infoLog = GetProgramInfoLog(m_Native);
+    if (!infoLog.empty())
     {
-        glGetProgramInfoLog(m_Native, 512, nullptr, infoLog);
         SUFFER_LOG_ERROR(OGLLogCategory, "Shader program link failed: {}", infoLog);
         return false;
     }
 
     return true;
-}
-
-GLShader::GLShader()
-{
 }
 
 GLShader::~GLShader()

@@ -25,10 +25,6 @@ bool GLBuffer::Init(const BufferDesc& desc, const void* data)
     return true;
 }
 
-GLBuffer::GLBuffer()
-{
-}
-
 GLBuffer::~GLBuffer()
 {
     if (m_Native != 0)

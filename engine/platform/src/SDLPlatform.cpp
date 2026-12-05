@@ -34,10 +34,6 @@ bool SDLPlatform::Init()
     return true;
 }
 
-SDLPlatform::SDLPlatform()
-{
-}
-
 SDLPlatform::~SDLPlatform()
 {
     if (m_VideoInitialized)

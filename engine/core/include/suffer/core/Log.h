@@ -27,12 +27,12 @@ struct LogCategory
     LogLevel DefaultLevel = LogLevel::Verbose;
 };
 
-inline constexpr LogCategory CoreLogCategory{ "Core" };
+inline constexpr LogCategory CoreLogCategory{ .Name = "Core" };
 
 struct LogConfig
 {
     std::string_view AppName = "suffer";
-    std::string_view LogFilePath = {};
+    std::string_view LogFilePath;
     LogLevel MinLevel = LogLevel::Verbose;
     LogLevel FlushOnLevel = LogLevel::Error;
     bool EnableConsole = true;
@@ -55,13 +55,15 @@ public:
     static void Write(const LogCategory& category, LogLevel level, std::string_view message);
 
     template <typename... Args> requires (sizeof...(Args) > 0)
-    static void Write(const LogCategory& category, LogLevel level, fmt::format_string<Args...> formatStr, Args&&... args)
+    static void Write(const LogCategory& category, LogLevel level, fmt::format_string<Args...> formatStr, const Args&... args)
     {
         Write(category, level, fmt::vformat(formatStr.get(), fmt::make_format_args(args...)));
     }
 };
 
-} // namespace suffer::core
+}
+
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 
 #define SUFFER_LOG_LEVEL_VERBOSE  0
 #define SUFFER_LOG_LEVEL_DEBUG    1
@@ -114,3 +116,5 @@ public:
 #else
 #define SUFFER_LOG_FATAL(category, ...) ((void)0)
 #endif
+
+// NOLINTEND(cppcoreguidelines-macro-usage)

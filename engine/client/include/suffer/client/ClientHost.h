@@ -15,9 +15,9 @@ public:
     void Run();
 
 private:
-    platform::IPlatform& m_Platform;
-    platform::IWindow& m_Window;
-    rhi::IGraphicsDevice& m_GraphicsDevice;
+    platform::IPlatform* m_Platform;
+    platform::IWindow* m_Window;
+    rhi::IGraphicsDevice* m_GraphicsDevice;
 };
 
 }

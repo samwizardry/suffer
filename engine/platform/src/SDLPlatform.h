@@ -22,11 +22,9 @@ public:
     [[nodiscard]] std::unique_ptr<IWindow> CreateWindow(const WindowDesc& desc) override;
 
 private:
-    SDLPlatform();
-
+    SDLPlatform() = default;
     [[nodiscard]] bool Init();
 
-private:
     bool m_VideoInitialized = false;
     bool m_ShouldClose = false;
 };

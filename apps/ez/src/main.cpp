@@ -1,6 +1,7 @@
 // std
 #include <memory>
 #include <chrono>
+#include <array>
 
 // third party
 #include <suffer/core/Log.h>
@@ -8,12 +9,9 @@
 #include <suffer/platform/IPlatform.h>
 #include <suffer/rhi/opengl/OpenGL.h>
 
-#if defined(SUFFER_WITH_OPENGL)
-#endif
-
 using namespace suffer;
 
-inline constexpr suffer::core::LogCategory EZLogCat{ "EZ", suffer::core::LogLevel::Verbose };
+inline constexpr suffer::core::LogCategory EZLogCat{ .Name = "EZ" };
 
 int main()
 {
@@ -28,7 +26,7 @@ int main()
     }
 
     platform::WindowDesc windowDesc{};
-    windowDesc.Title = "EZ";
+    windowDesc.Title = "EZfd";
     windowDesc.Width = 1280;
     windowDesc.Height = 720;
     windowDesc.WindowHints = platform::WindowHints::Resizable;
@@ -53,7 +51,7 @@ int main()
     device->SetVSync(false);
 
     // VERTEX BUFFER
-    float vertices[] =
+    std::array<float, 12> vertices
     {
          0.5f,  0.5f, 0.0f,  // top right
          0.5f, -0.5f, 0.0f,  // bottom right
@@ -64,35 +62,35 @@ int main()
     rhi::BufferDesc bd;
     bd.ByteSize = sizeof(vertices);
 
-    auto vb = device->CreateBuffer(bd, vertices);
+    auto vb = device->CreateBuffer(bd, vertices.data());
 
     // INDEX BUFFER
 
-    unsigned int indices[] =
-    {  // note that we start from 0!
-        0, 1, 3,   // first triangle
-        1, 2, 3    // second triangle
+    std::array<uint32_t, 6> indices =
+    {
+        0, 1, 3,
+        1, 2, 3
     };
 
     bd.ByteSize = sizeof(indices);
-    auto ib = device->CreateBuffer(bd, indices);
+    auto ib = device->CreateBuffer(bd, indices.data());
 
     // SHADER
-    std::string_view vsSource = "#version 330 core\n"
+    const std::string_view vsSource = "#version 330 core\n"
         "layout (location = 0) in vec3 aPos;\n"
         "void main()\n"
         "{\n"
         "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
         "}";
 
-    std::string_view psSource = "#version 330 core\n"
+    const std::string_view psSource = "#version 330 core\n"
         "out vec4 FragColor;\n"
         "void main()\n"
         "{\n"
         "FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
         "}";
 
-    rhi::ShaderDesc sd;
+    const rhi::ShaderDesc sd;
 
     auto shader = device->CreateShader(sd, vsSource, psSource);
     if (!shader)

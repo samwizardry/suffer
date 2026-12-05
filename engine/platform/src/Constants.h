@@ -5,6 +5,6 @@
 
 namespace suffer::platform {
 
-inline constexpr suffer::core::LogCategory PlatformLogCategory{ "Platform" };
+inline constexpr suffer::core::LogCategory PlatformLogCategory{ .Name = "Platform" };
 
 }

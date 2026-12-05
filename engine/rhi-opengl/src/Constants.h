@@ -5,6 +5,6 @@
 
 namespace suffer::rhi::opengl {
 
-inline constexpr suffer::core::LogCategory OGLLogCategory{ "RHI.OpenGL" };
+inline constexpr suffer::core::LogCategory OGLLogCategory{ .Name = "RHI.OpenGL" };
 
 }

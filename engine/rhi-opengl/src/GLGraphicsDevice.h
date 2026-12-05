@@ -16,7 +16,7 @@ class GLGraphicsDevice final : public IGraphicsDevice
 public:
     [[nodiscard]] static std::unique_ptr<GLGraphicsDevice> Create(suffer::platform::IGLContext* context);
 
-    ~GLGraphicsDevice() override;
+    ~GLGraphicsDevice() override = default;
 
     GLGraphicsDevice(const GLGraphicsDevice&) = delete;
     GLGraphicsDevice& operator=(const GLGraphicsDevice&) = delete;
@@ -48,7 +48,6 @@ private:
     explicit GLGraphicsDevice(suffer::platform::IGLContext& context);
     [[nodiscard]] bool Init();
 
-private:
     suffer::platform::IGLContext& m_Context;
     uint32_t m_BoundVAO = 0;
 };

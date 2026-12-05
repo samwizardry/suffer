@@ -15,7 +15,7 @@
 
 namespace suffer::rhi {
 
-inline constexpr suffer::core::LogCategory RHILogCategory{ "RHI" };
+inline constexpr suffer::core::LogCategory RHILogCategory{ .Name = "RHI" };
 
 static constexpr uint32_t c_MaxRenderTargets = 8;
 static constexpr uint32_t c_MaxViewports = 16;
@@ -33,69 +33,70 @@ static constexpr uint32_t c_ConstantBufferOffsetSizeAlignment = 256; // Partiall
 
 struct Color
 {
-    float r, g, b, a;
+    float R, G, B, A;
 
-    Color() : r(0.f), g(0.f), b(0.f), a(0.f) {}
-    Color(float c) : r(c), g(c), b(c), a(c) {}
-    Color(float _r, float _g, float _b, float _a) : r(_r), g(_g), b(_b), a(_a) {}
+    Color() : R(0.f), G(0.f), B(0.f), A(0.f) {}
+    Color(float c) : R(c), G(c), B(c), A(c) {}
+    Color(float r, float g, float b, float a) : R(r), G(g), B(b), A(a) {}
 
-    bool operator ==(const Color& _b) const { return r == _b.r && g == _b.g && b == _b.b && a == _b.a; }
-    bool operator !=(const Color& _b) const { return !(*this == _b); }
+    bool operator ==(const Color& b) const { return R == b.R && G == b.G && B == b.B && A == b.A; }
+    bool operator !=(const Color& b) const { return !(*this == b); }
 };
 
 struct Viewport
 {
-    float minX, maxX;
-    float minY, maxY;
-    float minZ, maxZ;
+public:
+    float MinX, MaxX;
+    float MinY, MaxY;
+    float MinZ, MaxZ;
 
-    Viewport() : minX(0.f), maxX(0.f), minY(0.f), maxY(0.f), minZ(0.f), maxZ(1.f) {}
+    Viewport() : MinX(0.f), MaxX(0.f), MinY(0.f), MaxY(0.f), MinZ(0.f), MaxZ(1.f) {}
 
-    Viewport(float width, float height) : minX(0.f), maxX(width), minY(0.f), maxY(height), minZ(0.f), maxZ(1.f) {}
+    Viewport(float width, float height) : MinX(0.f), MaxX(width), MinY(0.f), MaxY(height), MinZ(0.f), MaxZ(1.f) {}
 
-    Viewport(float _minX, float _maxX, float _minY, float _maxY, float _minZ, float _maxZ)
-        : minX(_minX), maxX(_maxX), minY(_minY), maxY(_maxY), minZ(_minZ), maxZ(_maxZ)
+    Viewport(float minX, float maxX, float minY, float maxY, float minZ, float maxZ)
+        : MinX(minX), MaxX(maxX), MinY(minY), MaxY(maxY), MinZ(minZ), MaxZ(maxZ)
     {
     }
 
     bool operator ==(const Viewport& b) const
     {
-        return minX == b.minX
-            && minY == b.minY
-            && minZ == b.minZ
-            && maxX == b.maxX
-            && maxY == b.maxY
-            && maxZ == b.maxZ;
+        return MinX == b.MinX
+            && MinY == b.MinY
+            && MinZ == b.MinZ
+            && MaxX == b.MaxX
+            && MaxY == b.MaxY
+            && MaxZ == b.MaxZ;
     }
     bool operator !=(const Viewport& b) const { return !(*this == b); }
 
-    [[nodiscard]] float width() const { return maxX - minX; }
-    [[nodiscard]] float height() const { return maxY - minY; }
+    [[nodiscard]] float Width() const { return MaxX - MinX; }
+    [[nodiscard]] float Height() const { return MaxY - MinY; }
 };
 
 struct Rect
 {
-    int minX, maxX;
-    int minY, maxY;
+    int MinX, MaxX;
+    int MinY, MaxY;
 
-    Rect() : minX(0), maxX(0), minY(0), maxY(0) {}
-    Rect(int width, int height) : minX(0), maxX(width), minY(0), maxY(height) {}
-    Rect(int _minX, int _maxX, int _minY, int _maxY) : minX(_minX), maxX(_maxX), minY(_minY), maxY(_maxY) {}
+    Rect() : MinX(0), MaxX(0), MinY(0), MaxY(0) {}
+    Rect(int width, int height) : MinX(0), MaxX(width), MinY(0), MaxY(height) {}
+    Rect(int minX, int maxX, int minY, int maxY) : MinX(minX), MaxX(maxX), MinY(minY), MaxY(maxY) {}
     explicit Rect(const Viewport& viewport)
-        : minX(int(floorf(viewport.minX)))
-        , maxX(int(ceilf(viewport.maxX)))
-        , minY(int(floorf(viewport.minY)))
-        , maxY(int(ceilf(viewport.maxY)))
+        : MinX(static_cast<int>(floorf(viewport.MinX)))
+        , MaxX(static_cast<int>(ceilf(viewport.MaxX)))
+        , MinY(static_cast<int>(floorf(viewport.MinY)))
+        , MaxY(static_cast<int>(ceilf(viewport.MaxY)))
     {
     }
 
     bool operator ==(const Rect& b) const {
-        return minX == b.minX && minY == b.minY && maxX == b.maxX && maxY == b.maxY;
+        return MinX == b.MinX && MinY == b.MinY && MaxX == b.MaxX && MaxY == b.MaxY;
     }
     bool operator !=(const Rect& b) const { return !(*this == b); }
 
-    [[nodiscard]] int width() const { return maxX - minX; }
-    [[nodiscard]] int height() const { return maxY - minY; }
+    [[nodiscard]] int Width() const { return MaxX - MinX; }
+    [[nodiscard]] int Height() const { return MaxY - MinY; }
 };
 
 enum class GraphicsAPI : uint8_t
@@ -207,9 +208,9 @@ struct FormatInfo
     bool isSRGB : 1;
 };
 
-const FormatInfo& getFormatInfo(Format format);
+const FormatInfo& GetFormatInfo(Format format);
 
-enum class FormatSupport : uint32_t
+enum class FormatSupport : uint16_t
 {
     None = 0,
 
@@ -228,8 +229,6 @@ enum class FormatSupport : uint32_t
     ShaderUavStore = 0x00000400,
     ShaderAtomic = 0x00000800,
 };
-
-ENUM_CLASS_FLAG_OPERATORS(FormatSupport)
 
 //////////////////////////////////////////////////////////////////////////
 // Input layout
@@ -302,8 +301,6 @@ enum class ShaderType : uint16_t
     All = 0x3FFF,
 };
 
-ENUM_CLASS_FLAG_OPERATORS(ShaderType)
-
 enum class FastGeometryShaderFlags : uint8_t
 {
     ForceFastGS = 0x01,
@@ -312,85 +309,11 @@ enum class FastGeometryShaderFlags : uint8_t
     StrictApiOrder = 0x08
 };
 
-ENUM_CLASS_FLAG_OPERATORS(FastGeometryShaderFlags)
-
-struct CustomSemantic
-{
-    enum Type
-    {
-        Undefined = 0,
-        XRight = 1,
-        ViewportMask = 2
-    };
-
-    Type type;
-    std::string name;
-
-    constexpr CustomSemantic& setType(Type value) { type = value; return *this; }
-    CustomSemantic& setName(const std::string& value) { name = value; return *this; }
-};
-
 struct ShaderDesc
 {
-    ShaderType shaderType = ShaderType::None;
-    std::string debugName;
-    std::string entryName = "main";
-
-    int hlslExtensionsUAV = -1;
-
-    bool useSpecificShaderExt = false;
-    uint32_t numCustomSemantics = 0;
-    CustomSemantic* pCustomSemantics = nullptr;
-
-    FastGeometryShaderFlags fastGSFlags = FastGeometryShaderFlags(0);
-    uint32_t* pCoordinateSwizzling = nullptr;
-
-    constexpr ShaderDesc& setShaderType(ShaderType value) { shaderType = value; return *this; }
-    ShaderDesc& setDebugName(const std::string& value) { debugName = value; return *this; }
-    ShaderDesc& setEntryName(const std::string& value) { entryName = value; return *this; }
-    constexpr ShaderDesc& setHlslExtensionsUAV(int value) { hlslExtensionsUAV = value; return *this; }
-    constexpr ShaderDesc& setUseSpecificShaderExt(bool value) { useSpecificShaderExt = value; return *this; }
-    constexpr ShaderDesc& setCustomSemantics(uint32_t count, CustomSemantic* data) {
-        numCustomSemantics = count;
-        pCustomSemantics = data; return *this;
-    }
-    constexpr ShaderDesc& setFastGSFlags(FastGeometryShaderFlags value) { fastGSFlags = value; return *this; }
-    constexpr ShaderDesc& setCoordinateSwizzling(uint32_t* value) { pCoordinateSwizzling = value; return *this; }
-};
-
-struct ShaderSpecialization
-{
-    uint32_t constantID = 0;
-    union
-    {
-        uint32_t u = 0;
-        int32_t i;
-        float f;
-    } value;
-
-    static ShaderSpecialization UInt32(uint32_t constantID, uint32_t u)
-    {
-        ShaderSpecialization s;
-        s.constantID = constantID;
-        s.value.u = u;
-        return s;
-    }
-
-    static ShaderSpecialization Int32(uint32_t constantID, int32_t i)
-    {
-        ShaderSpecialization s;
-        s.constantID = constantID;
-        s.value.i = i;
-        return s;
-    }
-
-    static ShaderSpecialization Float(uint32_t constantID, float f)
-    {
-        ShaderSpecialization s;
-        s.constantID = constantID;
-        s.value.f = f;
-        return s;
-    }
+    ShaderType ShaderType = ShaderType::None;
+    std::string DebugName;
+    std::string EntryName = "main";
 };
 
 class IShader
@@ -445,3 +368,12 @@ protected:
 };
 
 }
+
+template <>
+inline constexpr bool suffer::core::EnableBitmaskOperators<suffer::rhi::FormatSupport> = true;
+
+template <>
+inline constexpr bool suffer::core::EnableBitmaskOperators<suffer::rhi::ShaderType> = true;
+
+template <>
+inline constexpr bool suffer::core::EnableBitmaskOperators<suffer::rhi::FastGeometryShaderFlags> = true;

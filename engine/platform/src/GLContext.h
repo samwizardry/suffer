@@ -29,11 +29,9 @@ public:
     void SetVSync(bool enabled) override;
 
 private:
-    GLContext();
-
+    GLContext() = default;
     [[nodiscard]] bool Init(SDL_Window* window);
 
-private:
     SDL_Window* m_Window = nullptr;
     SDL_GLContext m_NativeGLContext = nullptr;
 };

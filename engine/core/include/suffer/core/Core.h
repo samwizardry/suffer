@@ -2,16 +2,11 @@
 
 // c++ std
 #include <cstdint>
+#include <type_traits>
 
-#define ENUM_CLASS_FLAG_OPERATORS(T) \
-    [[nodiscard]] constexpr T operator | (T a, T b) noexcept { return T(uint32_t(a) | uint32_t(b)); } \
-    [[nodiscard]] constexpr T operator & (T a, T b) noexcept { return T(uint32_t(a) & uint32_t(b)); } /* NOLINT(bugprone-macro-parentheses) */ \
-    [[nodiscard]] constexpr T operator ~ (T a) noexcept { return T(~uint32_t(a)); } /* NOLINT(bugprone-macro-parentheses) */ \
-    [[nodiscard]] constexpr bool operator !(T a) noexcept { return uint32_t(a) == 0; } \
-    [[nodiscard]] constexpr bool operator ==(T a, uint32_t b) noexcept { return uint32_t(a) == b; } \
-    [[nodiscard]] constexpr bool operator !=(T a, uint32_t b) noexcept { return uint32_t(a) != b; }
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 
-#if defined(_WIN32)
+#ifdef _WIN32
 #define SUFFER_PLATFORM_WINDOWS 1
 #elif defined(__linux__)
 #define SUFFER_PLATFORM_LINUX 1
@@ -20,3 +15,47 @@
 #else
 #error "Unsupported platform"
 #endif
+
+// NOLINTEND(cppcoreguidelines-macro-usage)
+
+namespace suffer::core {
+
+template <typename T>
+inline constexpr bool EnableBitmaskOperators = false;
+
+template <typename T>
+concept BitmaskEnum = std::is_enum_v<T> && EnableBitmaskOperators<T>;
+
+template <BitmaskEnum T>
+[[nodiscard]] constexpr bool HasFlag(T value, T flag) noexcept
+{
+    using U = std::underlying_type_t<T>;
+    return (static_cast<U>(value) & static_cast<U>(flag)) == static_cast<U>(flag);
+}
+
+}
+
+template <suffer::core::BitmaskEnum T>
+[[nodiscard]] constexpr T operator|(T a, T b) noexcept
+{
+    using U = std::underlying_type_t<T>;
+    return static_cast<T>(static_cast<U>(a) | static_cast<U>(b));
+}
+template <suffer::core::BitmaskEnum T>
+[[nodiscard]] constexpr T operator&(T a, T b) noexcept
+{
+    using U = std::underlying_type_t<T>;
+    return static_cast<T>(static_cast<U>(a) & static_cast<U>(b));
+}
+template <suffer::core::BitmaskEnum T>
+[[nodiscard]] constexpr T operator~(T a) noexcept
+{
+    using U = std::underlying_type_t<T>;
+    return static_cast<T>(~static_cast<U>(a));
+}
+template <suffer::core::BitmaskEnum T>
+constexpr T& operator|=(T& a, T b) noexcept
+{
+    a = a | b;
+    return a;
+}

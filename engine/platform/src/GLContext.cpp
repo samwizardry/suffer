@@ -42,10 +42,6 @@ bool GLContext::Init(SDL_Window* window)
     return true;
 }
 
-GLContext::GLContext()
-{
-}
-
 GLContext::~GLContext()
 {
     if (m_NativeGLContext)

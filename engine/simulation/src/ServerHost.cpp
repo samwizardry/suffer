@@ -15,7 +15,7 @@
 namespace suffer::simulation {
 
 ServerHost::ServerHost(ISimulation& simulation)
-    : m_Simulation(simulation)
+    : m_Simulation{ &simulation }
 {
 }
 
@@ -25,7 +25,7 @@ void ServerHost::Run(std::uint64_t maxTicks, double fixedDt)
 
     const auto sleepDuration = std::chrono::duration<double>(fixedDt);
     for (std::uint64_t tick = 1; maxTicks == 0 || tick <= maxTicks; ++tick) {
-        m_Simulation.FixedUpdate(tick, fixedDt);
+        m_Simulation->FixedUpdate(tick, fixedDt);
         std::this_thread::sleep_for(sleepDuration);
     }
 

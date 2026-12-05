@@ -13,15 +13,13 @@
 
 namespace suffer::platform {
 
-enum class WindowHints : std::uint16_t
+enum class WindowHints : uint8_t
 {
     None = 0,
     Resizable = 1 << 0
 };
 
-ENUM_CLASS_FLAG_OPERATORS(WindowHints)
-
-enum class GraphicsAPIHint : std::uint8_t
+enum class GraphicsAPIHint : uint8_t
 {
     OpenGL = 1,
     D3D11 = 2,
@@ -63,3 +61,6 @@ protected:
 };
 
 }
+
+template <>
+inline constexpr bool suffer::core::EnableBitmaskOperators<suffer::platform::WindowHints> = true;

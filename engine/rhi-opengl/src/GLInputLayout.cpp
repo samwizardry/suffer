@@ -26,10 +26,6 @@ bool GLInputLayout::Init()
     return true;
 }
 
-GLInputLayout::GLInputLayout()
-{
-}
-
 GLInputLayout::~GLInputLayout()
 {
     if (m_Native != 0)

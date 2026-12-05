@@ -9,17 +9,15 @@
 #include <map>
 #include <algorithm>
 
-// core
-#include <suffer/core/Core.h>
-
 // third party
+#include <suffer/core/Core.h>
 #include <spdlog/spdlog.h>
 #include <spdlog/pattern_formatter.h>
 #include <spdlog/sinks/callback_sink.h>
 #include <spdlog/sinks/rotating_file_sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
-#if defined(SUFFER_PLATFORM_WINDOWS)
+#ifdef SUFFER_PLATFORM_WINDOWS
 #include <spdlog/sinks/msvc_sink.h>
 #endif
 
@@ -27,16 +25,25 @@ namespace suffer::core {
 
 namespace {
 
-std::mutex s_StateMutex;
-bool s_Initialized = false;
-LogLevel s_GlobalMinLevel = LogLevel::Verbose;
-LogLevel s_FlushOnLevel = LogLevel::Error;
-std::vector<spdlog::sink_ptr> s_Sinks;
-std::map<std::string, std::shared_ptr<spdlog::logger>, std::less<>> s_Loggers;
-std::map<std::string, LogLevel, std::less<>> s_CategoryOverrides;
+struct LogState
+{
+    std::mutex StateMutex;
+    bool Initialized = false;
+    LogLevel GlobalMinLevel = LogLevel::Verbose;
+    LogLevel FlushOnLevel = LogLevel::Error;
+    std::vector<spdlog::sink_ptr> Sinks;
+    std::map<std::string, std::shared_ptr<spdlog::logger>, std::less<>> Loggers;
+    std::map<std::string, LogLevel, std::less<>> CategoryOverrides;
 
-std::mutex s_CallbackMutex;
-LogCallback s_Callback;
+    std::mutex CallbackMutex;
+    LogCallback Callback;
+};
+
+LogState& GetState()
+{
+    static LogState state;
+    return state;
+}
 
 spdlog::level::level_enum ToSpdlogLevel(LogLevel level) noexcept
 {
@@ -76,7 +83,7 @@ public:
     {
     }
 
-    void format(const spdlog::details::log_msg& msg, const std::tm&, spdlog::memory_buf_t& dest) override
+    void format(const spdlog::details::log_msg& msg, [[maybe_unused]] const std::tm& tm, spdlog::memory_buf_t& dest) override
     {
         std::string_view name = m_Short ? "INF" : "INFO";
         switch (msg.level)
@@ -90,10 +97,11 @@ public:
         case spdlog::level::off:      name = "OFF";                       break;
         default: break;
         }
-        dest.append(name.data(), name.data() + name.size());
+        dest.append(std::to_address(name.begin()), std::to_address(name.end()));
     }
 
-    std::unique_ptr<custom_flag_formatter> clone() const override
+
+    [[nodiscard]] std::unique_ptr<custom_flag_formatter> clone() const override
     {
         return std::make_unique<LevelNameFormatter>(m_Short);
     }
@@ -113,109 +121,115 @@ std::unique_ptr<spdlog::formatter> MakeFormatter(std::string pattern)
 
 void InitUnlocked(const LogConfig& config)
 {
-    s_Sinks.clear();
-    s_Loggers.clear();
-    s_GlobalMinLevel = config.MinLevel;
-    s_FlushOnLevel = config.FlushOnLevel;
+    auto& state = GetState();
+    state.Sinks.clear();
+    state.Loggers.clear();
+    state.GlobalMinLevel = config.MinLevel;
+    state.FlushOnLevel = config.FlushOnLevel;
 
     if (config.EnableConsole)
     {
         auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
         consoleSink->set_formatter(MakeFormatter("[%H:%M:%S.%e] [%n] [%^%*%$] %v"));
-        s_Sinks.push_back(std::move(consoleSink));
+        state.Sinks.push_back(std::move(consoleSink));
     }
 
-#if defined(SUFFER_PLATFORM_WINDOWS)
+#ifdef SUFFER_PLATFORM_WINDOWS
     if (config.EnableMsvcOutput)
     {
         auto msvcSink = std::make_shared<spdlog::sinks::msvc_sink_mt>();
         msvcSink->set_formatter(MakeFormatter("[%H:%M:%S.%e] [%n] [%*] %v"));
-        s_Sinks.push_back(std::move(msvcSink));
+        state.Sinks.push_back(std::move(msvcSink));
     }
 #endif
 
     if (!config.LogFilePath.empty())
     {
-        constexpr std::size_t maxFileSize = 5 * 1024 * 1024; // 5 MB
+        constexpr auto maxFileSize = static_cast<size_t>(5 * 1024 * 1024); // 5 MB
         constexpr std::size_t maxFiles = 3;
         auto fileSink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(
             std::string{ config.LogFilePath }, maxFileSize, maxFiles);
         fileSink->set_formatter(MakeFormatter("[%Y-%m-%d %H:%M:%S.%e] [%n] [%*] %v"));
-        s_Sinks.push_back(std::move(fileSink));
+        state.Sinks.push_back(std::move(fileSink));
     }
 
     auto callbackSink = std::make_shared<spdlog::sinks::callback_sink_mt>(
         [](const spdlog::details::log_msg& msg)
         {
-            std::scoped_lock lock{ s_CallbackMutex };
-            if (s_Callback)
+            auto& state = GetState();
+            const std::scoped_lock lock{ state.CallbackMutex };
+            if (state.Callback)
             {
-                s_Callback(
+                state.Callback(
                     std::string_view{ msg.logger_name.data(), msg.logger_name.size() },
                     FromSpdlogLevel(msg.level),
                     std::string_view{ msg.payload.data(), msg.payload.size() });
             }
         });
-    s_Sinks.push_back(std::move(callbackSink));
 
-    s_Initialized = true;
+    state.Sinks.push_back(std::move(callbackSink));
+
+    state.Initialized = true;
 }
 
 std::shared_ptr<spdlog::logger> GetOrCreateLogger(const LogCategory& category)
 {
-    std::scoped_lock lock{ s_StateMutex };
+    auto& state = GetState();
+    const std::scoped_lock lock{ state.StateMutex };
 
-    if (!s_Initialized)
+    if (!state.Initialized)
     {
         InitUnlocked(LogConfig{});
     }
 
-    if (auto it = s_Loggers.find(category.Name); it != s_Loggers.end())
+    if (auto it = state.Loggers.find(category.Name); it != state.Loggers.end())
     {
         return it->second;
     }
 
     auto logger = std::make_shared<spdlog::logger>(
-        std::string{ category.Name }, s_Sinks.begin(), s_Sinks.end());
+        std::string{ category.Name }, state.Sinks.begin(), state.Sinks.end());
 
-    LogLevel effectiveLevel = std::max(s_GlobalMinLevel, category.DefaultLevel);
-    if (auto overrideIt = s_CategoryOverrides.find(category.Name); overrideIt != s_CategoryOverrides.end())
+    LogLevel effectiveLevel = std::max(state.GlobalMinLevel, category.DefaultLevel);
+    if (auto overrideIt = state.CategoryOverrides.find(category.Name); overrideIt != state.CategoryOverrides.end())
     {
         effectiveLevel = overrideIt->second;
     }
 
     logger->set_level(ToSpdlogLevel(effectiveLevel));
-    logger->flush_on(ToSpdlogLevel(s_FlushOnLevel));
+    logger->flush_on(ToSpdlogLevel(state.FlushOnLevel));
 
-    s_Loggers.emplace(std::string{ category.Name }, logger);
+    state.Loggers.emplace(std::string{ category.Name }, logger);
     return logger;
 }
 
-} // namespace
+}
 
 void Log::Init(const LogConfig& config)
 {
-    std::scoped_lock lock{ s_StateMutex };
+    auto& state = GetState();
+    const std::scoped_lock lock{ state.StateMutex };
     InitUnlocked(config);
 }
 
 void Log::Shutdown()
 {
+    auto& state = GetState();
     {
-        std::scoped_lock lock{ s_CallbackMutex };
-        s_Callback = nullptr;
+        const std::scoped_lock lock{ state.CallbackMutex };
+        state.Callback = nullptr;
     }
 
     {
-        std::scoped_lock lock{ s_StateMutex };
-        for (auto& [name, logger] : s_Loggers)
+        const std::scoped_lock lock{ state.StateMutex };
+        for (auto& [name, logger] : state.Loggers)
         {
             logger->flush();
         }
-        s_Loggers.clear();
-        s_CategoryOverrides.clear();
-        s_Sinks.clear();
-        s_Initialized = false;
+        state.Loggers.clear();
+        state.CategoryOverrides.clear();
+        state.Sinks.clear();
+        state.Initialized = false;
     }
 
     spdlog::shutdown();
@@ -223,11 +237,12 @@ void Log::Shutdown()
 
 void Log::SetGlobalLevel(LogLevel level)
 {
-    std::scoped_lock lock{ s_StateMutex };
-    s_GlobalMinLevel = level;
-    for (auto& [name, logger] : s_Loggers)
+    auto& state = GetState();
+    const std::scoped_lock lock{ state.StateMutex };
+    state.GlobalMinLevel = level;
+    for (auto& [name, logger] : state.Loggers)
     {
-        if (!s_CategoryOverrides.contains(name))
+        if (!state.CategoryOverrides.contains(name))
         {
             logger->set_level(ToSpdlogLevel(level));
         }
@@ -241,10 +256,11 @@ void Log::SetCategoryLevel(const LogCategory& category, LogLevel level)
 
 void Log::SetCategoryLevel(std::string_view categoryName, LogLevel level)
 {
-    std::scoped_lock lock{ s_StateMutex };
-    s_CategoryOverrides[std::string{ categoryName }] = level;
+    auto& state = GetState();
+    const std::scoped_lock lock{ state.StateMutex };
+    state.CategoryOverrides[std::string{ categoryName }] = level;
 
-    if (auto it = s_Loggers.find(categoryName); it != s_Loggers.end())
+    if (auto it = state.Loggers.find(categoryName); it != state.Loggers.end())
     {
         it->second->set_level(ToSpdlogLevel(level));
     }
@@ -252,8 +268,9 @@ void Log::SetCategoryLevel(std::string_view categoryName, LogLevel level)
 
 void Log::SetCallback(LogCallback callback)
 {
-    std::scoped_lock lock{ s_CallbackMutex };
-    s_Callback = std::move(callback);
+    auto& state = GetState();
+    const std::scoped_lock lock{ state.CallbackMutex };
+    state.Callback = std::move(callback);
 }
 
 void Log::Write(const LogCategory& category, LogLevel level, std::string_view message)
@@ -262,4 +279,4 @@ void Log::Write(const LogCategory& category, LogLevel level, std::string_view me
     logger->log(ToSpdlogLevel(level), message);
 }
 
-} // namespace suffer::core
+}

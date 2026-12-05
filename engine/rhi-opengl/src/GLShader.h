@@ -25,10 +25,9 @@ public:
     [[nodiscard]] uint32_t GetNative() const noexcept { return m_Native; }
 
 private:
-    GLShader();
+    GLShader() = default;
     [[nodiscard]] bool Init(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource);
 
-private:
     uint32_t m_Native = 0;
 };
 

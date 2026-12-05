@@ -1,28 +1,31 @@
-#include <suffer/core/Core.h>
-
 // declaration
 #include "SDLWindow.h"
 
 // third party
+#include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
 
 // current target
 #include "Constants.h"
 #include "GLContext.h"
 
-namespace suffer::platform {
+namespace {
 
-static SDL_WindowFlags ToSDLWindowFlags(WindowHints windowHints)
+SDL_WindowFlags ToSDLWindowFlags(suffer::platform::WindowHints windowHints)
 {
     SDL_WindowFlags flags = 0;
 
-    if ((windowHints & WindowHints::Resizable) != 0)
+    if (suffer::core::HasFlag(windowHints, suffer::platform::WindowHints::Resizable))
     {
         flags |= SDL_WINDOW_RESIZABLE;
     }
 
     return flags;
 }
+
+}
+
+namespace suffer::platform {
 
 std::unique_ptr<SDLWindow> SDLWindow::Create(const WindowDesc& desc)
 {
@@ -81,9 +84,9 @@ bool SDLWindow::Init(const WindowDesc& desc)
 
     m_WindowHandle.PlatformWindow = m_Window;
 
-    SDL_PropertiesID props = SDL_GetWindowProperties(m_Window);
+    const SDL_PropertiesID props = SDL_GetWindowProperties(m_Window);
 
-#if defined(SUFFER_PLATFORM_WINDOWS)
+#ifdef SUFFER_PLATFORM_WINDOWS
     m_WindowHandle.NativeWindow = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 #elif defined(SUFFER_PLATFORM_LINUX)
     m_WindowHandle.NativeDisplay = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);

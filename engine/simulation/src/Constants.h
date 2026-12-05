@@ -5,6 +5,6 @@
 
 namespace suffer::simulation {
 
-inline constexpr suffer::core::LogCategory SimulationLogCategory{ "Simulation" };
+inline constexpr suffer::core::LogCategory SimulationLogCategory{ .Name = "Simulation" };
 
 }

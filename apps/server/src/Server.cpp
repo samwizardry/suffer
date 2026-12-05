@@ -8,7 +8,7 @@
 
 namespace {
 
-inline constexpr suffer::core::LogCategory ServerLogCategory{ "Server" };
+inline constexpr suffer::core::LogCategory ServerLogCategory{ .Name = "Server" };
 
 class DummySimulation final : public suffer::simulation::ISimulation {
 public:

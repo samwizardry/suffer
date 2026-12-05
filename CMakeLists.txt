@@ -13,6 +13,7 @@ include(SufferHelpers)
 
 option(SUFFER_BUILD_CLIENT "Build client-only engine modules and runtime" ON)
 option(SUFFER_BUILD_EDITOR "Build editor application (Windows only)" OFF)
+option(SUFFER_ENABLE_CLANG_TIDY "Run clang-tidy during build" OFF)
 
 if(SUFFER_BUILD_EDITOR AND NOT WIN32)
     message(FATAL_ERROR "SUFFER_BUILD_EDITOR=ON is only supported on Windows")

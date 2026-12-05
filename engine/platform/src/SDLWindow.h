@@ -27,10 +27,8 @@ public:
 
 private:
     SDLWindow();
-
     [[nodiscard]] bool Init(const WindowDesc& desc);
 
-private:
     SDL_Window* m_Window = nullptr;
     bool m_ShouldClose = false;
     WindowHandle m_WindowHandle;

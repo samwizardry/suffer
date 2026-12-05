@@ -25,10 +25,9 @@ public:
     [[nodiscard]] uint32_t GetNative() const noexcept { return m_Native; }
 
 private:
-    GLInputLayout();
+    GLInputLayout() = default;
     [[nodiscard]] bool Init();
 
-private:
     uint32_t m_Native = 0;
 };
 

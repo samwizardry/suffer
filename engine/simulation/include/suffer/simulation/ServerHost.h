@@ -15,7 +15,7 @@ public:
     void Run(std::uint64_t maxTicks = 5, double fixedDt = 0.25);
 
 private:
-    ISimulation& m_Simulation;
+    ISimulation* m_Simulation;
 };
 
 }

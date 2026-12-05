@@ -24,10 +24,9 @@ public:
     [[nodiscard]] uint32_t GetNative() const noexcept { return m_Native; }
 
 private:
-    GLBuffer();
+    GLBuffer() = default;
     [[nodiscard]] bool Init(const BufferDesc& desc, const void* data);
 
-private:
     uint32_t m_Native = 0;
 };
 

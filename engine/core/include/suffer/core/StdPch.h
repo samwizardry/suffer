@@ -8,6 +8,7 @@
 #include <functional>
 #include <string>
 #include <string_view>
+#include <array>
 #include <vector>
 #include <mutex>
 #include <map>
