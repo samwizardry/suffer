@@ -12,10 +12,10 @@
 
 namespace suffer::client {
 
-ClientHost::ClientHost(platform::IPlatform& platform, platform::IWindow& window, rhi::IDevice& device)
+ClientHost::ClientHost(platform::IPlatform& platform, platform::IWindow& window, rhi::IGraphicsContext& context)
     : m_Platform{ &platform }
     , m_Window{ &window }
-    , m_Device{ &device }
+    , m_Context{ &context }
 {
 }
 

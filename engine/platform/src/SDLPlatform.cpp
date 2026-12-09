@@ -23,7 +23,6 @@ std::unique_ptr<SDLPlatform> SDLPlatform::Create()
     {
         return nullptr;
     }
-
     return platform;
 }
 

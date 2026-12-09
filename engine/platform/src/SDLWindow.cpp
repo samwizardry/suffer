@@ -38,7 +38,6 @@ std::unique_ptr<SDLWindow> SDLWindow::Create(const WindowDesc& desc)
     {
         return nullptr;
     }
-
     return window;
 }
 
@@ -53,6 +52,8 @@ bool SDLWindow::Init(const WindowDesc& desc)
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
         windowFlags |= SDL_WINDOW_OPENGL;
+        break;
+    case GraphicsAPIHint::D3D12:
         break;
     default:
         SUFFER_LOG_ERROR(PlatformLogCategory, "Graphics API not supported.");
@@ -77,9 +78,11 @@ bool SDLWindow::Init(const WindowDesc& desc)
         m_GLContext = GLContext::Create(m_Window);
         if (!m_GLContext)
         {
-            SUFFER_LOG_ERROR(PlatformLogCategory, "Failed to create gl context.");
+            SUFFER_LOG_ERROR(PlatformLogCategory, "GLContext creation failed.");
             return false;
         }
+        break;
+    case GraphicsAPIHint::D3D12:
         break;
     default:
         SUFFER_LOG_ERROR(PlatformLogCategory, "Graphics API not supported.");
@@ -113,7 +116,9 @@ SDLWindow::SDLWindow()
 SDLWindow::~SDLWindow()
 {
     m_WindowHandle = {};
+
     m_GLContext.reset();
+
     if (m_Window)
     {
         SDL_DestroyWindow(m_Window);

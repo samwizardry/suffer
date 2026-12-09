@@ -11,7 +11,20 @@
     "client": {
       "description": "Client dependencies.",
       "dependencies": [
-        "sdl3"
+        "sdl3",
+        "nvrhi",
+        {
+          "name": "directx-headers",
+          "platform": "windows"
+        },
+        {
+          "name": "directx12-agility",
+          "platform": "windows"
+        },
+        {
+          "name": "directx-dxc",
+          "platform": "windows"
+        }
       ]
     }
   }

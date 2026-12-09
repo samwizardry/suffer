@@ -31,7 +31,14 @@ function(suffer_configure_module target_name)
         add_library(${ARG_ALIAS} ALIAS ${target_name})
     endif()
 
-    suffer_apply_common_settings(${target_name})
+    suffer_apply_common_settings(${target_name}
+        if(WIN32)
+            target_compile_definitions(${target_name} PRIVATE
+                WIN32_LEAN_AND_MEAN
+                NOMINMAX
+            )
+        endif()
+    )
 
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/include")
         target_include_directories(${target_name}
@@ -61,7 +68,14 @@ endfunction()
 function(suffer_configure_app target_name)
     cmake_parse_arguments(ARG "" "PCH" "DEPS" ${ARGN})
 
-    suffer_apply_common_settings(${target_name})
+    suffer_apply_common_settings(${target_name}
+        if(WIN32)
+            target_compile_definitions(${target_name} PRIVATE
+                WIN32_LEAN_AND_MEAN
+                NOMINMAX
+            )
+        endif()
+    )
 
     if(ARG_DEPS)
         target_link_libraries(${target_name} PRIVATE ${ARG_DEPS})
@@ -73,6 +87,18 @@ function(suffer_configure_app target_name)
 
     if(MSVC)
         target_sources(${target_name} PRIVATE "${CMAKE_SOURCE_DIR}/cmake/SegmentHeap.manifest")
+    endif()
+
+    if(WIN32 AND TARGET Microsoft::DirectX12-Core)
+        add_custom_command(TARGET ${target_name} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${target_name}>/D3D12"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "$<TARGET_PROPERTY:Microsoft::DirectX12-Core,IMPORTED_LOCATION_RELEASE>"
+                "$<TARGET_FILE_DIR:${target_name}>/D3D12/"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "$<TARGET_PROPERTY:Microsoft::DirectX12-Layers,IMPORTED_LOCATION_DEBUG>"
+                "$<TARGET_FILE_DIR:${target_name}>/D3D12/"
+        )
     endif()
 endfunction()
 

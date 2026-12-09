@@ -20,6 +20,7 @@ Checks: >
   -readability-magic-numbers,
   -readability-implicit-bool-conversion,
   -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -readability-redundant-access-specifiers,
 
 WarningsAsErrors: ''
 HeaderFilterRegex: '(engine|apps)[\\/]'
@@ -42,4 +43,4 @@ CheckOptions:
   misc-include-cleaner.UnusedIncludes: true
   misc-include-cleaner.MissingIncludes: true
   misc-include-cleaner.DeduplicateFindings: true
-  misc-include-cleaner.IgnoreHeaders: 'SDL3[/\\].*;spdlog[/\\].*;fmt[/\\].*;glad[/\\].*'
+  misc-include-cleaner.IgnoreHeaders: 'SDL3[/\\].*;spdlog[/\\].*;fmt[/\\].*;nvrhi[/\\].*;directx[/\\].*;d3d12.*\.h;dxgi.*\.h;dxcapi\.h;wrl[/\\].*;Windows Kits[/\\].*'

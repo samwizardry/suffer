@@ -11,6 +11,11 @@
 #include <suffer/platform/IPlatform.h>
 #include <suffer/rhi/RHI.h>
 #include <suffer/rhi/d3d12/D3D12.h>
+#include <nvrhi/utils.h>
+
+#ifdef SUFFER_WITH_D3D12
+SUFFER_D3D12_AGILITY_EXPORTS;
+#endif
 
 using namespace suffer;
 
@@ -42,20 +47,28 @@ int main()
         return 1;
     }
 
-    auto device = rhi::d3d12::CreateDevice();
-    if (!device)
+    const rhi::GraphicsContextDesc desc{};
+    auto context = rhi::d3d12::CreateGraphicsContext(*window, desc);
+    if (!context)
     {
-        SUFFER_LOG_FATAL(EZLogCat, "Failed to initialize graphics device.");
+        SUFFER_LOG_FATAL(EZLogCat, "Failed to initialize graphics context.");
         return 1;
     }
 
-    // Slot map
-    suffer::core::SlotMap<int> sm{};
-    auto h1 = sm.PushBack(1);
-    auto h2 = sm.PushBack(2);
-    SUFFER_LOG_INFO(EZLogCat, "{}, {}", sm.Get(h1), sm.Get(h2));
-    sm.Erase(h1);
-    sm.Clear();
+    nvrhi::IDevice* device = context->GetDevice();
+
+    // CommandList в NVRHI создаётся один раз и переиспользуется каждый кадр
+    nvrhi::CommandListHandle commandList = device->createCommandList();
+
+    // Создаём по одному Framebuffer на каждый backbuffer SwapChain (0, 1, 2)
+    const std::uint32_t backBufferCount = context->GetBackBufferCount();
+    std::vector<nvrhi::FramebufferHandle> swapChainFramebuffers(backBufferCount);
+    for (std::uint32_t i = 0; i < backBufferCount; ++i)
+    {
+        const auto fbDesc = nvrhi::FramebufferDesc{}
+            .addColorAttachment(context->GetBackBuffer(i));
+        swapChainFramebuffers[i] = device->createFramebuffer(fbDesc);
+    }
 
     // set properties
     //device->SetClearColor({ 0.2f, 0.3f, 0.3f, 1.0f });
@@ -144,16 +157,32 @@ int main()
 
         // Update
 
-        //device->BeginFrame();
+        if (context->BeginFrame())
+        {
+            const std::uint32_t backBufferIndex = context->GetCurrentBackBufferIndex();
+            nvrhi::IFramebuffer* framebuffer = swapChainFramebuffers[backBufferIndex];
 
-        // Draw
-        //device->SetShader(*shader);
-        //device->SetInputLayout(*inputLayout);
-        //device->SetVertexBuffer(*vb);
-        //device->SetIndexBuffer(*ib);
-        //device->DrawIndexed(6);
+            commandList->open();
 
-        //device->EndFrame();
+            nvrhi::utils::ClearColorAttachment(
+                commandList,
+                framebuffer,
+                0,
+                nvrhi::Color{ 0.2f, 0.3f, 0.3f, 1.0f });
+
+            // nvrhi::GraphicsState state;
+            // state.pipeline = pipeline;
+            // state.framebuffer = framebuffer;
+            // state.viewport.addViewportAndScissorRect(nvrhi::Viewport(1280.f, 720.f));
+            // state.addVertexBuffer({ vertexBuffer, 0, 0 });
+            // commandList->setGraphicsState(state);
+            // commandList->draw(nvrhi::DrawArguments{}.setVertexCount(3));
+
+            commandList->close();
+
+            device->executeCommandList(commandList);
+            (void)context->EndFrame();
+        }
     }
 
     core::Log::Shutdown();

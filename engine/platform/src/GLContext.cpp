@@ -53,7 +53,7 @@ GLContext::~GLContext()
     m_Window = nullptr;
 }
 
-void GLContext::SwapBuffers()
+void GLContext::Present()
 {
     SDL_GL_SwapWindow(m_Window);
 }

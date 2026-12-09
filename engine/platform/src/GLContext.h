@@ -25,7 +25,7 @@ public:
 
     [[nodiscard]] GLLoadFunc GetProcAddressLoader() const noexcept override { return SDL_GL_GetProcAddress; }
 
-    void SwapBuffers() override;
+    void Present() override;
     void SetVSync(bool enabled) override;
 
 private:
