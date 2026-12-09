@@ -234,6 +234,17 @@ enum class FormatSupport : uint16_t
 // Input layout
 //////////////////////////////////////////////////////////////////////////
 
+struct VertexElement
+{
+    uint16_t SemanticIndex;
+    Format Format;
+};
+
+struct VertexLayout
+{
+    std::vector<VertexElement> Elements;
+};
+
 class IInputLayout
 {
 public:
@@ -347,7 +358,7 @@ public:
     virtual void SetVSync(bool enabled) = 0;
 
     // Resource creation
-    [[nodiscard]] virtual std::unique_ptr<IInputLayout> CreateInputLayout() = 0;
+    [[nodiscard]] virtual std::unique_ptr<IInputLayout> CreateInputLayout(const VertexLayout& layout) = 0;
     [[nodiscard]] virtual std::unique_ptr<IBuffer> CreateBuffer(const BufferDesc& desc, const void* data) = 0;
     [[nodiscard]] virtual std::unique_ptr<IShader> CreateShader(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource) = 0;
 

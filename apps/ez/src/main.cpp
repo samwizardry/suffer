@@ -6,6 +6,7 @@
 
 // deps
 #include <suffer/core/Log.h>
+#include <suffer/core/SlotMap.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/rhi/RHI.h>
@@ -48,17 +49,25 @@ int main()
         return 1;
     }
 
+    // Slot map
+    suffer::core::SlotMap<int> sm{};
+    auto h1 = sm.PushBack(1);
+    auto h2 = sm.PushBack(2);
+    SUFFER_LOG_INFO(EZLogCat, "{}, {}", sm.Get(h1), sm.Get(h2));
+    sm.Erase(h1);
+    sm.Clear();
+
     // set properties
     device->SetClearColor({ 0.2f, 0.3f, 0.3f, 1.0f });
-    device->SetVSync(false);
+    device->SetVSync(true);
 
     // VERTEX BUFFER
-    std::array<float, 12> vertices
+    std::array<float, 28> vertices
     {
-         0.5f,  0.5f, 0.0f,  // top right
-         0.5f, -0.5f, 0.0f,  // bottom right
-        -0.5f, -0.5f, 0.0f,  // bottom left
-        -0.5f,  0.5f, 0.0f   // top left
+         0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,  // top right
+         0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f,  // bottom right
+        -0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f,  // bottom left
+        -0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,  // top left
     };
 
     rhi::BufferDesc bd;
@@ -80,16 +89,20 @@ int main()
     // SHADER
     const std::string_view vsSource = "#version 330 core\n"
         "layout (location = 0) in vec3 aPos;\n"
+        "layout (location = 1) in vec4 aColor;\n"
+        "out vec4 outColor;\n"
         "void main()\n"
         "{\n"
         "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+        "   outColor = aColor;\n"
         "}";
 
     const std::string_view psSource = "#version 330 core\n"
+        "in vec4 outColor;\n"
         "out vec4 FragColor;\n"
         "void main()\n"
         "{\n"
-        "FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
+        "FragColor = outColor;\n"
         "}";
 
     const rhi::ShaderDesc sd;
@@ -102,7 +115,10 @@ int main()
     }
 
     // INPUT LAYOUT
-    auto inputLayout = device->CreateInputLayout();
+    suffer::rhi::VertexLayout layout{};
+    layout.Elements.emplace_back(suffer::rhi::VertexElement{ .SemanticIndex = 0, .Format = suffer::rhi::Format::RGB32_FLOAT });
+    layout.Elements.emplace_back(suffer::rhi::VertexElement{ .SemanticIndex = 1, .Format = suffer::rhi::Format::RGBA32_FLOAT });
+    auto inputLayout = device->CreateInputLayout(layout);
 
     int frameCount = 0;
     double elapsed = 0.0;

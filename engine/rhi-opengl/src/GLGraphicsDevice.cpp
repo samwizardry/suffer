@@ -70,9 +70,9 @@ void GLGraphicsDevice::SetVSync(bool enabled)
 }
 
 // Resource creation
-std::unique_ptr<IInputLayout> GLGraphicsDevice::CreateInputLayout()
+std::unique_ptr<IInputLayout> GLGraphicsDevice::CreateInputLayout(const VertexLayout& layout)
 {
-    return GLInputLayout::Create();
+    return GLInputLayout::Create(layout);
 }
 
 std::unique_ptr<IBuffer> GLGraphicsDevice::CreateBuffer(const BufferDesc& desc, const void* data)
@@ -96,7 +96,7 @@ void GLGraphicsDevice::SetInputLayout(const IInputLayout& inputLayout)
 void GLGraphicsDevice::SetVertexBuffer(const IBuffer& buffer)
 {
     const auto& glBuffer = dynamic_cast<const GLBuffer&>(buffer);
-    glVertexArrayVertexBuffer(m_BoundVAO, 0, glBuffer.GetNative(), 0, 12);
+    glVertexArrayVertexBuffer(m_BoundVAO, 0, glBuffer.GetNative(), 0, 28);
 }
 
 void GLGraphicsDevice::SetIndexBuffer(const IBuffer& buffer)

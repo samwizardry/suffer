@@ -28,7 +28,7 @@ public:
     void SetVSync(bool enabled) override;
 
     // Resource creation
-    [[nodiscard]] std::unique_ptr<IInputLayout> CreateInputLayout() override;
+    [[nodiscard]] std::unique_ptr<IInputLayout> CreateInputLayout(const VertexLayout& layout) override;
     [[nodiscard]] std::unique_ptr<IBuffer> CreateBuffer(const BufferDesc& desc, const void* data) override;
     [[nodiscard]] std::unique_ptr<IShader> CreateShader(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource) override;
 

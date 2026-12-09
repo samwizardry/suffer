@@ -41,18 +41,21 @@ template <suffer::core::BitmaskEnum T>
     using U = std::underlying_type_t<T>;
     return static_cast<T>(static_cast<U>(a) | static_cast<U>(b));
 }
+
 template <suffer::core::BitmaskEnum T>
 [[nodiscard]] constexpr T operator&(T a, T b) noexcept
 {
     using U = std::underlying_type_t<T>;
     return static_cast<T>(static_cast<U>(a) & static_cast<U>(b));
 }
+
 template <suffer::core::BitmaskEnum T>
 [[nodiscard]] constexpr T operator~(T a) noexcept
 {
     using U = std::underlying_type_t<T>;
     return static_cast<T>(~static_cast<U>(a));
 }
+
 template <suffer::core::BitmaskEnum T>
 constexpr T& operator|=(T& a, T b) noexcept
 {

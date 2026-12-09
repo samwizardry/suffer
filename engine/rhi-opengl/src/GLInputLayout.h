@@ -13,7 +13,7 @@ namespace suffer::rhi::opengl {
 class GLInputLayout final : public IInputLayout
 {
 public:
-    [[nodiscard]] static std::unique_ptr<GLInputLayout> Create();
+    [[nodiscard]] static std::unique_ptr<GLInputLayout> Create(const VertexLayout& layout);
 
     ~GLInputLayout() override;
 
@@ -26,7 +26,7 @@ public:
 
 private:
     GLInputLayout() = default;
-    [[nodiscard]] bool Init();
+    [[nodiscard]] bool Init(const VertexLayout& layout);
 
     uint32_t m_Native = 0;
 };
