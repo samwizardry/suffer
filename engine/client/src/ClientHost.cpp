@@ -12,10 +12,10 @@
 
 namespace suffer::client {
 
-ClientHost::ClientHost(platform::IPlatform& platform, platform::IWindow& window, rhi::IGraphicsDevice& graphicsDevice)
+ClientHost::ClientHost(platform::IPlatform& platform, platform::IWindow& window, rhi::IDevice& device)
     : m_Platform{ &platform }
     , m_Window{ &window }
-    , m_GraphicsDevice{ &graphicsDevice }
+    , m_Device{ &device }
 {
 }
 
@@ -27,11 +27,11 @@ void ClientHost::Run()
 
         // Update
 
-        m_GraphicsDevice->BeginFrame();
+        //m_Device->BeginFrame();
 
         // Draw
 
-        m_GraphicsDevice->EndFrame();
+        //m_Device->EndFrame();
     }
 }
 

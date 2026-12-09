@@ -10,7 +10,7 @@
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/rhi/RHI.h>
-#include <suffer/rhi/opengl/OpenGL.h>
+#include <suffer/rhi/d3d12/D3D12.h>
 
 using namespace suffer;
 
@@ -33,7 +33,7 @@ int main()
     windowDesc.Width = 1280;
     windowDesc.Height = 720;
     windowDesc.WindowHints = platform::WindowHints::Resizable;
-    windowDesc.GraphicsAPIHint = platform::GraphicsAPIHint::OpenGL;
+    windowDesc.GraphicsAPIHint = platform::GraphicsAPIHint::D3D12;
 
     auto window = pl->CreateWindow(windowDesc);
     if (!window)
@@ -42,7 +42,7 @@ int main()
         return 1;
     }
 
-    auto device = rhi::opengl::CreateGLGraphicsDevice(window->GetGLContext());
+    auto device = rhi::d3d12::CreateDevice();
     if (!device)
     {
         SUFFER_LOG_FATAL(EZLogCat, "Failed to initialize graphics device.");
@@ -58,67 +58,67 @@ int main()
     sm.Clear();
 
     // set properties
-    device->SetClearColor({ 0.2f, 0.3f, 0.3f, 1.0f });
-    device->SetVSync(true);
+    //device->SetClearColor({ 0.2f, 0.3f, 0.3f, 1.0f });
+    //device->SetVSync(true);
 
     // VERTEX BUFFER
-    std::array<float, 28> vertices
-    {
-         0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,  // top right
-         0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f,  // bottom right
-        -0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f,  // bottom left
-        -0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,  // top left
-    };
+    //std::array<float, 28> vertices
+    //{
+    //     0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,  // top right
+    //     0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f,  // bottom right
+    //    -0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f,  // bottom left
+    //    -0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,  // top left
+    //};
 
-    rhi::BufferDesc bd;
-    bd.ByteSize = sizeof(vertices);
+    //rhi::BufferDesc bd;
+    //bd.ByteSize = sizeof(vertices);
 
-    auto vb = device->CreateBuffer(bd, vertices.data());
+    //auto vb = device->CreateBuffer(bd, vertices.data());
 
     // INDEX BUFFER
 
-    std::array<uint32_t, 6> indices =
-    {
-        0, 1, 3,
-        1, 2, 3
-    };
+    //std::array<uint32_t, 6> indices =
+    //{
+    //    0, 1, 3,
+    //    1, 2, 3
+    //};
 
-    bd.ByteSize = sizeof(indices);
-    auto ib = device->CreateBuffer(bd, indices.data());
+    //bd.ByteSize = sizeof(indices);
+    //auto ib = device->CreateBuffer(bd, indices.data());
 
     // SHADER
-    const std::string_view vsSource = "#version 330 core\n"
-        "layout (location = 0) in vec3 aPos;\n"
-        "layout (location = 1) in vec4 aColor;\n"
-        "out vec4 outColor;\n"
-        "void main()\n"
-        "{\n"
-        "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-        "   outColor = aColor;\n"
-        "}";
+    //const std::string_view vsSource = "#version 330 core\n"
+    //    "layout (location = 0) in vec3 aPos;\n"
+    //    "layout (location = 1) in vec4 aColor;\n"
+    //    "out vec4 outColor;\n"
+    //    "void main()\n"
+    //    "{\n"
+    //    "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+    //    "   outColor = aColor;\n"
+    //    "}";
 
-    const std::string_view psSource = "#version 330 core\n"
-        "in vec4 outColor;\n"
-        "out vec4 FragColor;\n"
-        "void main()\n"
-        "{\n"
-        "FragColor = outColor;\n"
-        "}";
+    //const std::string_view psSource = "#version 330 core\n"
+    //    "in vec4 outColor;\n"
+    //    "out vec4 FragColor;\n"
+    //    "void main()\n"
+    //    "{\n"
+    //    "FragColor = outColor;\n"
+    //    "}";
 
-    const rhi::ShaderDesc sd;
+    //const rhi::ShaderDesc sd;
 
-    auto shader = device->CreateShader(sd, vsSource, psSource);
-    if (!shader)
-    {
-        SUFFER_LOG_FATAL(EZLogCat, "Failed to create shader.");
-        return 1;
-    }
+    //auto shader = device->CreateShader(sd, vsSource, psSource);
+    //if (!shader)
+    //{
+    //    SUFFER_LOG_FATAL(EZLogCat, "Failed to create shader.");
+    //    return 1;
+    //}
 
     // INPUT LAYOUT
-    suffer::rhi::VertexLayout layout{};
-    layout.Elements.emplace_back(suffer::rhi::VertexElement{ .SemanticIndex = 0, .Format = suffer::rhi::Format::RGB32_FLOAT });
-    layout.Elements.emplace_back(suffer::rhi::VertexElement{ .SemanticIndex = 1, .Format = suffer::rhi::Format::RGBA32_FLOAT });
-    auto inputLayout = device->CreateInputLayout(layout);
+    //suffer::rhi::VertexLayout layout{};
+    //layout.Elements.emplace_back(suffer::rhi::VertexElement{ .SemanticIndex = 0, .Format = suffer::rhi::Format::RGB32_FLOAT });
+    //layout.Elements.emplace_back(suffer::rhi::VertexElement{ .SemanticIndex = 1, .Format = suffer::rhi::Format::RGBA32_FLOAT });
+    //auto inputLayout = device->CreateInputLayout(layout);
 
     int frameCount = 0;
     double elapsed = 0.0;
@@ -144,16 +144,16 @@ int main()
 
         // Update
 
-        device->BeginFrame();
+        //device->BeginFrame();
 
         // Draw
-        device->SetShader(*shader);
-        device->SetInputLayout(*inputLayout);
-        device->SetVertexBuffer(*vb);
-        device->SetIndexBuffer(*ib);
-        device->DrawIndexed(6);
+        //device->SetShader(*shader);
+        //device->SetInputLayout(*inputLayout);
+        //device->SetVertexBuffer(*vb);
+        //device->SetIndexBuffer(*ib);
+        //device->DrawIndexed(6);
 
-        device->EndFrame();
+        //device->EndFrame();
     }
 
     core::Log::Shutdown();

@@ -21,6 +21,7 @@ enum class WindowHints : uint8_t
 
 enum class GraphicsAPIHint : uint8_t
 {
+    None = 0,
     OpenGL = 1,
     D3D11 = 2,
     D3D12 = 3,
@@ -33,7 +34,7 @@ struct WindowDesc
     std::uint32_t Width = 1280;
     std::uint32_t Height = 720;
     WindowHints WindowHints = WindowHints::None;
-    GraphicsAPIHint GraphicsAPIHint = GraphicsAPIHint::OpenGL;
+    GraphicsAPIHint GraphicsAPIHint = GraphicsAPIHint::None;
 };
 
 struct WindowHandle

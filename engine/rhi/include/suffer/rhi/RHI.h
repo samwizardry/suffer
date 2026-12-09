@@ -6,16 +6,12 @@
 #include <string>
 #include <string_view>
 #include <memory>
-
-// core
-#include <suffer/core/Core.h>
+#include <vector>
 
 // deps
-#include <suffer/core/Log.h>
+#include <suffer/core/Core.h>
 
 namespace suffer::rhi {
-
-inline constexpr suffer::core::LogCategory RHILogCategory{ .Name = "RHI" };
 
 static constexpr uint32_t c_MaxRenderTargets = 8;
 static constexpr uint32_t c_MaxViewports = 16;
@@ -101,7 +97,10 @@ struct Rect
 
 enum class GraphicsAPI : uint8_t
 {
-    OpenGL = 1
+    OpenGL = 1,
+    D3D11 = 2,
+    D3D12 = 3,
+    Vulkan = 4
 };
 
 enum class Format : uint8_t
@@ -234,157 +233,175 @@ enum class FormatSupport : uint16_t
 // Input layout
 //////////////////////////////////////////////////////////////////////////
 
-struct VertexElement
-{
-    uint16_t SemanticIndex;
-    Format Format;
-};
-
-struct VertexLayout
-{
-    std::vector<VertexElement> Elements;
-};
-
-class IInputLayout
-{
-public:
-    virtual ~IInputLayout() = default;
-    IInputLayout(const IInputLayout&) = delete;
-    IInputLayout& operator=(const IInputLayout&) = delete;
-    IInputLayout(IInputLayout&&) = delete;
-    IInputLayout& operator=(IInputLayout&&) = delete;
-
-protected:
-    IInputLayout() = default;
-};
+//struct VertexElement
+//{
+//    uint16_t SemanticIndex;
+//    Format Format;
+//};
+//
+//struct VertexLayout
+//{
+//    std::vector<VertexElement> Elements;
+//};
+//
+//class IInputLayout
+//{
+//public:
+//    virtual ~IInputLayout() = default;
+//    IInputLayout(const IInputLayout&) = delete;
+//    IInputLayout& operator=(const IInputLayout&) = delete;
+//    IInputLayout(IInputLayout&&) = delete;
+//    IInputLayout& operator=(IInputLayout&&) = delete;
+//
+//protected:
+//    IInputLayout() = default;
+//};
 
 //////////////////////////////////////////////////////////////////////////
 // Buffer
 //////////////////////////////////////////////////////////////////////////
 
-struct BufferDesc
-{
-    uint64_t ByteSize = 0;
-    uint32_t StructStride = 0; // if non-zero it's structured
-};
-
-class IBuffer
-{
-public:
-    virtual ~IBuffer() = default;
-    IBuffer(const IBuffer&) = delete;
-    IBuffer& operator=(const IBuffer&) = delete;
-    IBuffer(IBuffer&&) = delete;
-    IBuffer& operator=(IBuffer&&) = delete;
-
-protected:
-    IBuffer() = default;
-};
+//struct BufferDesc
+//{
+//    uint64_t ByteSize = 0;
+//    uint32_t StructStride = 0; // if non-zero it's structured
+//};
+//
+//class IBuffer
+//{
+//public:
+//    virtual ~IBuffer() = default;
+//    IBuffer(const IBuffer&) = delete;
+//    IBuffer& operator=(const IBuffer&) = delete;
+//    IBuffer(IBuffer&&) = delete;
+//    IBuffer& operator=(IBuffer&&) = delete;
+//
+//protected:
+//    IBuffer() = default;
+//};
 
 //////////////////////////////////////////////////////////////////////////
 // Shader
 //////////////////////////////////////////////////////////////////////////
 
 // Shader type mask. The values match ones used in Vulkan.
-enum class ShaderType : uint16_t
-{
-    None = 0x0000,
-
-    Compute = 0x0020,
-
-    Vertex = 0x0001,
-    Hull = 0x0002,
-    Domain = 0x0004,
-    Geometry = 0x0008,
-    Pixel = 0x0010,
-    Amplification = 0x0040,
-    Mesh = 0x0080,
-    AllGraphics = 0x00DF,
-
-    RayGeneration = 0x0100,
-    AnyHit = 0x0200,
-    ClosestHit = 0x0400,
-    Miss = 0x0800,
-    Intersection = 0x1000,
-    Callable = 0x2000,
-    AllRayTracing = 0x3F00,
-
-    All = 0x3FFF,
-};
-
-enum class FastGeometryShaderFlags : uint8_t
-{
-    ForceFastGS = 0x01,
-    UseViewportMask = 0x02,
-    OffsetTargetIndexByViewportIndex = 0x04,
-    StrictApiOrder = 0x08
-};
-
-struct ShaderDesc
-{
-    ShaderType ShaderType = ShaderType::None;
-    std::string DebugName;
-    std::string EntryName = "main";
-};
-
-class IShader
-{
-public:
-    virtual ~IShader() = default;
-    IShader(const IShader&) = delete;
-    IShader& operator=(const IShader&) = delete;
-    IShader(IShader&&) = delete;
-    IShader& operator=(IShader&&) = delete;
-
-protected:
-    IShader() = default;
-};
+//enum class ShaderType : uint16_t
+//{
+//    None = 0x0000,
+//
+//    Compute = 0x0020,
+//
+//    Vertex = 0x0001,
+//    Hull = 0x0002,
+//    Domain = 0x0004,
+//    Geometry = 0x0008,
+//    Pixel = 0x0010,
+//    Amplification = 0x0040,
+//    Mesh = 0x0080,
+//    AllGraphics = 0x00DF,
+//
+//    RayGeneration = 0x0100,
+//    AnyHit = 0x0200,
+//    ClosestHit = 0x0400,
+//    Miss = 0x0800,
+//    Intersection = 0x1000,
+//    Callable = 0x2000,
+//    AllRayTracing = 0x3F00,
+//
+//    All = 0x3FFF,
+//};
+//
+//enum class FastGeometryShaderFlags : uint8_t
+//{
+//    ForceFastGS = 0x01,
+//    UseViewportMask = 0x02,
+//    OffsetTargetIndexByViewportIndex = 0x04,
+//    StrictApiOrder = 0x08
+//};
+//
+//struct ShaderDesc
+//{
+//    ShaderType ShaderType = ShaderType::None;
+//    std::string DebugName;
+//    std::string EntryName = "main";
+//};
+//
+//class IShader
+//{
+//public:
+//    virtual ~IShader() = default;
+//    IShader(const IShader&) = delete;
+//    IShader& operator=(const IShader&) = delete;
+//    IShader(IShader&&) = delete;
+//    IShader& operator=(IShader&&) = delete;
+//
+//protected:
+//    IShader() = default;
+//};
 
 //////////////////////////////////////////////////////////////////////////
-// Graphics Device
+// Device
 //////////////////////////////////////////////////////////////////////////
 
-class IGraphicsDevice
+class IDevice
 {
 public:
-    virtual ~IGraphicsDevice() = default;
-    IGraphicsDevice(const IGraphicsDevice&) = delete;
-    IGraphicsDevice& operator=(const IGraphicsDevice&) = delete;
-    IGraphicsDevice(IGraphicsDevice&&) = delete;
-    IGraphicsDevice& operator=(IGraphicsDevice&&) = delete;
+    virtual ~IDevice() = default;
+    IDevice(const IDevice&) = delete;
+    IDevice& operator=(const IDevice&) = delete;
+    IDevice(IDevice&&) = delete;
+    IDevice& operator=(IDevice&&) = delete;
 
     // Set properties
-    virtual void SetClearColor(const Color& color) = 0;
-    virtual void SetVSync(bool enabled) = 0;
+    //virtual void SetClearColor(const Color& color) = 0;
+    //virtual void SetVSync(bool enabled) = 0;
 
     // Resource creation
-    [[nodiscard]] virtual std::unique_ptr<IInputLayout> CreateInputLayout(const VertexLayout& layout) = 0;
-    [[nodiscard]] virtual std::unique_ptr<IBuffer> CreateBuffer(const BufferDesc& desc, const void* data) = 0;
-    [[nodiscard]] virtual std::unique_ptr<IShader> CreateShader(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource) = 0;
+    //[[nodiscard]] virtual std::unique_ptr<IInputLayout> CreateInputLayout(const VertexLayout& layout) = 0;
+    //[[nodiscard]] virtual std::unique_ptr<IBuffer> CreateBuffer(const BufferDesc& desc, const void* data) = 0;
+    //[[nodiscard]] virtual std::unique_ptr<IShader> CreateShader(const ShaderDesc& desc, std::string_view vsSource, std::string_view psSource) = 0;
 
     // Resource set
-    virtual void SetInputLayout(const IInputLayout& inputLayout) = 0;
-    virtual void SetVertexBuffer(const IBuffer& buffer) = 0;
-    virtual void SetIndexBuffer(const IBuffer& buffer) = 0;
-    virtual void SetShader(const IShader& shader) = 0;
+    //virtual void SetInputLayout(const IInputLayout& inputLayout) = 0;
+    //virtual void SetVertexBuffer(const IBuffer& buffer) = 0;
+    //virtual void SetIndexBuffer(const IBuffer& buffer) = 0;
+    //virtual void SetShader(const IShader& shader) = 0;
 
     // Drawing
-    virtual void BeginFrame() = 0;
-    virtual void EndFrame() = 0;
-    virtual void Draw(uint32_t count) = 0;
-    virtual void DrawIndexed(uint32_t count) = 0;
+    //virtual void BeginFrame() = 0;
+    //virtual void EndFrame() = 0;
+    //virtual void Draw(uint32_t count) = 0;
+    //virtual void DrawIndexed(uint32_t count) = 0;
 
 protected:
-    IGraphicsDevice() = default;
+    IDevice() = default;
 };
 
 }
 
-template <>
-inline constexpr bool suffer::core::EnableBitmaskOperators<suffer::rhi::FormatSupport> = true;
+//////////////////////////////////////////////////////////////////////////
+// Command List
+//////////////////////////////////////////////////////////////////////////
 
-template <>
-inline constexpr bool suffer::core::EnableBitmaskOperators<suffer::rhi::ShaderType> = true;
+class ICommandList
+{
+public:
+    virtual ~ICommandList() = default;
+    ICommandList(const ICommandList&) = delete;
+    ICommandList& operator=(const ICommandList&) = delete;
+    ICommandList(ICommandList&&) = delete;
+    ICommandList& operator=(ICommandList&&) = delete;
 
-template <>
-inline constexpr bool suffer::core::EnableBitmaskOperators<suffer::rhi::FastGeometryShaderFlags> = true;
+protected:
+    ICommandList() = default;
+};
+
+
+//template <>
+//inline constexpr bool suffer::core::EnableBitmaskOperators<suffer::rhi::FormatSupport> = true;
+//
+//template <>
+//inline constexpr bool suffer::core::EnableBitmaskOperators<suffer::rhi::ShaderType> = true;
+//
+//template <>
+//inline constexpr bool suffer::core::EnableBitmaskOperators<suffer::rhi::FastGeometryShaderFlags> = true;

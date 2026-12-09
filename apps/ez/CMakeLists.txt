@@ -6,5 +6,5 @@ suffer_configure_app(ez-to-use
     DEPS
         suffer::core
         suffer::platform
-        suffer::rhi-opengl
+        suffer::rhi-d3d12
 )

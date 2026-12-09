@@ -100,8 +100,7 @@
       ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "SUFFER_WITH_D3D11": "ON",
-        "SUFFER_WITH_OPENGL": "ON"
+        "SUFFER_WITH_D3D12": "ON"
       }
     },
     {
@@ -124,8 +123,7 @@
       ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "SUFFER_WITH_D3D11": "ON",
-        "SUFFER_WITH_OPENGL": "ON"
+        "SUFFER_WITH_D3D12": "ON"
       }
     },
     {
@@ -170,8 +168,7 @@
       ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "SUFFER_WITH_D3D11": "OFF",
-        "SUFFER_WITH_OPENGL": "ON"
+        "SUFFER_WITH_D3D12": "OFF"
       }
     },
     {

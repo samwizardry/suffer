@@ -28,23 +28,17 @@ add_subdirectory("engine/simulation")
 add_subdirectory("apps/server")
 
 if(SUFFER_BUILD_CLIENT)
-    option(SUFFER_WITH_OPENGL "Build OpenGL RHI backend" ON)
-    option(SUFFER_WITH_D3D11 "Build D3D11 RHI backend" ${WIN32})
+    option(SUFFER_WITH_D3D12 "Build D3D12 RHI backend" ${WIN32})
 
-    if(SUFFER_WITH_D3D11 AND NOT WIN32)
-        message(FATAL_ERROR "SUFFER_WITH_D3D11=ON is only supported on Windows")
+    if(SUFFER_WITH_D3D12 AND NOT WIN32)
+        message(FATAL_ERROR "SUFFER_WITH_D3D12=ON is only supported on Windows")
     endif()
 
     add_subdirectory("engine/platform")
     add_subdirectory("engine/rhi")
 
-    if(SUFFER_WITH_OPENGL)
-        add_subdirectory("vendor/glad")
-        add_subdirectory("engine/rhi-opengl")
-    endif()
-
-    if(SUFFER_WITH_D3D11)
-        add_subdirectory("engine/rhi-d3d11")
+    if(SUFFER_WITH_D3D12)
+        add_subdirectory("engine/rhi-d3d12")
     endif()
 
     add_subdirectory("engine/client")
