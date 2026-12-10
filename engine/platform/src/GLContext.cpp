@@ -35,7 +35,7 @@ bool GLContext::Init(SDL_Window* window)
     m_NativeGLContext = SDL_GL_CreateContext(m_Window);
     if (!m_NativeGLContext)
     {
-        SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_GL_CreateContext failed: {}", SDL_GetError());
+        SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_GL_CreateContext failed. {}", SDL_GetError());
         return false;
     }
 

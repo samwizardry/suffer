@@ -5,7 +5,6 @@
 #include <type_traits>
 
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
-
 #ifdef _WIN32
 #define SUFFER_PLATFORM_WINDOWS 1
 #elif defined(__linux__)
@@ -15,7 +14,6 @@
 #else
 #error "Unsupported platform"
 #endif
-
 // NOLINTEND(cppcoreguidelines-macro-usage)
 
 namespace suffer::core {

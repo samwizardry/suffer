@@ -68,7 +68,7 @@ bool SDLWindow::Init(const WindowDesc& desc)
 
     if (!m_Window)
     {
-        SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_CreateWindow failed: {}", SDL_GetError());
+        SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_CreateWindow failed. {}", SDL_GetError());
         return false;
     }
 

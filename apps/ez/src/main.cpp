@@ -8,6 +8,7 @@
 #include <suffer/core/Log.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/IPlatform.h>
+#include <suffer/platform/Input.h>
 #include <suffer/rhi/RHI.h>
 #include <suffer/rhi/d3d12/D3D12.h>
 #include <nvrhi/utils.h>
@@ -144,6 +145,9 @@ int main()
 
     auto lastTime = std::chrono::system_clock::now();
 
+    const auto& keyboard = pl->GetKeyboard();
+    const auto& mouse = pl->GetMouse();
+
     while (!pl->ShouldClose())
     {
         ++frameCount;
@@ -162,20 +166,7 @@ int main()
 
         pl->PollEvents();
 
-        const auto& kb = pl->GetKeyboard();
-
-        if (kb.IsDown(Scancode::W))
-        {
-            SUFFER_LOG_INFO(EZLogCategory, "W pressed");
-        }
-        if (kb.IsPressed(Scancode::S))
-        {
-            SUFFER_LOG_INFO(EZLogCategory, "S->");
-        }
-        if (kb.IsReleased(Scancode::S))
-        {
-            SUFFER_LOG_INFO(EZLogCategory, "~S");
-        }
+        SUFFER_LOG_INFO(EZLogCategory, "Scroll ({}, {})", mouse.ScrollX, mouse.ScrollY);
 
         // Update
 
