@@ -21,7 +21,7 @@ void DefaultMessageCallback::message(nvrhi::MessageSeverity severity, const char
     {
         return;
     }
-    
+
     switch (severity)
     {
     case nvrhi::MessageSeverity::Info:
@@ -37,11 +37,6 @@ void DefaultMessageCallback::message(nvrhi::MessageSeverity severity, const char
         SUFFER_LOG_FATAL(RHILogCategory, messageText);
         break;
     }
-}
-
-IGraphicsContext::IGraphicsContext(const GraphicsContextDesc& desc)
-    : m_Desc{ desc }
-{
 }
 
 }

@@ -23,7 +23,7 @@
 
 namespace suffer::rhi::d3d12 {
 
-[[nodiscard]] std::unique_ptr<IGraphicsContext> CreateGraphicsContext(
-    suffer::platform::IWindow& window, const GraphicsContextDesc& desc);
+[[nodiscard]] std::unique_ptr<RenderDevice> CreateRenderDevice(
+    suffer::platform::IWindow& window, const RenderDeviceDesc& desc);
 
 }

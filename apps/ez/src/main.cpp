@@ -1,12 +1,11 @@
 // std
 #include <memory>
 #include <chrono>
-#include <array>
+#include <vector>
 #include <cstdint>
 
 // deps
 #include <suffer/core/Log.h>
-#include <suffer/core/SlotMap.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/rhi/RHI.h>
@@ -19,17 +18,17 @@ SUFFER_D3D12_AGILITY_EXPORTS;
 
 using namespace suffer;
 
-inline constexpr suffer::core::LogCategory EZLogCat{ .Name = "EZ" };
+inline constexpr suffer::core::LogCategory EZLogCategory{ .Name = "EZ" };
 
 int main()
 {
     core::Log::Init();
-    SUFFER_LOG_INFO(EZLogCat, "Starting ez app...");
+    SUFFER_LOG_INFO(EZLogCategory, "Starting ez app...");
 
     auto pl = platform::CreatePlatform();
     if (!pl)
     {
-        SUFFER_LOG_FATAL(EZLogCat, "Failed to initialize platform.");
+        SUFFER_LOG_FATAL(EZLogCategory, "Failed to initialize platform.");
         return 1;
     }
 
@@ -43,30 +42,37 @@ int main()
     auto window = pl->CreateWindow(windowDesc);
     if (!window)
     {
-        SUFFER_LOG_FATAL(EZLogCat, "Failed to initialize window.");
+        SUFFER_LOG_FATAL(EZLogCategory, "Failed to initialize window.");
         return 1;
     }
 
-    const rhi::GraphicsContextDesc desc{};
-    auto context = rhi::d3d12::CreateGraphicsContext(*window, desc);
-    if (!context)
+    rhi::RenderDeviceDesc desc{};
+    //desc.EnableDebugRuntime = true;
+    //desc.EnableGPUValidation = true;
+    //desc.LogBufferLifetime = true;
+    //desc.EnableNvrhiValidationLayer = true;
+    auto rd = rhi::d3d12::CreateRenderDevice(*window, desc);
+    if (!rd)
     {
-        SUFFER_LOG_FATAL(EZLogCat, "Failed to initialize graphics context.");
+        SUFFER_LOG_FATAL(EZLogCategory, "Failed to initialize RenderDevice.");
         return 1;
     }
 
-    nvrhi::IDevice* device = context->GetDevice();
+    SUFFER_LOG_INFO(EZLogCategory, "Created {} RenderDevice.", rd->GetRendererName());
+
+    rd->SetVSync(false);
+    nvrhi::IDevice* device = rd->GetDevice();
 
     // CommandList в NVRHI создаётся один раз и переиспользуется каждый кадр
-    nvrhi::CommandListHandle commandList = device->createCommandList();
+    const nvrhi::CommandListHandle commandList = device->createCommandList();
 
     // Создаём по одному Framebuffer на каждый backbuffer SwapChain (0, 1, 2)
-    const std::uint32_t backBufferCount = context->GetBackBufferCount();
+    const std::uint32_t backBufferCount = rd->GetBackBufferCount();
     std::vector<nvrhi::FramebufferHandle> swapChainFramebuffers(backBufferCount);
     for (std::uint32_t i = 0; i < backBufferCount; ++i)
     {
         const auto fbDesc = nvrhi::FramebufferDesc{}
-            .addColorAttachment(context->GetBackBuffer(i));
+            .addColorAttachment(rd->GetBackBuffer(i));
         swapChainFramebuffers[i] = device->createFramebuffer(fbDesc);
     }
 
@@ -138,7 +144,8 @@ int main()
 
     auto lastTime = std::chrono::system_clock::now();
 
-    while (!pl->ShouldClose()) {
+    while (!pl->ShouldClose())
+    {
         ++frameCount;
 
         auto now = std::chrono::system_clock::now();
@@ -148,7 +155,7 @@ int main()
         elapsed += delta;
         if (elapsed >= 1.0)
         {
-            SUFFER_LOG_INFO(EZLogCat, "FPS: {}", frameCount);
+            SUFFER_LOG_INFO(EZLogCategory, "FPS: {}", frameCount);
             elapsed -= 1.0;
             frameCount = 0;
         }
@@ -157,9 +164,9 @@ int main()
 
         // Update
 
-        if (context->BeginFrame())
+        if (rd->BeginFrame())
         {
-            const std::uint32_t backBufferIndex = context->GetCurrentBackBufferIndex();
+            const std::uint32_t backBufferIndex = rd->GetCurrentBackBufferIndex();
             nvrhi::IFramebuffer* framebuffer = swapChainFramebuffers[backBufferIndex];
 
             commandList->open();
@@ -181,9 +188,11 @@ int main()
             commandList->close();
 
             device->executeCommandList(commandList);
-            (void)context->EndFrame();
+            (void)rd->EndFrame();
         }
     }
+
+    device->waitForIdle();
 
     core::Log::Shutdown();
 

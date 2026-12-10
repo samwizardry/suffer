@@ -10,14 +10,14 @@ namespace suffer::client {
 class ClientHost
 {
 public:
-    ClientHost(platform::IPlatform& platform, platform::IWindow& window, rhi::IGraphicsContext& context);
+    ClientHost(platform::IPlatform& platform, platform::IWindow& window, rhi::RenderDevice& device);
 
     void Run();
 
 private:
     platform::IPlatform* m_Platform;
     platform::IWindow* m_Window;
-    rhi::IGraphicsContext* m_Context;
+    rhi::RenderDevice* m_Device;
 };
 
 }

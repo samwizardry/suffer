@@ -19,31 +19,34 @@ struct DefaultMessageCallback final : public nvrhi::IMessageCallback
     void message(nvrhi::MessageSeverity severity, const char* messageText) override;
 };
 
-struct GraphicsContextDesc
+struct RenderDeviceDesc
 {
-    std::uint32_t BackBufferWidth = 1280;
-    std::uint32_t BackBufferHeight = 720;
-    uint32_t RefreshRate = 0;
-    std::uint32_t SwapChainBufferCount = 3;
-    nvrhi::Format SwapChainFormat = nvrhi::Format::RGBA8_UNORM;
-    uint32_t SwapChainSampleCount = 1;
-    uint32_t SwapChainSampleQuality = 0;
-
-    nvrhi::Format DepthBufferFormat = nvrhi::Format::UNKNOWN;
-    std::uint32_t MaxFramesInFlight = 2;
-
     bool EnableDebugRuntime = false;
     bool EnableGPUValidation = false;
-    bool EnableWarningsAsErrors = false;
-    bool EnableNvrhiValidationLayer = false;
-    bool LogBufferLifetime = false;
+    bool TreatWarningsAsErrors = false;
+
+    int AdapterIndex = -1;
 
     bool EnableComputeQueue = false;
     bool EnableCopyQueue = false;
-    bool EnableHeapDirectlyIndexed = false;
 
-    int AdapterIndex = -1;
-    nvrhi::IMessageCallback* MessageCallback = nullptr;
+    nvrhi::IMessageCallback* MessageCallback = nullptr; // По умолчанию DefaultMessageCallback
+    bool EnableHeapDirectlyIndexed = false; // Включить современный HLSL SM 6.6 Bindless
+    bool LogBufferLifetime = false; // Включить логирование создание/удаление каждого GPU-буфера
+    bool EnableNvrhiValidationLayer = false; // Включить NVRHI валидатор
+
+    uint32_t BackBufferWidth = 1280;
+    uint32_t BackBufferHeight = 720;
+    nvrhi::Format SwapChainFormat = nvrhi::Format::RGBA8_UNORM;
+    uint32_t SwapChainSampleCount = 1;
+    uint32_t SwapChainSampleQuality = 0;
+    uint32_t SwapChainBufferCount = 3;
+    uint32_t RefreshRate = 0;
+
+    //nvrhi::Format DepthBufferFormat = nvrhi::Format::UNKNOWN;
+    //std::uint32_t MaxFramesInFlight = 2;
+
+    bool VSyncEnabled = true;
 };
 
 struct AdapterInfo
@@ -60,21 +63,21 @@ struct AdapterInfo
     std::optional<LUID> Luid;
 };
 
-class IGraphicsContext
+class RenderDevice
 {
 public:
-    virtual ~IGraphicsContext() = default;
-    IGraphicsContext(const IGraphicsContext&) = delete;
-    IGraphicsContext& operator=(const IGraphicsContext&) = delete;
-    IGraphicsContext(IGraphicsContext&&) noexcept = delete;
-    IGraphicsContext& operator=(IGraphicsContext&&) noexcept = delete;
-
-    // Enumerates adapters or physical devices present in the system.
-    virtual bool EnumerateAdapters(std::vector<AdapterInfo>& outAdapters) = 0;
+    virtual ~RenderDevice() = default;
+    RenderDevice(const RenderDevice&) = delete;
+    RenderDevice& operator=(const RenderDevice&) = delete;
+    RenderDevice(RenderDevice&&) noexcept = delete;
+    RenderDevice& operator=(RenderDevice&&) noexcept = delete;
 
     [[nodiscard]] virtual nvrhi::GraphicsAPI GetGraphicsAPI() const noexcept = 0;
+    [[nodiscard]] virtual std::string_view GetRendererName() const noexcept = 0;
     [[nodiscard]] virtual nvrhi::IDevice* GetDevice() noexcept = 0;
-    [[nodiscard]] virtual std::string_view GetRendererString() const noexcept = 0;
+
+    [[nodiscard]] virtual bool VSyncEnabled() const noexcept = 0;
+    virtual void SetVSync(bool enabled) noexcept = 0;
 
     [[nodiscard]] virtual std::uint32_t GetBackBufferCount() const noexcept = 0;
     [[nodiscard]] virtual std::uint32_t GetCurrentBackBufferIndex() const noexcept = 0;
@@ -83,14 +86,9 @@ public:
 
     [[nodiscard]] virtual bool BeginFrame() = 0;
     [[nodiscard]] virtual bool EndFrame() = 0;
-    //virtual void Resize(std::uint32_t width, std::uint32_t height) = 0;
-    //virtual void WaitForIdle() = 0;
 
 protected:
-    explicit IGraphicsContext(const GraphicsContextDesc& desc);
-
-protected:
-    GraphicsContextDesc m_Desc{};
+    RenderDevice() = default;
 };
 
 }
