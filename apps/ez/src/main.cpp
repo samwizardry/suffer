@@ -17,6 +17,7 @@ SUFFER_D3D12_AGILITY_EXPORTS;
 #endif
 
 using namespace suffer;
+using Scancode = suffer::platform::Scancode;
 
 inline constexpr suffer::core::LogCategory EZLogCategory{ .Name = "EZ" };
 
@@ -47,10 +48,10 @@ int main()
     }
 
     rhi::RenderDeviceDesc desc{};
-    //desc.EnableDebugRuntime = true;
-    //desc.EnableGPUValidation = true;
-    //desc.LogBufferLifetime = true;
-    //desc.EnableNvrhiValidationLayer = true;
+    desc.EnableDebugRuntime = true;
+    desc.EnableGPUValidation = true;
+    desc.LogBufferLifetime = true;
+    desc.EnableNvrhiValidationLayer = true;
     auto rd = rhi::d3d12::CreateRenderDevice(*window, desc);
     if (!rd)
     {
@@ -60,7 +61,6 @@ int main()
 
     SUFFER_LOG_INFO(EZLogCategory, "Created {} RenderDevice.", rd->GetRendererName());
 
-    rd->SetVSync(false);
     nvrhi::IDevice* device = rd->GetDevice();
 
     // CommandList в NVRHI создаётся один раз и переиспользуется каждый кадр
@@ -161,6 +161,21 @@ int main()
         }
 
         pl->PollEvents();
+
+        const auto& kb = pl->GetKeyboard();
+
+        if (kb.IsDown(Scancode::W))
+        {
+            SUFFER_LOG_INFO(EZLogCategory, "W pressed");
+        }
+        if (kb.IsPressed(Scancode::S))
+        {
+            SUFFER_LOG_INFO(EZLogCategory, "S->");
+        }
+        if (kb.IsReleased(Scancode::S))
+        {
+            SUFFER_LOG_INFO(EZLogCategory, "~S");
+        }
 
         // Update
 

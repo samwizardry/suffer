@@ -2,6 +2,7 @@
 #include "SDLPlatform.h"
 
 // std
+#include <algorithm>
 #include <memory>
 
 // deps
@@ -53,6 +54,8 @@ std::unique_ptr<IWindow> SDLPlatform::CreateWindow(const WindowDesc& desc)
 
 void SDLPlatform::PollEvents()
 {
+    m_Keyboard.PrevKeys = m_Keyboard.Keys;
+
     SDL_Event event{};
     while (SDL_PollEvent(&event))
     {
@@ -62,6 +65,11 @@ void SDLPlatform::PollEvents()
             m_ShouldClose = true;
         }
     }
+
+    int numkeys = 0;
+    const bool* keys = SDL_GetKeyboardState(&numkeys);
+    const int count = std::min(numkeys, KeyboardState::KeyCount);
+    std::copy_n(keys, count, m_Keyboard.Keys.begin());
 }
 
 std::unique_ptr<IPlatform> CreatePlatform()

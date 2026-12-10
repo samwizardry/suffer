@@ -16,17 +16,22 @@ public:
     SDLPlatform(SDLPlatform&&) = delete;
     SDLPlatform& operator=(SDLPlatform&&) = delete;
 
+    [[nodiscard]] std::unique_ptr<IWindow> CreateWindow(const WindowDesc& desc) override;
+
     void PollEvents() override;
     [[nodiscard]] bool ShouldClose() const noexcept override { return m_ShouldClose; }
 
-    [[nodiscard]] std::unique_ptr<IWindow> CreateWindow(const WindowDesc& desc) override;
+    [[nodiscard]] const KeyboardState& GetKeyboard() const noexcept override { return m_Keyboard; }
 
 private:
     SDLPlatform() = default;
     [[nodiscard]] bool Init();
 
+private:
     bool m_VideoInitialized = false;
     bool m_ShouldClose = false;
+
+    KeyboardState m_Keyboard{};
 };
 
 }
