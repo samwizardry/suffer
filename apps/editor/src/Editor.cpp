@@ -13,7 +13,7 @@
 
 //namespace {
 //
-//std::unique_ptr<suffer::rhi::IGraphicsDevice> CreateGraphicsDevice()
+//Scope<suffer::rhi::IGraphicsDevice> CreateGraphicsDevice()
 //{
 //#if defined(SUFFER_SUPPORTS_RHI_D3D11)
 //    return suffer::rhi::d3d11::CreateD3D11GraphicsDevice();

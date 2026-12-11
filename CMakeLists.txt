@@ -2,7 +2,8 @@ cmake_minimum_required(VERSION 3.28)
 
 if(POLICY CMP0141)
     cmake_policy(SET CMP0141 NEW)
-    set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
+    #set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
+    set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>")
 endif()
 
 project(suffer VERSION 0.1.0 LANGUAGES C CXX)
@@ -25,7 +26,7 @@ endif()
 
 add_subdirectory("engine/core")
 add_subdirectory("engine/simulation")
-add_subdirectory("apps/server")
+#add_subdirectory("apps/server")
 
 if(SUFFER_BUILD_CLIENT)
     option(SUFFER_WITH_D3D12 "Build D3D12 RHI backend" ${WIN32})
@@ -41,12 +42,12 @@ if(SUFFER_BUILD_CLIENT)
         add_subdirectory("engine/rhi-d3d12")
     endif()
 
-    add_subdirectory("engine/client")
-    add_subdirectory("apps/runtime")
+    #dd_subdirectory("engine/client")
+    #add_subdirectory("apps/runtime")
 
     add_subdirectory("apps/ez")
 
-    if(SUFFER_BUILD_EDITOR)
-        add_subdirectory("apps/editor")
-    endif()
+    #if(SUFFER_BUILD_EDITOR)
+    #    add_subdirectory("apps/editor")
+    #endif()
 endif()

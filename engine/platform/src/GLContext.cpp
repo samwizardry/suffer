@@ -5,6 +5,7 @@
 #include <memory>
 
 // deps
+#include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
 
 // target
@@ -12,9 +13,9 @@
 
 namespace suffer::platform {
 
-std::unique_ptr<GLContext> GLContext::Create(SDL_Window* window)
+core::Scope<GLContext> GLContext::Create(SDL_Window* window)
 {
-    auto glContext = std::unique_ptr<GLContext>(new GLContext());
+    auto glContext = core::Scope<GLContext>(new GLContext());
     if (!glContext->Init(window))
     {
         return nullptr;

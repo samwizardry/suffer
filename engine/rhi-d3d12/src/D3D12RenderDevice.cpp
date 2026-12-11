@@ -11,6 +11,7 @@
 #include <cstring>
 
 // deps
+#include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>
@@ -48,7 +49,7 @@ std::string GetAdapterName(const DXGI_ADAPTER_DESC& aDesc)
 
 namespace suffer::rhi::d3d12 {
 
-std::unique_ptr<RenderDevice> CreateRenderDevice(suffer::platform::IWindow& window, const RenderDeviceDesc& desc)
+core::Scope<RenderDevice> CreateRenderDevice(suffer::platform::IWindow& window, const RenderDeviceDesc& desc)
 {
     return D3D12RenderDevice::Create(window, desc);
 }
@@ -78,9 +79,9 @@ D3D12RenderDevice::~D3D12RenderDevice()
     m_DxgiFactory = nullptr;
 }
 
-std::unique_ptr<D3D12RenderDevice> D3D12RenderDevice::Create(suffer::platform::IWindow& window, const RenderDeviceDesc& desc)
+core::Scope<D3D12RenderDevice> D3D12RenderDevice::Create(suffer::platform::IWindow& window, const RenderDeviceDesc& desc)
 {
-    auto device = std::unique_ptr<D3D12RenderDevice>{ new D3D12RenderDevice{} };
+    auto device = core::Scope<D3D12RenderDevice>{ new D3D12RenderDevice{} };
     if (!device->Init(window, desc))
     {
         return nullptr;

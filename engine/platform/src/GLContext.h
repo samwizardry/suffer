@@ -1,9 +1,7 @@
 #pragma once
 
-// std
-#include <memory>
-
 // deps
+#include <suffer/core/Core.h>
 #include <SDL3/SDL.h>
 
 // target
@@ -14,7 +12,7 @@ namespace suffer::platform {
 class GLContext final : public IGLContext
 {
 public:
-    [[nodiscard]] static std::unique_ptr<GLContext> Create(SDL_Window* window);
+    [[nodiscard]] static core::Scope<GLContext> Create(SDL_Window* window);
 
     ~GLContext() override;
 

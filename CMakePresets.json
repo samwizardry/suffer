@@ -9,7 +9,7 @@
       "installDir": "${sourceDir}/out/install/${presetName}",
       "cacheVariables": {
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
-        "CMAKE_DISABLE_PRECOMPILE_HEADERS": "OFF",
+        "CMAKE_DISABLE_PRECOMPILE_HEADERS": "ON",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "SUFFER_ENABLE_CLANG_TIDY": "ON"
       }
@@ -48,7 +48,8 @@
       "cacheVariables": {
         "SUFFER_BUILD_CLIENT": "OFF",
         "SUFFER_BUILD_EDITOR": "OFF",
-        "VCPKG_MANIFEST_FEATURES": ""
+        "VCPKG_MANIFEST_FEATURES": "",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/out/vcpkg/headless"
       }
     },
     {
@@ -57,7 +58,8 @@
       "cacheVariables": {
         "SUFFER_BUILD_CLIENT": "ON",
         "SUFFER_BUILD_EDITOR": "OFF",
-        "VCPKG_MANIFEST_FEATURES": "client"
+        "VCPKG_MANIFEST_FEATURES": "client",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/out/vcpkg/client"
       }
     },
     {
@@ -66,12 +68,14 @@
       "cacheVariables": {
         "SUFFER_BUILD_CLIENT": "ON",
         "SUFFER_BUILD_EDITOR": "ON",
-        "VCPKG_MANIFEST_FEATURES": "client"
+        "VCPKG_MANIFEST_FEATURES": "client",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/out/vcpkg/client"
       }
     },
     {
       "name": "win-x64-headless-debug",
       "displayName": "Win x64 Headless (Debug)",
+      "hidden": true,
       "inherits": [
         "windows-base",
         "headless-base"
@@ -83,6 +87,7 @@
     {
       "name": "win-x64-headless-release",
       "displayName": "Win x64 Headless (Release)",
+      "hidden": true,
       "inherits": [
         "windows-base",
         "headless-base"
@@ -117,6 +122,7 @@
     {
       "name": "win-x64-editor-debug",
       "displayName": "Win x64 Editor (Debug)",
+      "hidden": true,
       "inherits": [
         "windows-base",
         "editor-base"
@@ -129,6 +135,7 @@
     {
       "name": "win-x64-editor-release",
       "displayName": "Win x64 Editor (Release)",
+      "hidden": true,
       "inherits": [
         "windows-base",
         "editor-base"
@@ -140,6 +147,7 @@
     {
       "name": "linux-x64-headless-debug",
       "displayName": "Linux x64 Headless (Debug)",
+      "hidden": true,
       "inherits": [
         "linux-base",
         "headless-base"
@@ -151,6 +159,7 @@
     {
       "name": "linux-x64-headless-release",
       "displayName": "Linux x64 Headless (Release)",
+      "hidden": true,
       "inherits": [
         "linux-base",
         "headless-base"
@@ -162,6 +171,7 @@
     {
       "name": "linux-x64-client-debug",
       "displayName": "Linux x64 Client (Debug)",
+      "hidden": true,
       "inherits": [
         "linux-base",
         "client-base"
@@ -174,6 +184,7 @@
     {
       "name": "linux-x64-client-release",
       "displayName": "Linux x64 Client (Release)",
+      "hidden": true,
       "inherits": [
         "linux-base",
         "client-base"
@@ -186,11 +197,13 @@
   "buildPresets": [
     {
       "name": "win-x64-headless-debug",
-      "configurePreset": "win-x64-headless-debug"
+      "configurePreset": "win-x64-headless-debug",
+      "hidden": true
     },
     {
       "name": "win-x64-headless-release",
-      "configurePreset": "win-x64-headless-release"
+      "configurePreset": "win-x64-headless-release",
+      "hidden": true
     },
     {
       "name": "win-x64-client-debug",
@@ -202,27 +215,33 @@
     },
     {
       "name": "win-x64-editor-debug",
-      "configurePreset": "win-x64-editor-debug"
+      "configurePreset": "win-x64-editor-debug",
+      "hidden": true
     },
     {
       "name": "win-x64-editor-release",
-      "configurePreset": "win-x64-editor-release"
+      "configurePreset": "win-x64-editor-release",
+      "hidden": true
     },
     {
       "name": "linux-x64-headless-debug",
-      "configurePreset": "linux-x64-headless-debug"
+      "configurePreset": "linux-x64-headless-debug",
+      "hidden": true
     },
     {
       "name": "linux-x64-headless-release",
-      "configurePreset": "linux-x64-headless-release"
+      "configurePreset": "linux-x64-headless-release",
+      "hidden": true
     },
     {
       "name": "linux-x64-client-debug",
-      "configurePreset": "linux-x64-client-debug"
+      "configurePreset": "linux-x64-client-debug",
+      "hidden": true
     },
     {
       "name": "linux-x64-client-release",
-      "configurePreset": "linux-x64-client-release"
+      "configurePreset": "linux-x64-client-release",
+      "hidden": true
     }
   ]
 }

@@ -2,6 +2,7 @@
 
 // deps
 #include <SDL3/SDL.h>
+#include <suffer/core/Core.h>
 
 // target
 #include "suffer/platform/IWindow.h"
@@ -11,7 +12,7 @@ namespace suffer::platform {
 class SDLWindow final : public IWindow
 {
 public:
-    [[nodiscard]] static std::unique_ptr<SDLWindow> Create(const WindowDesc& desc);
+    [[nodiscard]] static core::Scope<SDLWindow> Create(const WindowDesc& desc);
 
     ~SDLWindow() override;
 
@@ -32,7 +33,7 @@ private:
     SDL_Window* m_Window = nullptr;
     bool m_ShouldClose = false;
     WindowHandle m_WindowHandle;
-    std::unique_ptr<IGLContext> m_GLContext = nullptr;
+    core::Scope<IGLContext> m_GLContext = nullptr;
 };
 
 }

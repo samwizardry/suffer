@@ -17,7 +17,7 @@ public:
     IPlatform(IPlatform&&) = delete;
     IPlatform& operator=(IPlatform&&) = delete;
 
-    [[nodiscard]] virtual std::unique_ptr<IWindow> CreateWindow(const WindowDesc& desc) = 0;
+    [[nodiscard]] virtual core::Scope<IWindow> CreateWindow(const WindowDesc& desc) = 0;
 
     virtual void PollEvents() = 0;
     [[nodiscard]] virtual bool ShouldClose() const noexcept = 0;
@@ -31,6 +31,6 @@ protected:
     IPlatform() = default;
 };
 
-[[nodiscard]] std::unique_ptr<IPlatform> CreatePlatform();
+[[nodiscard]] core::Scope<IPlatform> CreatePlatform();
 
 }

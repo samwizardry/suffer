@@ -1,5 +1,8 @@
 #pragma once
 
+// deps
+#include <suffer/core/Core.h>
+
 // target
 #include "suffer/platform/IPlatform.h"
 
@@ -7,7 +10,7 @@ namespace suffer::platform {
 
 class SDLPlatform final : public IPlatform {
 public:
-    [[nodiscard]] static std::unique_ptr<SDLPlatform> Create();
+    [[nodiscard]] static core::Scope<SDLPlatform> Create();
 
     ~SDLPlatform() override;
 
@@ -16,7 +19,7 @@ public:
     SDLPlatform(SDLPlatform&&) = delete;
     SDLPlatform& operator=(SDLPlatform&&) = delete;
 
-    [[nodiscard]] std::unique_ptr<IWindow> CreateWindow(const WindowDesc& desc) override;
+    [[nodiscard]] core::Scope<IWindow> CreateWindow(const WindowDesc& desc) override;
 
     void PollEvents() override;
     [[nodiscard]] bool ShouldClose() const noexcept override { return m_ShouldClose; }

@@ -2,9 +2,9 @@
 
 // std
 #include <cstdint>
-#include <memory>
 
 // deps
+#include <suffer/core/Core.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>
 
@@ -23,7 +23,7 @@
 
 namespace suffer::rhi::d3d12 {
 
-[[nodiscard]] std::unique_ptr<RenderDevice> CreateRenderDevice(
+[[nodiscard]] core::Scope<RenderDevice> CreateRenderDevice(
     suffer::platform::IWindow& window, const RenderDeviceDesc& desc);
 
 }

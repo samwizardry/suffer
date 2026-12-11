@@ -6,6 +6,7 @@
 #include <vector>
 
 // deps
+#include <suffer/core/Core.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>
 // nvrhi
@@ -26,7 +27,7 @@ namespace suffer::rhi::d3d12 {
 class D3D12RenderDevice final : public RenderDevice
 {
 public:
-    [[nodiscard]] static std::unique_ptr<D3D12RenderDevice> Create(suffer::platform::IWindow& window, const RenderDeviceDesc& desc);
+    [[nodiscard]] static core::Scope<D3D12RenderDevice> Create(suffer::platform::IWindow& window, const RenderDeviceDesc& desc);
 
     ~D3D12RenderDevice() override;
 

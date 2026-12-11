@@ -166,8 +166,6 @@ int main()
 
         pl->PollEvents();
 
-        SUFFER_LOG_INFO(EZLogCategory, "Scroll ({}, {})", mouse.ScrollX, mouse.ScrollY);
-
         // Update
 
         if (rd->BeginFrame())

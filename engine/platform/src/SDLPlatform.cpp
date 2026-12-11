@@ -9,6 +9,7 @@
 
 // deps
 #include <SDL3/SDL.h>
+#include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
 
 // target
@@ -27,14 +28,14 @@ static_assert(static_cast<std::uint8_t>(MouseButtons::Right) == SDL_BUTTON_RMASK
 static_assert(static_cast<std::uint8_t>(MouseButtons::X1) == SDL_BUTTON_X1MASK);
 static_assert(static_cast<std::uint8_t>(MouseButtons::X2) == SDL_BUTTON_X2MASK);
 
-std::unique_ptr<IPlatform> CreatePlatform()
+core::Scope<IPlatform> CreatePlatform()
 {
     return SDLPlatform::Create();
 }
 
-std::unique_ptr<SDLPlatform> SDLPlatform::Create()
+core::Scope<SDLPlatform> SDLPlatform::Create()
 {
-    auto platform = std::unique_ptr<SDLPlatform>(new SDLPlatform());
+    auto platform = core::Scope<SDLPlatform>(new SDLPlatform());
     if (!platform->Init())
     {
         return nullptr;
@@ -62,7 +63,7 @@ SDLPlatform::~SDLPlatform()
     }
 }
 
-std::unique_ptr<IWindow> SDLPlatform::CreateWindow(const WindowDesc& desc)
+core::Scope<IWindow> SDLPlatform::CreateWindow(const WindowDesc& desc)
 {
     return SDLWindow::Create(desc);
 }

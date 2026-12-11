@@ -31,9 +31,9 @@ SDL_WindowFlags ToSDLWindowFlags(suffer::platform::WindowHints windowHints)
 
 namespace suffer::platform {
 
-std::unique_ptr<SDLWindow> SDLWindow::Create(const WindowDesc& desc)
+core::Scope<SDLWindow> SDLWindow::Create(const WindowDesc& desc)
 {
-    auto window = std::unique_ptr<SDLWindow>(new SDLWindow());
+    auto window = core::Scope<SDLWindow>(new SDLWindow());
     if (!window->Init(desc))
     {
         return nullptr;

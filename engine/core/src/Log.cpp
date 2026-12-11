@@ -39,7 +39,7 @@ struct LogState
     LogLevel GlobalMinLevel = LogLevel::Verbose;
     LogLevel FlushOnLevel = LogLevel::Error;
     std::vector<spdlog::sink_ptr> Sinks;
-    std::map<std::string, std::shared_ptr<spdlog::logger>, std::less<>> Loggers;
+    std::map<std::string, core::Ref<spdlog::logger>, std::less<>> Loggers;
     std::map<std::string, LogLevel, std::less<>> CategoryOverrides;
 
     std::mutex CallbackMutex;
@@ -108,18 +108,18 @@ public:
     }
 
 
-    [[nodiscard]] std::unique_ptr<custom_flag_formatter> clone() const override
+    [[nodiscard]] Scope<custom_flag_formatter> clone() const override
     {
-        return std::make_unique<LevelNameFormatter>(m_Short);
+        return CreateScope<LevelNameFormatter>(m_Short);
     }
 
 private:
     bool m_Short = false;
 };
 
-std::unique_ptr<spdlog::formatter> MakeFormatter(std::string pattern)
+core::Scope<spdlog::formatter> MakeFormatter(std::string pattern)
 {
-    auto formatter = std::make_unique<spdlog::pattern_formatter>();
+    auto formatter = CreateScope<spdlog::pattern_formatter>();
     formatter->add_flag<LevelNameFormatter>('*', false);
     formatter->add_flag<LevelNameFormatter>('k', true);
     formatter->set_pattern(std::move(pattern));
@@ -179,7 +179,7 @@ void InitUnlocked(const LogConfig& config)
     state.Initialized = true;
 }
 
-std::shared_ptr<spdlog::logger> GetOrCreateLogger(const LogCategory& category)
+core::Ref<spdlog::logger> GetOrCreateLogger(const LogCategory& category)
 {
     auto& state = GetState();
     const std::scoped_lock lock{ state.StateMutex };
