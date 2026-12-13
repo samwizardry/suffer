@@ -1,8 +1,5 @@
 #pragma once
 
-// std
-#include <cstdint>
-
 // deps
 #include <suffer/core/Core.h>
 #include <suffer/platform/IWindow.h>
@@ -23,7 +20,6 @@
 
 namespace suffer::rhi::d3d12 {
 
-[[nodiscard]] core::Scope<RenderDevice> createRenderDevice(
-    suffer::platform::IWindow& window, const RenderDeviceDesc& desc);
+[[nodiscard]] core::Scope<RenderDevice> createRenderDevice(const RenderDeviceDesc& desc, suffer::platform::IWindow& window);
 
 }

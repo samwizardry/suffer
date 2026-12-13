@@ -4,9 +4,10 @@ find_package(directx12-agility CONFIG REQUIRED)
 find_package(directx-dxc CONFIG REQUIRED)
 
 add_library(suffer-rhi-d3d12 STATIC
+    "src/pch.h" "src/Constants.h"
     "include/suffer/rhi/d3d12/D3D12.h"
-      "src/pch.h"
-    "src/D3D12RenderDevice.h" "src/D3D12RenderDevice.cpp" "src/Constants.h")
+    "src/D3D12RenderDevice.h" "src/D3D12RenderDevice.cpp"
+)
 
 suffer_configure_module(suffer-rhi-d3d12
     ALIAS suffer::rhi-d3d12

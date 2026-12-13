@@ -53,7 +53,7 @@ int main()
     desc.enableGPUValidation = true;
     desc.logBufferLifetime = true;
     desc.enableNvrhiValidationLayer = true;
-    auto rd = rhi::d3d12::createRenderDevice(*window, desc);
+    auto rd = rhi::d3d12::createRenderDevice(desc, *window);
     if (!rd)
     {
         SUFFER_LOG_FATAL(EZLogCategory, "Failed to initialize RenderDevice.");

@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <optional>
 #include <array>
-#include <vector>
 #include <string>
 #include <string_view>
 
@@ -69,8 +68,8 @@ public:
     virtual ~RenderDevice() = default;
     RenderDevice(const RenderDevice&) = delete;
     RenderDevice& operator=(const RenderDevice&) = delete;
-    RenderDevice(RenderDevice&&) noexcept = delete;
-    RenderDevice& operator=(RenderDevice&&) noexcept = delete;
+    RenderDevice(RenderDevice&&) = delete;
+    RenderDevice& operator=(RenderDevice&&) = delete;
 
     [[nodiscard]] virtual nvrhi::GraphicsAPI getGraphicsAPI() const noexcept = 0;
     [[nodiscard]] virtual std::string_view getRendererName() const noexcept = 0;

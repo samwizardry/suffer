@@ -1,8 +1,9 @@
 #pragma once
 
 // std
-#include <memory>
+#include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 // deps
@@ -63,7 +64,7 @@ private:
     UINT64 m_frameCount = 1;
 
 public:
-    [[nodiscard]] static core::Scope<D3D12RenderDevice> create(suffer::platform::IWindow& window, const RenderDeviceDesc& desc);
+    [[nodiscard]] static core::Scope<D3D12RenderDevice> create(const RenderDeviceDesc& desc, suffer::platform::IWindow& window);
 
     ~D3D12RenderDevice() override;
 
@@ -105,12 +106,12 @@ public:
 
 private:
     D3D12RenderDevice() = default;
-    [[nodiscard]] bool init(suffer::platform::IWindow& window, const RenderDeviceDesc& desc);
+    [[nodiscard]] bool init(const RenderDeviceDesc& desc, suffer::platform::IWindow& window);
     [[nodiscard]] bool createAdapter(const RenderDeviceDesc& desc);
     [[nodiscard]] bool createDevice(const RenderDeviceDesc& desc);
     [[nodiscard]] bool createCommandQueues(const RenderDeviceDesc& desc);
     [[nodiscard]] bool createNvrhiDevice(const RenderDeviceDesc& desc);
-    [[nodiscard]] bool createSwapChain(suffer::platform::IWindow& window, const RenderDeviceDesc& desc);
+    [[nodiscard]] bool createSwapChain(const RenderDeviceDesc& desc, suffer::platform::IWindow& window);
     [[nodiscard]] bool createRenderTargets(const RenderDeviceDesc& desc);
     [[nodiscard]] bool createFence(const RenderDeviceDesc& desc);
     void releaseRenderTargets();

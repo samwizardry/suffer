@@ -49,9 +49,9 @@ std::string getAdapterName(const DXGI_ADAPTER_DESC& aDesc)
 
 namespace suffer::rhi::d3d12 {
 
-core::Scope<RenderDevice> createRenderDevice(suffer::platform::IWindow& window, const RenderDeviceDesc& desc)
+core::Scope<RenderDevice> createRenderDevice(const RenderDeviceDesc& desc, suffer::platform::IWindow& window)
 {
-    return D3D12RenderDevice::create(window, desc);
+    return D3D12RenderDevice::create(desc, window);
 }
 
 D3D12RenderDevice::~D3D12RenderDevice()
@@ -79,17 +79,17 @@ D3D12RenderDevice::~D3D12RenderDevice()
     m_dxgiFactory = nullptr;
 }
 
-core::Scope<D3D12RenderDevice> D3D12RenderDevice::create(suffer::platform::IWindow& window, const RenderDeviceDesc& desc)
+core::Scope<D3D12RenderDevice> D3D12RenderDevice::create(const RenderDeviceDesc& desc, suffer::platform::IWindow& window)
 {
     auto device = core::Scope<D3D12RenderDevice>{ new D3D12RenderDevice{} };
-    if (!device->init(window, desc))
+    if (!device->init(desc, window))
     {
         return nullptr;
     }
     return device;
 }
 
-bool D3D12RenderDevice::init(suffer::platform::IWindow& window, const RenderDeviceDesc& desc)
+bool D3D12RenderDevice::init(const RenderDeviceDesc& desc, suffer::platform::IWindow& window)
 {
     m_vsyncEnabled = desc.vsyncEnabled;
 
@@ -154,7 +154,7 @@ bool D3D12RenderDevice::init(suffer::platform::IWindow& window, const RenderDevi
         return false;
     }
 
-    if (!createSwapChain(window, desc))
+    if (!createSwapChain(desc, window))
     {
         return false;
     }
@@ -329,7 +329,7 @@ bool D3D12RenderDevice::createNvrhiDevice(const RenderDeviceDesc& desc)
     return true;
 }
 
-bool D3D12RenderDevice::createSwapChain(suffer::platform::IWindow& window, const RenderDeviceDesc& desc)
+bool D3D12RenderDevice::createSwapChain(const RenderDeviceDesc& desc, suffer::platform::IWindow& window)
 {
     HRESULT hr = E_FAIL;
 
