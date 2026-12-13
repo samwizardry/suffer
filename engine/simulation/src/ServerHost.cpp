@@ -20,6 +20,11 @@ ServerHost::ServerHost(ISimulation& simulation)
 {
 }
 
+ServerHost::~ServerHost()
+{
+    m_simulation = nullptr;
+}
+
 void ServerHost::run(std::uint64_t maxTicks, double fixedDt)
 {
     SUFFER_LOG_INFO(SimulationLogCategory, "ServerHost started (headless simulation loop).");

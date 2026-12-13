@@ -14,6 +14,11 @@ private:
 
 public:
     explicit ServerHost(ISimulation& simulation);
+    ~ServerHost();
+    ServerHost(const ServerHost&) = delete;
+    ServerHost& operator=(const ServerHost&) = delete;
+    ServerHost(ServerHost&&) = delete;
+    ServerHost& operator=(ServerHost&&) = delete;
 
     void run(std::uint64_t maxTicks = 5, double fixedDt = 0.25);
 };
