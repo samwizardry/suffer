@@ -13,9 +13,9 @@ public:
     IGLContext(IGLContext&&) = delete;
     IGLContext& operator=(IGLContext&&) = delete;
 
-    [[nodiscard]] virtual GLLoadFunc GetProcAddressLoader() const noexcept = 0;
-    virtual void Present() = 0;
-    virtual void SetVSync(bool enabled) = 0;
+    [[nodiscard]] virtual GLLoadFunc getProcAddressLoader() const noexcept = 0;
+    virtual void present() = 0;
+    virtual void setVSync(bool enabled) = 0;
 
 protected:
     IGLContext() = default;

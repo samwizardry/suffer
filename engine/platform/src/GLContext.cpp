@@ -13,10 +13,21 @@
 
 namespace suffer::platform {
 
-core::Scope<GLContext> GLContext::Create(SDL_Window* window)
+GLContext::~GLContext()
+{
+    if (m_nativeGLContext)
+    {
+        SDL_GL_DestroyContext(m_nativeGLContext);
+        m_nativeGLContext = nullptr;
+    }
+
+    m_window = nullptr;
+}
+
+core::Scope<GLContext> GLContext::create(SDL_Window* window)
 {
     auto glContext = core::Scope<GLContext>(new GLContext());
-    if (!glContext->Init(window))
+    if (!glContext->init(window))
     {
         return nullptr;
     }
@@ -24,7 +35,7 @@ core::Scope<GLContext> GLContext::Create(SDL_Window* window)
     return glContext;
 }
 
-bool GLContext::Init(SDL_Window* window)
+bool GLContext::init(SDL_Window* window)
 {
     if (!window)
     {
@@ -32,9 +43,9 @@ bool GLContext::Init(SDL_Window* window)
         return false;
     }
 
-    m_Window = window;
-    m_NativeGLContext = SDL_GL_CreateContext(m_Window);
-    if (!m_NativeGLContext)
+    m_window = window;
+    m_nativeGLContext = SDL_GL_CreateContext(m_window);
+    if (!m_nativeGLContext)
     {
         SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_GL_CreateContext failed. {}", SDL_GetError());
         return false;
@@ -43,23 +54,12 @@ bool GLContext::Init(SDL_Window* window)
     return true;
 }
 
-GLContext::~GLContext()
+void GLContext::present()
 {
-    if (m_NativeGLContext)
-    {
-        SDL_GL_DestroyContext(m_NativeGLContext);
-        m_NativeGLContext = nullptr;
-    }
-
-    m_Window = nullptr;
+    SDL_GL_SwapWindow(m_window);
 }
 
-void GLContext::Present()
-{
-    SDL_GL_SwapWindow(m_Window);
-}
-
-void GLContext::SetVSync(bool enabled)
+void GLContext::setVSync(bool enabled)
 {
     SDL_GL_SetSwapInterval(enabled ? 1 : 0);
 }

@@ -3,15 +3,12 @@
 #include <chrono>
 #include <vector>
 #include <cstdint>
-#include <variant>
 
 // deps
-#include <suffer/core/Math.h>
 #include <suffer/core/Log.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/Input.h>
-#include <suffer/platform/Events.h>
 #include <suffer/rhi/RHI.h>
 #include <suffer/rhi/d3d12/D3D12.h>
 #include <nvrhi/utils.h>
@@ -23,14 +20,14 @@ SUFFER_D3D12_AGILITY_EXPORTS;
 using namespace suffer;
 using Scancode = suffer::platform::Scancode;
 
-inline constexpr suffer::core::LogCategory EZLogCategory{ .Name = "EZ" };
+inline constexpr suffer::core::LogCategory EZLogCategory{ .name = "EZ" };
 
 int main()
 {
-    core::Log::Init();
+    core::Log::init();
     SUFFER_LOG_INFO(EZLogCategory, "Starting ez app...");
 
-    auto pl = platform::CreatePlatform();
+    auto pl = platform::createPlatform();
     if (!pl)
     {
         SUFFER_LOG_FATAL(EZLogCategory, "Failed to initialize platform.");
@@ -38,13 +35,13 @@ int main()
     }
 
     platform::WindowDesc windowDesc{};
-    windowDesc.Title = "EZfd";
-    windowDesc.Width = 1280;
-    windowDesc.Height = 720;
-    windowDesc.WindowHints = platform::WindowHints::Resizable;
-    windowDesc.GraphicsAPIHint = platform::GraphicsAPIHint::D3D12;
+    windowDesc.title = "EZfd";
+    windowDesc.width = 1280;
+    windowDesc.height = 720;
+    windowDesc.windowHints = platform::WindowHints::Resizable;
+    windowDesc.graphicsAPIHint = platform::GraphicsAPIHint::D3D12;
 
-    auto window = pl->CreateWindow(windowDesc);
+    auto window = pl->createWindow(windowDesc);
     if (!window)
     {
         SUFFER_LOG_FATAL(EZLogCategory, "Failed to initialize window.");
@@ -52,37 +49,37 @@ int main()
     }
 
     rhi::RenderDeviceDesc desc{};
-    desc.EnableDebugRuntime = true;
-    desc.EnableGPUValidation = true;
-    desc.LogBufferLifetime = true;
-    desc.EnableNvrhiValidationLayer = true;
-    auto rd = rhi::d3d12::CreateRenderDevice(*window, desc);
+    desc.enableDebugRuntime = true;
+    desc.enableGPUValidation = true;
+    desc.logBufferLifetime = true;
+    desc.enableNvrhiValidationLayer = true;
+    auto rd = rhi::d3d12::createRenderDevice(*window, desc);
     if (!rd)
     {
         SUFFER_LOG_FATAL(EZLogCategory, "Failed to initialize RenderDevice.");
         return 1;
     }
 
-    SUFFER_LOG_INFO(EZLogCategory, "Created {} RenderDevice.", rd->GetRendererName());
+    SUFFER_LOG_INFO(EZLogCategory, "Created {} RenderDevice.", rd->getRendererName());
 
-    nvrhi::IDevice* device = rd->GetDevice();
+    nvrhi::IDevice* device = rd->getDevice();
 
     // CommandList в NVRHI создаётся один раз и переиспользуется каждый кадр
     const nvrhi::CommandListHandle commandList = device->createCommandList();
 
     // Создаём по одному Framebuffer на каждый backbuffer SwapChain (0, 1, 2)
-    const std::uint32_t backBufferCount = rd->GetBackBufferCount();
+    const std::uint32_t backBufferCount = rd->getBackBufferCount();
     std::vector<nvrhi::FramebufferHandle> swapChainFramebuffers(backBufferCount);
     for (std::uint32_t i = 0; i < backBufferCount; ++i)
     {
-        const auto fbDesc = nvrhi::FramebufferDesc{}
-            .addColorAttachment(rd->GetBackBuffer(i));
+        const nvrhi::FramebufferDesc fbDesc = nvrhi::FramebufferDesc{}
+            .addColorAttachment(rd->getBackBuffer(i));
         swapChainFramebuffers[i] = device->createFramebuffer(fbDesc);
     }
 
     // set properties
     //device->SetClearColor({ 0.2f, 0.3f, 0.3f, 1.0f });
-    //device->SetVSync(true);
+    //device->setVSync(true);
 
     // VERTEX BUFFER
     //std::array<float, 28> vertices
@@ -148,10 +145,10 @@ int main()
 
     auto lastTime = std::chrono::system_clock::now();
 
-    const auto& keyboard = pl->GetKeyboard();
-    const auto& mouse = pl->GetMouse();
+    const auto& keyboard = pl->getKeyboard();
+    const auto& mouse = pl->getMouse();
 
-    while (!pl->ShouldClose())
+    while (!pl->shouldClose())
     {
         ++frameCount;
 
@@ -167,21 +164,21 @@ int main()
             frameCount = 0;
         }
 
-        pl->PollEvents();
+        pl->pollEvents();
 
-        for (const auto& item : pl->GetEvents())
-        {
-            if (const auto* e = std::get_if<platform::WindowResizeEvent>(&item))
-            {
-                SUFFER_LOG_INFO(EZLogCategory, "({}, {})", e->Width, e->Height);
-            }
-        }
+        //for (const auto& item : pl->GetEvents())
+        //{
+        //    if (const auto* e = std::get_if<platform::WindowResizeEvent>(&item))
+        //    {
+        //        SUFFER_LOG_INFO(EZLogCategory, "({}, {})", e->Width, e->Height);
+        //    }
+        //}
 
         // Update
 
-        if (rd->BeginFrame())
+        if (rd->beginFrame())
         {
-            const std::uint32_t backBufferIndex = rd->GetCurrentBackBufferIndex();
+            const std::uint32_t backBufferIndex = rd->getCurrentBackBufferIndex();
             nvrhi::IFramebuffer* framebuffer = swapChainFramebuffers[backBufferIndex];
 
             commandList->open();
@@ -203,13 +200,13 @@ int main()
             commandList->close();
 
             device->executeCommandList(commandList);
-            (void)rd->EndFrame();
+            (void)rd->endFrame();
         }
     }
 
     device->waitForIdle();
 
-    core::Log::Shutdown();
+    core::Log::shutdown();
 
     return 0;
 }

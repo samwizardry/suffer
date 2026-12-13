@@ -5,6 +5,6 @@
 
 namespace suffer::rhi {
 
-inline constexpr suffer::core::LogCategory D3D12LogCategory{ .Name = "RHI.D3D12" };
+inline constexpr suffer::core::LogCategory D3D12LogCategory{ .name = "RHI.D3D12" };
 
 }

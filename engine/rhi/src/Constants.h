@@ -5,6 +5,6 @@
 
 namespace suffer::rhi {
 
-inline constexpr suffer::core::LogCategory RHILogCategory{ .Name = "RHI" };
+inline constexpr suffer::core::LogCategory RHILogCategory{ .name = "RHI" };
 
 }

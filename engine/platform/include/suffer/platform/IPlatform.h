@@ -9,9 +9,8 @@
 #include <suffer/core/Core.h>
 
 // target
-#include "suffer/platform/IWindow.h"
-#include "suffer/platform/Input.h"
-#include "suffer/platform/Events.h"
+#include "IWindow.h"
+#include "Input.h"
 
 namespace suffer::platform {
 
@@ -25,25 +24,21 @@ public:
     IPlatform(IPlatform&&) = delete;
     IPlatform& operator=(IPlatform&&) = delete;
 
-    [[nodiscard]] virtual core::Scope<IWindow> CreateWindow(const WindowDesc& desc) = 0;
-    [[nodiscard]] virtual IWindow* GetWindowById(uint32_t id) = 0;
-    [[nodiscard]] virtual const IWindow* GetWindowById(uint32_t id) const = 0;
+    [[nodiscard]] virtual core::Scope<IWindow> createWindow(const WindowDesc& desc) = 0;
 
-    virtual void PollEvents() = 0;
-    [[nodiscard]] virtual std::span<const PlatformEvent> GetEvents() const noexcept = 0;
-    virtual void SetRawEventCallback(RawEventCallback callback) = 0;
+    virtual void pollEvents() = 0;
 
-    [[nodiscard]] virtual bool ShouldClose() const noexcept = 0;
+    [[nodiscard]] virtual bool shouldClose() const noexcept = 0;
 
-    [[nodiscard]] virtual const KeyboardState& GetKeyboard() const noexcept = 0;
-    [[nodiscard]] virtual const MouseState& GetMouse() const noexcept = 0;
+    [[nodiscard]] virtual const KeyboardState& getKeyboard() const noexcept = 0;
+    [[nodiscard]] virtual const MouseState& getMouse() const noexcept = 0;
 
-    virtual void SetWindowRelativeMouseMode(IWindow& window, bool enabled) = 0;
+    virtual void setWindowRelativeMouseMode(IWindow& window, bool enabled) = 0;
 
 protected:
     IPlatform() = default;
 };
 
-[[nodiscard]] core::Scope<IPlatform> CreatePlatform();
+[[nodiscard]] core::Scope<IPlatform> createPlatform();
 
 }

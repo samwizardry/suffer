@@ -1,47 +1,63 @@
-Checks: >
-  -*,
-  clang-analyzer-*,
-  bugprone-*,
-  cert-*,
-  concurrency-*,
-  cppcoreguidelines-*,
-  modernize-*,
-  performance-*,
-  portability-*,
-  misc-*,
-  readability-*,
-  -modernize-use-trailing-return-type,
-  -cppcoreguidelines-owning-memory,
-  -readability-identifier-length,
-  -readability-uppercase-literal-suffix,
-  -portability-avoid-pragma-once,
-  -bugprone-easily-swappable-parameters,
-  -cppcoreguidelines-avoid-magic-numbers,
-  -readability-magic-numbers,
-  -readability-implicit-bool-conversion,
-  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
-  -cppcoreguidelines-pro-bounds-constant-array-index,
-  -readability-redundant-access-specifiers,
-  -misc-confusable-identifiers,
+Checks:
+  - '-*' # Сброс чеков по умолчанию
+  - 'clang-analyzer-*' # Глубокий анализ путей (nullptr, утечки, use-after-free, деление на 0)
+  - 'bugprone-*' # Опасные паттерны (use-after-move, narrowing, ошибки в условиях)
+  - 'cert-*' # Правила безопасности SEI CERT C++ (UB, небезопасные касты/инициализация)
+  - 'concurrency-*' # Ошибки многопоточности (потоконебезопасные функции стандартной библиотеки)
+  - 'cppcoreguidelines-*' # C++ Core Guidelines (Rule of Five, std::forward, безопасность типов)
+  - 'modernize-*' # Идиомы современного C++20 (nullptr, override, using, std::array)
+  - 'performance-*' # Лишние копии, пропущенный std::move, неоптимальная работа с памятью
+  - 'portability-*' # Проблемы переносимости между Windows (MSVC) и Linux (GCC/Clang)
+  - 'misc-*' # Разное полезное (неиспользуемые параметры, const-корректность, include-cleaner)
+  - 'readability-*' # Читаемость кода и правила именования
 
-WarningsAsErrors: ''
-HeaderFilterRegex: '(engine|apps)[\\/]'
+  - '-modernize-use-trailing-return-type' # Не заставлять писать auto foo() -> int вместо int foo()
+  - '-cppcoreguidelines-owning-memory' # Не требовать gsl::owner<T*> (из Microsoft GSL) для new и C-API
+  - '-readability-identifier-length' # Разрешить короткие имена (x, y, z, i, hr, rd, pl)
+  - '-readability-uppercase-literal-suffix' # Разрешить нижний регистр суффиксов (1.0f, 0u вместо 1.0F, 0U)
+  - '-portability-avoid-pragma-once' # Разрешить #pragma once вместо #ifndef include guards
+  - '-bugprone-easily-swappable-parameters' # Разрешить соседние параметры одного типа (width, height; r, g, b, a)
+  - '-cppcoreguidelines-avoid-magic-numbers' # Не требовать констант для очевидных чисел (1280, 720, 180.0f)
+  - '-readability-magic-numbers' # Дублирующий алиас проверки магических чисел
+  - '-readability-implicit-bool-conversion' # Разрешить if (ptr) и if (!window) вместо if (ptr != nullptr)
+  - '-cppcoreguidelines-pro-bounds-avoid-unchecked-container-access' # Разрешить vec[i] вместо .at(i) (hot-path и noexcept; в Debug проверяет STL)
+  - '-cppcoreguidelines-pro-bounds-constant-array-index' # Разрешить arr[i] на std::array без std::get<> / gsl::at
+  - '-readability-redundant-access-specifiers' # Разрешить дублировать модификаторы доступа (public ,private, protected)
+  - '-misc-confusable-identifiers' # Отключить проверку визуально похожих Unicode-идентификаторов
+
+WarningsAsErrors: '' # Предупреждения не валят сборку (для CI можно поставить '*')
+HeaderFilterRegex: '(engine|apps)[\\/]' # Проверять только заголовки в engine/ и apps/, игнорируя внешние
 
 CheckOptions:
   modernize-use-nodiscard.ReplacementString: '[[nodiscard]]'
-  readability-identifier-naming.NamespaceCase: lower_case
-  readability-identifier-naming.ClassCase: CamelCase
-  readability-identifier-naming.StructCase: CamelCase
-  readability-identifier-naming.EnumCase: CamelCase
-  readability-identifier-naming.FunctionCase: CamelCase
-  readability-identifier-naming.MethodCase: CamelCase
-  readability-identifier-naming.PrivateMemberPrefix: 'm_'
-  readability-identifier-naming.PrivateMemberCase: CamelCase
-  readability-identifier-naming.ParameterCase: camelBack
-  readability-identifier-naming.LocalVariableCase: camelBack
-  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+
+  readability-identifier-naming.NamespaceCase: lower_case # suffer::core
+  readability-identifier-naming.ClassCase: CamelCase # IWindow
+  readability-identifier-naming.StructCase: CamelCase # WindowDesc
+  readability-identifier-naming.EnumCase: CamelCase # enum class Scancode
+  readability-identifier-naming.FunctionCase: camelBack # getNativeWindowHandle()
+  readability-identifier-naming.MethodCase: camelBack # pollEvents()
+  readability-identifier-naming.PublicMemberCase: camelBack # desc.title
+  readability-identifier-naming.PrivateMemberPrefix: 'm_' # m_windowId
+  readability-identifier-naming.PrivateMemberCase: camelBack # m_windowId
+  readability-identifier-naming.ProtectedMemberPrefix: 'm_' # m_windowId
+  readability-identifier-naming.ProtectedMemberCase: camelBack # m_windowId
+  readability-identifier-naming.ParameterCase: camelBack # backBufferIndex
+  readability-identifier-naming.LocalVariableCase: camelBack # windowDesc
+  readability-identifier-naming.GlobalVariablePrefix: 'g_' # g_counter
+  readability-identifier-naming.GlobalVariableCase: camelBack # g_counter
+  readability-identifier-naming.GlobalConstantCase: CamelCase # Pi
+  readability-identifier-naming.ClassMemberPrefix: 's_' # префикс не-const static-полей классов (т.к. обычные поля перекрыты Public/Private/ProtectedMember)
+  readability-identifier-naming.ClassMemberCase: camelBack # s_counter
+  readability-identifier-naming.ClassConstantCase: CamelCase # KeyboardState::ScancodeCount
+  readability-identifier-naming.LocalConstantCase: camelBack # const auto index
+  readability-identifier-naming.StaticVariablePrefix: 's_' # s_instance
+  readability-identifier-naming.StaticVariableCase: camelBack # s_instance
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE # SUFFER_LOG_INFO
+
   misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
   cppcoreguidelines-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
+
   misc-include-cleaner.UnusedIncludes: true
   misc-include-cleaner.MissingIncludes: true
   misc-include-cleaner.DeduplicateFindings: true

@@ -87,46 +87,46 @@ inline constexpr float InvPi = DirectX::XM_1DIVPI;
 // 0.159154943f
 inline constexpr float InvTwoPi = DirectX::XM_1DIV2PI;
 
-[[nodiscard]] constexpr float ToRadians(float degrees) noexcept { return degrees * (Pi / 180.0f); }
-[[nodiscard]] constexpr float ToDegrees(float radians) noexcept { return radians * (180.0f / Pi); }
+[[nodiscard]] constexpr float toRadians(float degrees) noexcept { return degrees * (Pi / 180.0f); }
+[[nodiscard]] constexpr float toDegrees(float radians) noexcept { return radians * (180.0f / Pi); }
 
 // =======================================================================
 // Function aliases
 // =======================================================================
 
-[[nodiscard]] inline vec XM_CALLCONV Load(const float2& v) noexcept { return DirectX::XMLoadFloat2(&v); }
-[[nodiscard]] inline vec XM_CALLCONV Load(const float3& v) noexcept { return DirectX::XMLoadFloat3(&v); }
-[[nodiscard]] inline vec XM_CALLCONV Load(const float4& v) noexcept { return DirectX::XMLoadFloat4(&v); }
-[[nodiscard]] inline vec XM_CALLCONV Load(const float2a& v) noexcept { return DirectX::XMLoadFloat2A(&v); }
-[[nodiscard]] inline vec XM_CALLCONV Load(const float3a& v) noexcept { return DirectX::XMLoadFloat3A(&v); }
-[[nodiscard]] inline vec XM_CALLCONV Load(const float4a& v) noexcept { return DirectX::XMLoadFloat4A(&v); }
-[[nodiscard]] inline mat XM_CALLCONV Load(const float4x4& m) noexcept { return DirectX::XMLoadFloat4x4(&m); }
-[[nodiscard]] inline mat XM_CALLCONV Load(const float4x4a& m) noexcept { return DirectX::XMLoadFloat4x4A(&m); }
+[[nodiscard]] inline vec XM_CALLCONV load(const float2& v) noexcept { return DirectX::XMLoadFloat2(&v); }
+[[nodiscard]] inline vec XM_CALLCONV load(const float3& v) noexcept { return DirectX::XMLoadFloat3(&v); }
+[[nodiscard]] inline vec XM_CALLCONV load(const float4& v) noexcept { return DirectX::XMLoadFloat4(&v); }
+[[nodiscard]] inline vec XM_CALLCONV load(const float2a& v) noexcept { return DirectX::XMLoadFloat2A(&v); }
+[[nodiscard]] inline vec XM_CALLCONV load(const float3a& v) noexcept { return DirectX::XMLoadFloat3A(&v); }
+[[nodiscard]] inline vec XM_CALLCONV load(const float4a& v) noexcept { return DirectX::XMLoadFloat4A(&v); }
+[[nodiscard]] inline mat XM_CALLCONV load(const float4x4& m) noexcept { return DirectX::XMLoadFloat4x4(&m); }
+[[nodiscard]] inline mat XM_CALLCONV load(const float4x4a& m) noexcept { return DirectX::XMLoadFloat4x4A(&m); }
 
-inline void XM_CALLCONV Store(float2& dst, fvec src) noexcept { DirectX::XMStoreFloat2(&dst, src); }
-inline void XM_CALLCONV Store(float3& dst, fvec src) noexcept { DirectX::XMStoreFloat3(&dst, src); }
-inline void XM_CALLCONV Store(float4& dst, fvec src) noexcept { DirectX::XMStoreFloat4(&dst, src); }
-inline void XM_CALLCONV Store(float2a& dst, fvec src) noexcept { DirectX::XMStoreFloat2A(&dst, src); }
-inline void XM_CALLCONV Store(float3a& dst, fvec src) noexcept { DirectX::XMStoreFloat3A(&dst, src); }
-inline void XM_CALLCONV Store(float4a& dst, fvec src) noexcept { DirectX::XMStoreFloat4A(&dst, src); }
-inline void XM_CALLCONV Store(float4x4& dst, fmat src) noexcept { DirectX::XMStoreFloat4x4(&dst, src); }
-inline void XM_CALLCONV Store(float4x4a& dst, fmat src) noexcept { DirectX::XMStoreFloat4x4A(&dst, src); }
+inline void XM_CALLCONV store(float2& dst, fvec src) noexcept { DirectX::XMStoreFloat2(&dst, src); }
+inline void XM_CALLCONV store(float3& dst, fvec src) noexcept { DirectX::XMStoreFloat3(&dst, src); }
+inline void XM_CALLCONV store(float4& dst, fvec src) noexcept { DirectX::XMStoreFloat4(&dst, src); }
+inline void XM_CALLCONV store(float2a& dst, fvec src) noexcept { DirectX::XMStoreFloat2A(&dst, src); }
+inline void XM_CALLCONV store(float3a& dst, fvec src) noexcept { DirectX::XMStoreFloat3A(&dst, src); }
+inline void XM_CALLCONV store(float4a& dst, fvec src) noexcept { DirectX::XMStoreFloat4A(&dst, src); }
+inline void XM_CALLCONV store(float4x4& dst, fmat src) noexcept { DirectX::XMStoreFloat4x4(&dst, src); }
+inline void XM_CALLCONV store(float4x4a& dst, fmat src) noexcept { DirectX::XMStoreFloat4x4A(&dst, src); }
 
-[[nodiscard]] inline float XM_CALLCONV GetX(fvec a) noexcept { return DirectX::XMVectorGetX(a); }
-[[nodiscard]] inline float XM_CALLCONV GetY(fvec a) noexcept { return DirectX::XMVectorGetY(a); }
-[[nodiscard]] inline float XM_CALLCONV GetZ(fvec a) noexcept { return DirectX::XMVectorGetZ(a); }
-[[nodiscard]] inline float XM_CALLCONV GetW(fvec a) noexcept { return DirectX::XMVectorGetW(a); }
+[[nodiscard]] inline float XM_CALLCONV getX(fvec a) noexcept { return DirectX::XMVectorGetX(a); }
+[[nodiscard]] inline float XM_CALLCONV getY(fvec a) noexcept { return DirectX::XMVectorGetY(a); }
+[[nodiscard]] inline float XM_CALLCONV getZ(fvec a) noexcept { return DirectX::XMVectorGetZ(a); }
+[[nodiscard]] inline float XM_CALLCONV getW(fvec a) noexcept { return DirectX::XMVectorGetW(a); }
 
-[[nodiscard]] inline vec XM_CALLCONV Dot2(fvec a, fvec b) noexcept { return DirectX::XMVector2Dot(a, b); }
-[[nodiscard]] inline vec XM_CALLCONV Dot3(fvec a, fvec b) noexcept { return DirectX::XMVector3Dot(a, b); }
-[[nodiscard]] inline vec XM_CALLCONV Dot4(fvec a, fvec b) noexcept { return DirectX::XMVector4Dot(a, b); }
+[[nodiscard]] inline vec XM_CALLCONV dot2(fvec a, fvec b) noexcept { return DirectX::XMVector2Dot(a, b); }
+[[nodiscard]] inline vec XM_CALLCONV dot3(fvec a, fvec b) noexcept { return DirectX::XMVector3Dot(a, b); }
+[[nodiscard]] inline vec XM_CALLCONV dot4(fvec a, fvec b) noexcept { return DirectX::XMVector4Dot(a, b); }
 
-[[nodiscard]] inline vec XM_CALLCONV Cross2(fvec a, fvec b) noexcept { return DirectX::XMVector2Cross(a, b); }
-[[nodiscard]] inline vec XM_CALLCONV Cross3(fvec a, fvec b) noexcept { return DirectX::XMVector3Cross(a, b); }
-[[nodiscard]] inline vec XM_CALLCONV Cross4(fvec a, fvec b, fvec c) noexcept { return DirectX::XMVector4Cross(a, b, c); }
+[[nodiscard]] inline vec XM_CALLCONV cross2(fvec a, fvec b) noexcept { return DirectX::XMVector2Cross(a, b); }
+[[nodiscard]] inline vec XM_CALLCONV cross3(fvec a, fvec b) noexcept { return DirectX::XMVector3Cross(a, b); }
+[[nodiscard]] inline vec XM_CALLCONV cross4(fvec a, fvec b, fvec c) noexcept { return DirectX::XMVector4Cross(a, b, c); }
 
-[[nodiscard]] inline vec XM_CALLCONV Normalize2(fvec v) noexcept { return DirectX::XMVector2Normalize(v); }
-[[nodiscard]] inline vec XM_CALLCONV Normalize3(fvec v) noexcept { return DirectX::XMVector3Normalize(v); }
-[[nodiscard]] inline vec XM_CALLCONV Normalize4(fvec v) noexcept { return DirectX::XMVector4Normalize(v); }
+[[nodiscard]] inline vec XM_CALLCONV normalize2(fvec v) noexcept { return DirectX::XMVector2Normalize(v); }
+[[nodiscard]] inline vec XM_CALLCONV normalize3(fvec v) noexcept { return DirectX::XMVector3Normalize(v); }
+[[nodiscard]] inline vec XM_CALLCONV normalize4(fvec v) noexcept { return DirectX::XMVector4Normalize(v); }
 
 }

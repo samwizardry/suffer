@@ -11,8 +11,12 @@ namespace suffer::platform {
 
 class GLContext final : public IGLContext
 {
+private:
+    SDL_Window* m_window = nullptr;
+    SDL_GLContext m_nativeGLContext = nullptr;
+
 public:
-    [[nodiscard]] static core::Scope<GLContext> Create(SDL_Window* window);
+    [[nodiscard]] static core::Scope<GLContext> create(SDL_Window* window);
 
     ~GLContext() override;
 
@@ -21,17 +25,14 @@ public:
     GLContext(GLContext&&) = delete;
     GLContext& operator=(GLContext&&) = delete;
 
-    [[nodiscard]] GLLoadFunc GetProcAddressLoader() const noexcept override { return SDL_GL_GetProcAddress; }
+    [[nodiscard]] GLLoadFunc getProcAddressLoader() const noexcept override { return SDL_GL_GetProcAddress; }
 
-    void Present() override;
-    void SetVSync(bool enabled) override;
+    void present() override;
+    void setVSync(bool enabled) override;
 
 private:
     GLContext() = default;
-    [[nodiscard]] bool Init(SDL_Window* window);
-
-    SDL_Window* m_Window = nullptr;
-    SDL_GLContext m_NativeGLContext = nullptr;
+    [[nodiscard]] bool init(SDL_Window* window);
 };
 
 }

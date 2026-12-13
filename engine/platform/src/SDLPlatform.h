@@ -14,19 +14,14 @@ namespace suffer::platform {
 
 class SDLPlatform final : public IPlatform {
 private:
-    bool m_VideoInitialized = false;
-    bool m_ShouldClose = false;
+    bool m_videoInitialized = false;
+    bool m_shouldClose = false;
 
-    std::vector<IWindow*> m_Windows;
-
-    std::vector<PlatformEvent> m_Events;
-    RawEventCallback m_RawEventCallback{ nullptr };
-
-    KeyboardState m_Keyboard{};
-    MouseState m_Mouse{};
+    KeyboardState m_keyboard{};
+    MouseState m_mouse{};
 
 public:
-    [[nodiscard]] static core::Scope<SDLPlatform> Create();
+    [[nodiscard]] static core::Scope<SDLPlatform> create();
 
     ~SDLPlatform() override;
 
@@ -35,30 +30,22 @@ public:
     SDLPlatform(SDLPlatform&&) = delete;
     SDLPlatform& operator=(SDLPlatform&&) = delete;
 
-    [[nodiscard]] core::Scope<IWindow> CreateWindow(const WindowDesc& desc) override;
-    [[nodiscard]] IWindow* GetWindowById(uint32_t id) override;
-    [[nodiscard]] const IWindow* GetWindowById(uint32_t id) const override;
+    [[nodiscard]] core::Scope<IWindow> createWindow(const WindowDesc& desc) override;
 
-    void PollEvents() override;
-    [[nodiscard]] std::span<const PlatformEvent> GetEvents() const noexcept override;
-    void SetRawEventCallback(RawEventCallback callback) override;
+    void pollEvents() override;
 
-    [[nodiscard]] bool ShouldClose() const noexcept override { return m_ShouldClose; }
+    [[nodiscard]] bool shouldClose() const noexcept override { return m_shouldClose; }
+    [[nodiscard]] const KeyboardState& getKeyboard() const noexcept override { return m_keyboard; }
+    [[nodiscard]] const MouseState& getMouse() const noexcept override { return m_mouse; }
 
-    [[nodiscard]] const KeyboardState& GetKeyboard() const noexcept override { return m_Keyboard; }
-    [[nodiscard]] const MouseState& GetMouse() const noexcept override { return m_Mouse; }
-
-    void SetWindowRelativeMouseMode(IWindow& window, bool enabled) override;
-
-    void UnregisterWindow(const IWindow* window);
+    void setWindowRelativeMouseMode(IWindow& window, bool enabled) override;
 
 private:
     SDLPlatform() = default;
-    [[nodiscard]] bool Init();
+    [[nodiscard]] bool init();
 
-    void UpdateKeyboard();
-    void UpdateMouse();
-
+    void updateKeyboard();
+    void updateMouse();
 };
 
 }

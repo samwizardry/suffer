@@ -9,7 +9,7 @@
 #include <suffer/core/Core.h>
 
 // target
-#include "suffer/platform/IGLContext.h"
+#include "IGLContext.h"
 
 namespace suffer::platform {
 
@@ -30,11 +30,11 @@ enum class GraphicsAPIHint : uint8_t
 
 struct WindowDesc
 {
-    std::string Title = "Suffer";
-    std::uint32_t Width = 1280;
-    std::uint32_t Height = 720;
-    WindowHints WindowHints = WindowHints::None;
-    GraphicsAPIHint GraphicsAPIHint = GraphicsAPIHint::None;
+    std::string title = "Suffer";
+    std::uint32_t width = 1280;
+    std::uint32_t height = 720;
+    WindowHints windowHints = WindowHints::None;
+    GraphicsAPIHint graphicsAPIHint = GraphicsAPIHint::None;
 };
 
 class IWindow {
@@ -45,14 +45,14 @@ public:
     IWindow(IWindow&&) = delete;
     IWindow& operator=(IWindow&&) = delete;
 
-    [[nodiscard]] virtual uint32_t GetWindowId() const noexcept = 0;
-    [[nodiscard]] virtual void* GetPlatformWindowHandle() noexcept = 0;
-    [[nodiscard]] virtual void* GetNativeWindowHandle() noexcept = 0;
-    [[nodiscard]] virtual void* GetNativeDisplayHandle() noexcept = 0;
+    [[nodiscard]] virtual uint32_t getWindowId() const noexcept = 0;
+    [[nodiscard]] virtual void* getPlatformWindowHandle() noexcept = 0;
+    [[nodiscard]] virtual void* getNativeWindowHandle() noexcept = 0;
+    [[nodiscard]] virtual void* getNativeDisplayHandle() noexcept = 0;
 
-    [[nodiscard]] virtual bool ShouldClose() const noexcept = 0;
+    [[nodiscard]] virtual bool shouldClose() const noexcept = 0;
 
-    [[nodiscard]] virtual IGLContext* GetGLContext() noexcept = 0;
+    [[nodiscard]] virtual IGLContext* getGLContext() noexcept = 0;
 
 protected:
     IWindow() = default;

@@ -1,0 +1,1 @@
+clang-tidy -p out/build/win-x64-client-debug --extra-arg=/TP engine/core/include/suffer/core/Core.h

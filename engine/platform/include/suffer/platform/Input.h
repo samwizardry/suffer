@@ -421,67 +421,67 @@ struct KeyboardState
 {
     static constexpr size_t ScancodeCount = static_cast<size_t>(Scancode::SCANCODE_COUNT);
 
-    std::array<bool, ScancodeCount> Keys{ false };
-    std::array<bool, ScancodeCount> PrevKeys{ false };
+    std::array<bool, ScancodeCount> keys{ false };
+    std::array<bool, ScancodeCount> prevKeys{ false };
 
-    [[nodiscard]] bool IsDown(Scancode scancode) const noexcept
+    [[nodiscard]] bool isDown(Scancode scancode) const noexcept
     {
-        return Keys[static_cast<size_t>(scancode)];
+        return keys[static_cast<size_t>(scancode)];
     }
 
-    [[nodiscard]] bool IsUp(Scancode scancode) const noexcept
+    [[nodiscard]] bool isUp(Scancode scancode) const noexcept
     {
-        return !Keys[static_cast<size_t>(scancode)];
+        return !keys[static_cast<size_t>(scancode)];
     }
 
-    [[nodiscard]] bool IsPressed(Scancode scancode) const noexcept
+    [[nodiscard]] bool isPressed(Scancode scancode) const noexcept
     {
         const auto index = static_cast<size_t>(scancode);
-        return Keys[index] && !PrevKeys[index];
+        return keys[index] && !prevKeys[index];
     }
 
-    [[nodiscard]] bool IsReleased(Scancode scancode) const noexcept
+    [[nodiscard]] bool isReleased(Scancode scancode) const noexcept
     {
         const auto index = static_cast<size_t>(scancode);
-        return !Keys[index] && PrevKeys[index];
+        return !keys[index] && prevKeys[index];
     }
 };
 
 struct MouseState
 {
-    float X{};
-    float Y{};
-    float DeltaX{};
-    float DeltaY{};
+    float x{};
+    float y{};
+    float deltaX{};
+    float deltaY{};
 
-    float ScrollX{};
-    float ScrollY{};
+    float scrollX{};
+    float scrollY{};
 
-    bool RelativeModeEnabled{};
+    bool relativeModeEnabled{};
 
-    MouseButtons PrevButtons{};
-    MouseButtons Buttons{};
+    MouseButtons prevButtons{};
+    MouseButtons buttons{};
 
-    [[nodiscard]] bool IsDown(MouseButtons button) const noexcept
+    [[nodiscard]] bool isDown(MouseButtons button) const noexcept
     {
-        return suffer::core::HasFlag(Buttons, button);
+        return suffer::core::hasFlag(buttons, button);
     }
 
-    [[nodiscard]] bool IsUp(MouseButtons button) const noexcept
+    [[nodiscard]] bool isUp(MouseButtons button) const noexcept
     {
-        return !suffer::core::HasFlag(Buttons, button);
+        return !suffer::core::hasFlag(buttons, button);
     }
 
-    [[nodiscard]] bool IsPressed(MouseButtons button) const noexcept
+    [[nodiscard]] bool isPressed(MouseButtons button) const noexcept
     {
-        return suffer::core::HasFlag(Buttons, button)
-            && !suffer::core::HasFlag(PrevButtons, button);
+        return suffer::core::hasFlag(buttons, button)
+            && !suffer::core::hasFlag(prevButtons, button);
     }
 
-    [[nodiscard]] bool IsReleased(MouseButtons button) const noexcept
+    [[nodiscard]] bool isReleased(MouseButtons button) const noexcept
     {
-        return !suffer::core::HasFlag(Buttons, button)
-            && suffer::core::HasFlag(PrevButtons, button);
+        return !suffer::core::hasFlag(buttons, button)
+            && suffer::core::hasFlag(prevButtons, button);
     }
 };
 

@@ -23,7 +23,7 @@
 
 namespace suffer::rhi::d3d12 {
 
-[[nodiscard]] core::Scope<RenderDevice> CreateRenderDevice(
+[[nodiscard]] core::Scope<RenderDevice> createRenderDevice(
     suffer::platform::IWindow& window, const RenderDeviceDesc& desc);
 
 }

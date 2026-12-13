@@ -13,7 +13,7 @@ public:
     ISimulation(ISimulation&&) = delete;
     ISimulation& operator=(ISimulation&&) = delete;
 
-    virtual void FixedUpdate(std::uint64_t tick, double fixedDt) = 0;
+    virtual void fixedUpdate(std::uint64_t tick, double fixedDt) = 0;
 
 protected:
     ISimulation() = default;

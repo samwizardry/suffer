@@ -16,11 +16,11 @@ struct SlotHandle
 
     static_assert(IndexBits + GenerationBits == sizeof(uint32_t) * 8);
 
-    uint32_t Index : IndexBits{ 0 };
-    uint32_t Generation : GenerationBits{ 0 };
+    uint32_t index : IndexBits{ 0 };
+    uint32_t generation : GenerationBits{ 0 };
 
     constexpr bool operator==(const SlotHandle&) const noexcept = default;
-    [[nodiscard]] constexpr bool IsValid() const noexcept { return Generation > 0; }
+    [[nodiscard]] constexpr bool isValid() const noexcept { return generation > 0; }
 };
 
 static_assert(sizeof(SlotHandle) == sizeof(uint32_t));
@@ -31,182 +31,180 @@ class SlotMap
 private:
     struct Slot
     {
-        uint32_t DataIndex : SlotHandle::IndexBits{ 0 };
-        uint32_t Generation : SlotHandle::GenerationBits{ 1 };
+        uint32_t dataIndex : SlotHandle::IndexBits{ 0 };
+        uint32_t generation : SlotHandle::GenerationBits{ 1 };
     };
 
     static_assert(sizeof(Slot) == sizeof(uint32_t));
 
-    static constexpr uint32_t INVALID_INDEX = SlotHandle::MaxSlots;
+private:
+    static constexpr uint32_t InvalidIndex = SlotHandle::MaxSlots;
 
-    std::vector<Slot> m_Slots;
-    uint32_t m_FreeHead{ INVALID_INDEX };
+    std::vector<Slot> m_slots;
+    uint32_t m_freeHead{ InvalidIndex };
 
-    std::vector<T> m_Data;
-    std::vector<uint32_t> m_Erase;
+    std::vector<T> m_data;
+    std::vector<uint32_t> m_erase;
 
 public:
     SlotMap() = default;
-    ~SlotMap() noexcept = default;
+    ~SlotMap() = default;
 
     SlotMap(const SlotMap&) = delete;
     SlotMap& operator=(const SlotMap&) = delete;
+    SlotMap(SlotMap&& other) = delete;
+    SlotMap& operator=(SlotMap&& other) = delete;
 
-    SlotMap(SlotMap&& other) noexcept = delete;
-    SlotMap& operator=(SlotMap&& other) noexcept = delete;
-
-    void Reserve(uint32_t capacity)
+    void reserve(uint32_t capacity)
     {
-        m_Slots.reserve(capacity);
-        m_Data.reserve(capacity);
-        m_Erase.reserve(capacity);
+        m_slots.reserve(capacity);
+        m_data.reserve(capacity);
+        m_erase.reserve(capacity);
     }
 
-    [[nodiscard]] uint32_t SlotCapacity() const noexcept { return static_cast<uint32_t>(m_Slots.capacity()); }
-    [[nodiscard]] uint32_t SlotCount() const noexcept { return static_cast<uint32_t>(m_Slots.size()); }
-    [[nodiscard]] uint32_t Capacity() const noexcept { return static_cast<uint32_t>(m_Data.capacity()); }
-    [[nodiscard]] uint32_t Count() const noexcept { return static_cast<uint32_t>(m_Data.size()); }
-    [[nodiscard]] bool Empty() const noexcept { return m_Data.empty(); }
+    [[nodiscard]] uint32_t slotCapacity() const noexcept { return static_cast<uint32_t>(m_slots.capacity()); }
+    [[nodiscard]] uint32_t slotCount() const noexcept { return static_cast<uint32_t>(m_slots.size()); }
+    [[nodiscard]] uint32_t capacity() const noexcept { return static_cast<uint32_t>(m_data.capacity()); }
+    [[nodiscard]] uint32_t count() const noexcept { return static_cast<uint32_t>(m_data.size()); }
+    [[nodiscard]] bool empty() const noexcept { return m_data.empty(); }
 
-    [[nodiscard]] bool IsValid(SlotHandle handle) const noexcept
+    [[nodiscard]] bool isValid(SlotHandle handle) const noexcept
     {
-        return handle.Generation > 0
-            && handle.Index < m_Slots.size()
-            && m_Slots[handle.Index].Generation == handle.Generation;
+        return handle.generation > 0
+            && handle.index < m_slots.size()
+            && m_slots[handle.index].generation == handle.generation;
     }
 
     template<typename... Args>
-    [[nodiscard]] SlotHandle EmplaceBack(Args&&... args)
+    [[nodiscard]] SlotHandle emplaceBack(Args&&... args)
     {
-        assert(m_FreeHead != INVALID_INDEX || m_Slots.size() < INVALID_INDEX);
-        const auto dataIndex = static_cast<uint32_t>(m_Data.size());
-        m_Data.emplace_back(std::forward<Args>(args)...);
+        assert(m_freeHead != InvalidIndex || m_slots.size() < InvalidIndex);
+        const auto dataIndex = static_cast<uint32_t>(m_data.size());
+        m_data.emplace_back(std::forward<Args>(args)...);
 
         uint32_t slotIndex{};
 
-        if (m_FreeHead != INVALID_INDEX)
+        if (m_freeHead != InvalidIndex)
         {
-            slotIndex = m_FreeHead;
-            m_FreeHead = m_Slots[m_FreeHead].DataIndex;
-            m_Slots[slotIndex].DataIndex = dataIndex;
+            slotIndex = m_freeHead;
+            m_freeHead = m_slots[m_freeHead].dataIndex;
+            m_slots[slotIndex].dataIndex = dataIndex;
         }
         else
         {
-            slotIndex = static_cast<uint32_t>(m_Slots.size());
-            m_Slots.emplace_back(Slot{ .DataIndex{ dataIndex }, .Generation{ 1 } });
+            slotIndex = static_cast<uint32_t>(m_slots.size());
+            m_slots.emplace_back(dataIndex, 1);
         }
 
-        m_Erase.push_back(slotIndex);
+        m_erase.push_back(slotIndex);
 
-        return SlotHandle{ .Index = slotIndex, .Generation = m_Slots[slotIndex].Generation };
+        return SlotHandle{ .index = slotIndex, .generation = m_slots[slotIndex].generation };
     }
 
-    [[nodiscard]] SlotHandle PushBack(const T& value)
+    [[nodiscard]] SlotHandle pushBack(const T& value)
     {
-        return EmplaceBack(value);
+        return emplaceBack(value);
     }
 
-    [[nodiscard]] SlotHandle PushBack(T&& value)
+    [[nodiscard]] SlotHandle pushBack(T&& value)
     {
-        return EmplaceBack(std::move(value));
+        return emplaceBack(std::move(value));
     }
 
-    [[nodiscard]] T& Get(SlotHandle handle) noexcept
+    [[nodiscard]] T& get(SlotHandle handle) noexcept
     {
-        assert(IsValid(handle));
-        return m_Data[m_Slots[handle.Index].DataIndex];
+        assert(isValid(handle));
+        return m_data[m_slots[handle.index].dataIndex];
     }
 
-    [[nodiscard]] const T& Get(SlotHandle handle) const noexcept
+    [[nodiscard]] const T& get(SlotHandle handle) const noexcept
     {
-        assert(IsValid(handle));
-        return m_Data[m_Slots[handle.Index].DataIndex];
+        assert(isValid(handle));
+        return m_data[m_slots[handle.index].dataIndex];
     }
 
-    [[nodiscard]] T* TryGet(SlotHandle handle) noexcept
+    [[nodiscard]] T* tryGet(SlotHandle handle) noexcept
     {
-        if (IsValid(handle))
+        if (isValid(handle))
         {
-            return &m_Data[m_Slots[handle.Index].DataIndex];
+            return &m_data[m_slots[handle.index].dataIndex];
         }
 
         return nullptr;
     }
 
-    [[nodiscard]] const T* TryGet(SlotHandle handle) const noexcept
+    [[nodiscard]] const T* tryGet(SlotHandle handle) const noexcept
     {
         if (IsValid(handle))
         {
-            return &m_Data[m_Slots[handle.Index].DataIndex];
+            return &m_data[m_slots[handle.index].dataIndex];
         }
 
         return nullptr;
     }
 
-    // NOLINTBEGIN(readability-identifier-naming)
-    [[nodiscard]] std::vector<T>::iterator begin() noexcept { return m_Data.begin(); }
-    [[nodiscard]] std::vector<T>::iterator end() noexcept { return m_Data.end(); }
-    [[nodiscard]] std::vector<T>::const_iterator begin() const noexcept { return m_Data.begin(); }
-    [[nodiscard]] std::vector<T>::const_iterator end() const noexcept { return m_Data.end(); }
-    [[nodiscard]] std::vector<T>::reverse_iterator rbegin() noexcept { return m_Data.rbegin(); }
-    [[nodiscard]] std::vector<T>::reverse_iterator rend() noexcept { return m_Data.rend(); }
-    [[nodiscard]] std::vector<T>::const_reverse_iterator rbegin() const noexcept { return m_Data.rbegin(); }
-    [[nodiscard]] std::vector<T>::const_reverse_iterator rend() const noexcept { return m_Data.rend(); }
-    // NOLINTEND(readability-identifier-naming)
+    [[nodiscard]] std::vector<T>::iterator begin() noexcept { return m_data.begin(); }
+    [[nodiscard]] std::vector<T>::iterator end() noexcept { return m_data.end(); }
+    [[nodiscard]] std::vector<T>::const_iterator begin() const noexcept { return m_data.begin(); }
+    [[nodiscard]] std::vector<T>::const_iterator end() const noexcept { return m_data.end(); }
+    [[nodiscard]] std::vector<T>::reverse_iterator rbegin() noexcept { return m_data.rbegin(); }
+    [[nodiscard]] std::vector<T>::reverse_iterator rend() noexcept { return m_data.rend(); }
+    [[nodiscard]] std::vector<T>::const_reverse_iterator rbegin() const noexcept { return m_data.rbegin(); }
+    [[nodiscard]] std::vector<T>::const_reverse_iterator rend() const noexcept { return m_data.rend(); }
 
-    bool Erase(SlotHandle handle) noexcept(std::is_nothrow_move_assignable_v<T>)
+    bool erase(SlotHandle handle) noexcept(std::is_nothrow_move_assignable_v<T>)
     {
         if (!IsValid(handle))
         {
             return false;
         }
 
-        Slot& slotToErase = m_Slots[handle.Index];
+        Slot& slotToErase = m_slots[handle.index];
 
-        const uint32_t dataIndex = slotToErase.DataIndex;
-        const auto lastDataIndex = static_cast<uint32_t>(m_Data.size() - 1);
+        const uint32_t dataIndex = slotToErase.dataIndex;
+        const auto lastDataIndex = static_cast<uint32_t>(m_data.size() - 1);
 
         if (dataIndex != lastDataIndex)
         {
-            const uint32_t movedSlotIndex = m_Erase[lastDataIndex];
-            m_Data[dataIndex] = std::move(m_Data[lastDataIndex]);
-            m_Erase[dataIndex] = movedSlotIndex;
-            m_Slots[movedSlotIndex].DataIndex = dataIndex;
+            const uint32_t movedSlotIndex = m_erase[lastDataIndex];
+            m_data[dataIndex] = std::move(m_data[lastDataIndex]);
+            m_erase[dataIndex] = movedSlotIndex;
+            m_slots[movedSlotIndex].dataIndex = dataIndex;
         }
 
-        m_Data.pop_back();
-        m_Erase.pop_back();
+        m_data.pop_back();
+        m_erase.pop_back();
 
-        ++slotToErase.Generation;
-        if (slotToErase.Generation == 0)
+        ++slotToErase.generation;
+        if (slotToErase.generation == 0)
         {
-            slotToErase.Generation = 1;
+            slotToErase.generation = 1;
         }
 
-        slotToErase.DataIndex = m_FreeHead;
-        m_FreeHead = handle.Index;
+        slotToErase.dataIndex = m_freeHead;
+        m_freeHead = handle.index;
 
         return true;
     }
 
-    void Clear() noexcept
+    void clear() noexcept
     {
-        for (const uint32_t slotIndex : m_Erase)
+        for (const uint32_t slotIndex : m_erase)
         {
-            Slot& slot = m_Slots[slotIndex];
+            Slot& slot = m_slots[slotIndex];
 
-            ++slot.Generation;
-            if (slot.Generation == 0)
+            ++slot.generation;
+            if (slot.generation == 0)
             {
-                slot.Generation = 1;
+                slot.generation = 1;
             }
 
-            slot.DataIndex = m_FreeHead;
-            m_FreeHead = slotIndex;
+            slot.dataIndex = m_freeHead;
+            m_freeHead = slotIndex;
         }
 
-        m_Data.clear();
-        m_Erase.clear();
+        m_data.clear();
+        m_erase.clear();
     }
 };
 

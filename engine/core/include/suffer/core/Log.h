@@ -23,20 +23,20 @@ enum class LogLevel : std::uint8_t
 
 struct LogCategory
 {
-    std::string_view Name;
-    LogLevel DefaultLevel = LogLevel::Verbose;
+    std::string_view name;
+    LogLevel defaultLevel = LogLevel::Verbose;
 };
 
-inline constexpr LogCategory CoreLogCategory{ .Name = "Core" };
+inline constexpr LogCategory CoreLogCategory{ .name = "Core" };
 
 struct LogConfig
 {
-    std::string_view AppName = "suffer";
-    std::string_view LogFilePath;
-    LogLevel MinLevel = LogLevel::Verbose;
-    LogLevel FlushOnLevel = LogLevel::Error;
-    bool EnableConsole = true;
-    bool EnableMsvcOutput = false;
+    std::string_view appName = "suffer";
+    std::string_view logFilePath;
+    LogLevel minLevel = LogLevel::Verbose;
+    LogLevel flushOnLevel = LogLevel::Error;
+    bool enableConsole = true;
+    bool enableMsvcOutput = false;
 };
 
 using LogCallback = std::function<void(std::string_view category, LogLevel level, std::string_view message)>;
@@ -44,20 +44,20 @@ using LogCallback = std::function<void(std::string_view category, LogLevel level
 class Log
 {
 public:
-    static void Init(const LogConfig& config = {});
-    static void Shutdown();
+    static void init(const LogConfig& config = {});
+    static void shutdown();
 
-    static void SetGlobalLevel(LogLevel level);
-    static void SetCategoryLevel(const LogCategory& category, LogLevel level);
-    static void SetCategoryLevel(std::string_view categoryName, LogLevel level);
-    static void SetCallback(LogCallback callback);
+    static void setGlobalLevel(LogLevel level);
+    static void setCategoryLevel(const LogCategory& category, LogLevel level);
+    static void setCategoryLevel(std::string_view categoryName, LogLevel level);
+    static void setCallback(LogCallback callback);
 
-    static void Write(const LogCategory& category, LogLevel level, std::string_view message);
+    static void write(const LogCategory& category, LogLevel level, std::string_view message);
 
     template <typename... Args> requires (sizeof...(Args) > 0)
-    static void Write(const LogCategory& category, LogLevel level, fmt::format_string<Args...> formatStr, const Args&... args)
+    static void write(const LogCategory& category, LogLevel level, fmt::format_string<Args...> formatStr, const Args&... args)
     {
-        Write(category, level, fmt::vformat(formatStr.get(), fmt::make_format_args(args...)));
+        write(category, level, fmt::vformat(formatStr.get(), fmt::make_format_args(args...)));
     }
 };
 
@@ -82,37 +82,37 @@ public:
 #endif
 
 #if SUFFER_LOG_ACTIVE_LEVEL <= SUFFER_LOG_LEVEL_VERBOSE
-#define SUFFER_LOG_VERBOSE(category, ...)    ::suffer::core::Log::Write(category, ::suffer::core::LogLevel::Verbose, __VA_ARGS__)
+#define SUFFER_LOG_VERBOSE(category, ...)    ::suffer::core::Log::write(category, ::suffer::core::LogLevel::Verbose, __VA_ARGS__)
 #else
 #define SUFFER_LOG_VERBOSE(category, ...)    ((void)0)
 #endif
 
 #if SUFFER_LOG_ACTIVE_LEVEL <= SUFFER_LOG_LEVEL_DEBUG
-#define SUFFER_LOG_DEBUG(category, ...)    ::suffer::core::Log::Write(category, ::suffer::core::LogLevel::Debug, __VA_ARGS__)
+#define SUFFER_LOG_DEBUG(category, ...)    ::suffer::core::Log::write(category, ::suffer::core::LogLevel::Debug, __VA_ARGS__)
 #else
 #define SUFFER_LOG_DEBUG(category, ...)    ((void)0)
 #endif
 
 #if SUFFER_LOG_ACTIVE_LEVEL <= SUFFER_LOG_LEVEL_INFO
-#define SUFFER_LOG_INFO(category, ...)     ::suffer::core::Log::Write(category, ::suffer::core::LogLevel::Info, __VA_ARGS__)
+#define SUFFER_LOG_INFO(category, ...)     ::suffer::core::Log::write(category, ::suffer::core::LogLevel::Info, __VA_ARGS__)
 #else
 #define SUFFER_LOG_INFO(category, ...)     ((void)0)
 #endif
 
 #if SUFFER_LOG_ACTIVE_LEVEL <= SUFFER_LOG_LEVEL_WARN
-#define SUFFER_LOG_WARN(category, ...)     ::suffer::core::Log::Write(category, ::suffer::core::LogLevel::Warn, __VA_ARGS__)
+#define SUFFER_LOG_WARN(category, ...)     ::suffer::core::Log::write(category, ::suffer::core::LogLevel::Warn, __VA_ARGS__)
 #else
 #define SUFFER_LOG_WARN(category, ...)     ((void)0)
 #endif
 
 #if SUFFER_LOG_ACTIVE_LEVEL <= SUFFER_LOG_LEVEL_ERROR
-#define SUFFER_LOG_ERROR(category, ...)    ::suffer::core::Log::Write(category, ::suffer::core::LogLevel::Error, __VA_ARGS__)
+#define SUFFER_LOG_ERROR(category, ...)    ::suffer::core::Log::write(category, ::suffer::core::LogLevel::Error, __VA_ARGS__)
 #else
 #define SUFFER_LOG_ERROR(category, ...)    ((void)0)
 #endif
 
 #if SUFFER_LOG_ACTIVE_LEVEL <= SUFFER_LOG_LEVEL_FATAL
-#define SUFFER_LOG_FATAL(category, ...) ::suffer::core::Log::Write(category, ::suffer::core::LogLevel::Fatal, __VA_ARGS__)
+#define SUFFER_LOG_FATAL(category, ...) ::suffer::core::Log::write(category, ::suffer::core::LogLevel::Fatal, __VA_ARGS__)
 #else
 #define SUFFER_LOG_FATAL(category, ...) ((void)0)
 #endif

@@ -9,10 +9,10 @@
 
 namespace suffer::rhi {
 
-DefaultMessageCallback& DefaultMessageCallback::GetInstance()
+DefaultMessageCallback& DefaultMessageCallback::getInstance()
 {
-    static DefaultMessageCallback instance;
-    return instance;
+    static DefaultMessageCallback s_instance;
+    return s_instance;
 }
 
 void DefaultMessageCallback::message(nvrhi::MessageSeverity severity, const char* messageText)

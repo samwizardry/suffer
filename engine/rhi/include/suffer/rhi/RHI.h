@@ -15,38 +15,38 @@ namespace suffer::rhi {
 
 struct DefaultMessageCallback final : public nvrhi::IMessageCallback
 {
-    static DefaultMessageCallback& GetInstance();
+    static DefaultMessageCallback& getInstance();
     void message(nvrhi::MessageSeverity severity, const char* messageText) override;
 };
 
 struct RenderDeviceDesc
 {
-    bool EnableDebugRuntime = false;
-    bool EnableGPUValidation = false;
-    bool TreatWarningsAsErrors = false;
+    bool enableDebugRuntime = false;
+    bool enableGPUValidation = false;
+    bool treatWarningsAsErrors = false;
 
-    int AdapterIndex = -1;
+    int adapterIndex = -1;
 
-    bool EnableComputeQueue = false;
-    bool EnableCopyQueue = false;
+    bool enableComputeQueue = false;
+    bool enableCopyQueue = false;
 
-    nvrhi::IMessageCallback* MessageCallback = nullptr; // По умолчанию DefaultMessageCallback
-    bool EnableHeapDirectlyIndexed = false; // Включить современный HLSL SM 6.6 Bindless
-    bool LogBufferLifetime = false; // Включить логирование создание/удаление каждого GPU-буфера
-    bool EnableNvrhiValidationLayer = false; // Включить NVRHI валидатор
+    nvrhi::IMessageCallback* messageCallback = nullptr; // По умолчанию DefaultMessageCallback
+    bool enableHeapDirectlyIndexed = false; // Включить современный HLSL SM 6.6 Bindless
+    bool logBufferLifetime = false; // Включить логирование создание/удаление каждого GPU-буфера
+    bool enableNvrhiValidationLayer = false; // Включить NVRHI валидатор
 
-    uint32_t BackBufferWidth = 1280;
-    uint32_t BackBufferHeight = 720;
-    nvrhi::Format SwapChainFormat = nvrhi::Format::RGBA8_UNORM;
-    uint32_t SwapChainSampleCount = 1;
-    uint32_t SwapChainSampleQuality = 0;
-    uint32_t SwapChainBufferCount = 3;
-    uint32_t RefreshRate = 0;
+    uint32_t backBufferWidth = 1280;
+    uint32_t backBufferHeight = 720;
+    nvrhi::Format swapChainFormat = nvrhi::Format::RGBA8_UNORM;
+    uint32_t swapChainSampleCount = 1;
+    uint32_t swapChainSampleQuality = 0;
+    uint32_t swapChainBufferCount = 3;
+    uint32_t refreshRate = 0;
 
-    //nvrhi::Format DepthBufferFormat = nvrhi::Format::UNKNOWN;
-    //std::uint32_t MaxFramesInFlight = 2;
+    //nvrhi::Format depthBufferFormat = nvrhi::Format::UNKNOWN;
+    //std::uint32_t maxFramesInFlight = 2;
 
-    bool VSyncEnabled = true;
+    bool vsyncEnabled = true;
 };
 
 struct AdapterInfo
@@ -54,13 +54,13 @@ struct AdapterInfo
     using UUID = std::array<uint8_t, 16>;
     using LUID = std::array<uint8_t, 8>;
 
-    std::string Name;
-    uint32_t VendorID = 0;
-    uint32_t DeviceID = 0;
-    uint64_t DedicatedVideoMemory = 0;
+    std::string name;
+    uint32_t vendorId = 0;
+    uint32_t deviceId = 0;
+    uint64_t dedicatedVideoMemory = 0;
 
-    std::optional<UUID> Uuid;
-    std::optional<LUID> Luid;
+    std::optional<UUID> uuid;
+    std::optional<LUID> luid;
 };
 
 class RenderDevice
@@ -72,20 +72,20 @@ public:
     RenderDevice(RenderDevice&&) noexcept = delete;
     RenderDevice& operator=(RenderDevice&&) noexcept = delete;
 
-    [[nodiscard]] virtual nvrhi::GraphicsAPI GetGraphicsAPI() const noexcept = 0;
-    [[nodiscard]] virtual std::string_view GetRendererName() const noexcept = 0;
-    [[nodiscard]] virtual nvrhi::IDevice* GetDevice() noexcept = 0;
+    [[nodiscard]] virtual nvrhi::GraphicsAPI getGraphicsAPI() const noexcept = 0;
+    [[nodiscard]] virtual std::string_view getRendererName() const noexcept = 0;
+    [[nodiscard]] virtual nvrhi::IDevice* getDevice() noexcept = 0;
 
-    [[nodiscard]] virtual bool VSyncEnabled() const noexcept = 0;
-    virtual void SetVSync(bool enabled) noexcept = 0;
+    [[nodiscard]] virtual bool vsyncEnabled() const noexcept = 0;
+    virtual void setVSync(bool enabled) noexcept = 0;
 
-    [[nodiscard]] virtual std::uint32_t GetBackBufferCount() const noexcept = 0;
-    [[nodiscard]] virtual std::uint32_t GetCurrentBackBufferIndex() const noexcept = 0;
-    [[nodiscard]] virtual nvrhi::ITexture* GetBackBuffer(std::uint32_t index) noexcept = 0;
-    [[nodiscard]] virtual nvrhi::ITexture* GetCurrentBackBuffer() noexcept = 0;
+    [[nodiscard]] virtual std::uint32_t getBackBufferCount() const noexcept = 0;
+    [[nodiscard]] virtual std::uint32_t getCurrentBackBufferIndex() const noexcept = 0;
+    [[nodiscard]] virtual nvrhi::ITexture* getBackBuffer(std::uint32_t index) noexcept = 0;
+    [[nodiscard]] virtual nvrhi::ITexture* getCurrentBackBuffer() noexcept = 0;
 
-    [[nodiscard]] virtual bool BeginFrame() = 0;
-    [[nodiscard]] virtual bool EndFrame() = 0;
+    [[nodiscard]] virtual bool beginFrame() = 0;
+    [[nodiscard]] virtual bool endFrame() = 0;
 
 protected:
     RenderDevice() = default;

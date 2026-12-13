@@ -9,13 +9,13 @@
 namespace suffer::simulation {
 
 class ServerHost {
+private:
+    ISimulation* m_simulation;
+
 public:
     explicit ServerHost(ISimulation& simulation);
 
-    void Run(std::uint64_t maxTicks = 5, double fixedDt = 0.25);
-
-private:
-    ISimulation* m_Simulation;
+    void run(std::uint64_t maxTicks = 5, double fixedDt = 0.25);
 };
 
 }
