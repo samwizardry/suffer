@@ -11,6 +11,7 @@
 // target
 #include "suffer/platform/IWindow.h"
 #include "Constants.h"
+#include "SDLPlatform.h"
 #include "GLContext.h"
 
 namespace {
@@ -31,9 +32,32 @@ SDL_WindowFlags ToSDLWindowFlags(suffer::platform::WindowHints windowHints)
 
 namespace suffer::platform {
 
-core::Scope<SDLWindow> SDLWindow::Create(const WindowDesc& desc)
+SDLWindow::SDLWindow(SDLPlatform& platform)
+    : m_Platform{ platform }
 {
-    auto window = core::Scope<SDLWindow>(new SDLWindow());
+}
+
+SDLWindow::~SDLWindow()
+{
+    m_GLContext.reset();
+
+    m_NativeDisplayHandle = nullptr;
+    m_NativeWindowHandle = nullptr;
+
+    if (m_Window)
+    {
+        SDL_DestroyWindow(m_Window);
+        m_Window = nullptr;
+    }
+
+    m_WindowId = 0;
+
+    m_Platform.UnregisterWindow(this);
+}
+
+core::Scope<SDLWindow> SDLWindow::Create(const WindowDesc& desc, SDLPlatform& platform)
+{
+    auto window = core::Scope<SDLWindow>{ new SDLWindow{ platform } };
     if (!window->Init(desc))
     {
         return nullptr;
@@ -72,6 +96,13 @@ bool SDLWindow::Init(const WindowDesc& desc)
         return false;
     }
 
+    m_WindowId = SDL_GetWindowID(m_Window);
+    if (m_WindowId == 0)
+    {
+        SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_GetWindowID failed. {}", SDL_GetError());
+        return false;
+    }
+
     switch (desc.GraphicsAPIHint)
     {
     case GraphicsAPIHint::OpenGL:
@@ -89,41 +120,26 @@ bool SDLWindow::Init(const WindowDesc& desc)
         return false;
     }
 
-    m_WindowHandle.PlatformWindow = m_Window;
-
     const SDL_PropertiesID props = SDL_GetWindowProperties(m_Window);
+    if (props == 0)
+    {
+        SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_GetWindowProperties failed. {}", SDL_GetError());
+        return false;
+    }
 
 #ifdef SUFFER_PLATFORM_WINDOWS
-    m_WindowHandle.NativeWindow = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+    m_NativeWindowHandle = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 #elif defined(SUFFER_PLATFORM_LINUX)
-    m_WindowHandle.NativeDisplay = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
-    m_WindowHandle.NativeWindow = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
-    if (!m_WindowHandle.NativeWindow)
+    m_NativeDisplayHandle = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
+    m_NativeWindowHandle = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+    if (!m_NativeWindowHandle)
     {
-        m_WindowHandle.NativeDisplay = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
-        m_WindowHandle.NativeWindow = reinterpret_cast<void*>(static_cast<std::uintptr_t>(SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0)));
+        m_NativeDisplayHandle = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
+        m_NativeWindowHandle = reinterpret_cast<void*>(static_cast<std::uintptr_t>(SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0)));
     }
 #endif
 
     return true;
-}
-
-SDLWindow::SDLWindow()
-    : m_WindowHandle{}
-{
-}
-
-SDLWindow::~SDLWindow()
-{
-    m_WindowHandle = {};
-
-    m_GLContext.reset();
-
-    if (m_Window)
-    {
-        SDL_DestroyWindow(m_Window);
-        m_Window = nullptr;
-    }
 }
 
 }

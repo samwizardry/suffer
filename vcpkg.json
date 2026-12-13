@@ -5,7 +5,8 @@
   "default-features": [],
   "dependencies": [
     "fmt",
-    "spdlog"
+    "spdlog",
+    "directxmath"
   ],
   "features": {
     "client": {
@@ -24,6 +25,13 @@
         {
           "name": "directx-dxc",
           "platform": "windows"
+        },
+        {
+          "name": "imgui",
+          "features": [
+            "docking-experimental",
+            "sdl3-binding"
+          ]
         }
       ]
     }

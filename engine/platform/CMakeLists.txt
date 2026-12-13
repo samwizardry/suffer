@@ -9,7 +9,7 @@ add_library(suffer-platform STATIC
     "src/SDLPlatform.h" "src/SDLPlatform.cpp"
     "src/SDLWindow.h"
     "src/Constants.h"
-    "include/suffer/platform/Input.h")
+    "include/suffer/platform/Input.h" "include/suffer/platform/Events.h")
 
 suffer_configure_module(suffer-platform
     ALIAS suffer::platform

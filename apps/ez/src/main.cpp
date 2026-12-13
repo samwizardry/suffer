@@ -3,12 +3,15 @@
 #include <chrono>
 #include <vector>
 #include <cstdint>
+#include <variant>
 
 // deps
+#include <suffer/core/Math.h>
 #include <suffer/core/Log.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/Input.h>
+#include <suffer/platform/Events.h>
 #include <suffer/rhi/RHI.h>
 #include <suffer/rhi/d3d12/D3D12.h>
 #include <nvrhi/utils.h>
@@ -165,6 +168,14 @@ int main()
         }
 
         pl->PollEvents();
+
+        for (const auto& item : pl->GetEvents())
+        {
+            if (const auto* e = std::get_if<platform::WindowResizeEvent>(&item))
+            {
+                SUFFER_LOG_INFO(EZLogCategory, "({}, {})", e->Width, e->Height);
+            }
+        }
 
         // Update
 

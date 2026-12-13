@@ -37,13 +37,6 @@ struct WindowDesc
     GraphicsAPIHint GraphicsAPIHint = GraphicsAPIHint::None;
 };
 
-struct WindowHandle
-{
-    void* PlatformWindow = nullptr;
-    void* NativeDisplay = nullptr;
-    void* NativeWindow = nullptr;
-};
-
 class IWindow {
 public:
     virtual ~IWindow() = default;
@@ -52,10 +45,14 @@ public:
     IWindow(IWindow&&) = delete;
     IWindow& operator=(IWindow&&) = delete;
 
-    [[nodiscard]] virtual const WindowHandle& GetWindowHandle() const noexcept = 0;
-    [[nodiscard]] virtual IGLContext* GetGLContext() noexcept = 0;
+    [[nodiscard]] virtual uint32_t GetWindowId() const noexcept = 0;
+    [[nodiscard]] virtual void* GetPlatformWindowHandle() noexcept = 0;
+    [[nodiscard]] virtual void* GetNativeWindowHandle() noexcept = 0;
+    [[nodiscard]] virtual void* GetNativeDisplayHandle() noexcept = 0;
 
     [[nodiscard]] virtual bool ShouldClose() const noexcept = 0;
+
+    [[nodiscard]] virtual IGLContext* GetGLContext() noexcept = 0;
 
 protected:
     IWindow() = default;

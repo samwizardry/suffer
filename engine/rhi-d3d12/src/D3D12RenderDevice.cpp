@@ -333,8 +333,7 @@ bool D3D12RenderDevice::CreateSwapChain(suffer::platform::IWindow& window, const
 {
     HRESULT hr = E_FAIL;
 
-    const suffer::platform::WindowHandle& handle = window.GetWindowHandle();
-    m_HWND = static_cast<HWND>(handle.NativeWindow);
+    m_HWND = static_cast<HWND>(window.GetNativeWindowHandle());
 
     ZeroMemory(&m_SwapChainDesc, sizeof(m_SwapChainDesc));
     m_SwapChainDesc.Width = static_cast<UINT>(desc.BackBufferWidth);
