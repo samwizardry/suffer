@@ -83,50 +83,50 @@ void SDLPlatform::pollEvents()
             m_shouldClose = true;
             break;
 
-        case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-            //m_Events.emplace_back(WindowCloseEvent{ .WindowId = event.window.windowID });
-            break;
+        //case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+        //    //m_Events.emplace_back(WindowCloseEvent{ .WindowId = event.window.windowID });
+        //    break;
 
-        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-            //m_Events.emplace_back(
-            //    WindowResizeEvent{
-            //        .WindowId = event.window.windowID,
-            //        .Width = static_cast<uint32_t>(event.window.data1),
-            //        .Height = static_cast<uint32_t>(event.window.data2)
-            //    });
-            break;
+        //case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+        //    //m_Events.emplace_back(
+        //    //    WindowResizeEvent{
+        //    //        .WindowId = event.window.windowID,
+        //    //        .Width = static_cast<uint32_t>(event.window.data1),
+        //    //        .Height = static_cast<uint32_t>(event.window.data2)
+        //    //    });
+        //    break;
 
-        case SDL_EVENT_WINDOW_MINIMIZED:
-            //m_Events.emplace_back(
-            //    WindowMinimizedEvent{
-            //        .WindowId = event.window.windowID,
-            //        .Minimized = true
-            //    });
-            break;
+        //case SDL_EVENT_WINDOW_MINIMIZED:
+        //    //m_Events.emplace_back(
+        //    //    WindowMinimizedEvent{
+        //    //        .WindowId = event.window.windowID,
+        //    //        .Minimized = true
+        //    //    });
+        //    break;
 
-        case SDL_EVENT_WINDOW_RESTORED:
-            //m_Events.emplace_back(
-            //    WindowMinimizedEvent{
-            //        .WindowId = event.window.windowID,
-            //        .Minimized = false
-            //    });
-            break;
+        //case SDL_EVENT_WINDOW_RESTORED:
+        //    //m_Events.emplace_back(
+        //    //    WindowMinimizedEvent{
+        //    //        .WindowId = event.window.windowID,
+        //    //        .Minimized = false
+        //    //    });
+        //    break;
 
-        case SDL_EVENT_WINDOW_FOCUS_GAINED:
-            //m_Events.emplace_back(
-            //    WindowFocusEvent{
-            //        .WindowId = event.window.windowID,
-            //        .Focused = true
-            //    });
-            break;
+        //case SDL_EVENT_WINDOW_FOCUS_GAINED:
+        //    //m_Events.emplace_back(
+        //    //    WindowFocusEvent{
+        //    //        .WindowId = event.window.windowID,
+        //    //        .Focused = true
+        //    //    });
+        //    break;
 
-        case SDL_EVENT_WINDOW_FOCUS_LOST:
-            //m_Events.emplace_back(
-            //    WindowFocusEvent{
-            //        .WindowId = event.window.windowID,
-            //        .Focused = false
-            //    });
-            break;
+        //case SDL_EVENT_WINDOW_FOCUS_LOST:
+        //    //m_Events.emplace_back(
+        //    //    WindowFocusEvent{
+        //    //        .WindowId = event.window.windowID,
+        //    //        .Focused = false
+        //    //    });
+        //    break;
 
         case SDL_EVENT_MOUSE_WHEEL:
             m_mouse.scrollX += event.wheel.x;

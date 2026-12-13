@@ -1,10 +1,5 @@
 #pragma once
 
-// std
-#include <cstdint>
-#include <span>
-#include <functional>
-
 // deps
 #include <suffer/core/Core.h>
 
@@ -13,8 +8,6 @@
 #include "Input.h"
 
 namespace suffer::platform {
-
-using RawEventCallback = std::function<void(const void* nativeEvent)>;
 
 class IPlatform {
 public:

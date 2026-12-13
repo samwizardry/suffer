@@ -11,7 +11,6 @@
 // target
 #include "suffer/platform/IWindow.h"
 #include "Constants.h"
-#include "GLContext.h"
 
 namespace {
 
@@ -33,8 +32,6 @@ namespace suffer::platform {
 
 SDLWindow::~SDLWindow()
 {
-    m_glContext.reset();
-
     m_nativeDisplayHandle = nullptr;
     m_nativeWindowHandle = nullptr;
 
@@ -59,16 +56,10 @@ core::Scope<SDLWindow> SDLWindow::create(const WindowDesc& desc)
 
 bool SDLWindow::init(const WindowDesc& desc)
 {
-    SDL_WindowFlags windowFlags = toSDLWindowFlags(desc.windowHints);
+    const SDL_WindowFlags windowFlags = toSDLWindowFlags(desc.windowHints);
 
     switch (desc.graphicsAPIHint)
     {
-    case GraphicsAPIHint::OpenGL:
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-        windowFlags |= SDL_WINDOW_OPENGL;
-        break;
     case GraphicsAPIHint::D3D12:
         break;
     default:
@@ -97,14 +88,6 @@ bool SDLWindow::init(const WindowDesc& desc)
 
     switch (desc.graphicsAPIHint)
     {
-    case GraphicsAPIHint::OpenGL:
-        m_glContext = GLContext::create(m_window);
-        if (!m_glContext)
-        {
-            SUFFER_LOG_ERROR(PlatformLogCategory, "GLContext creation failed.");
-            return false;
-        }
-        break;
     case GraphicsAPIHint::D3D12:
         break;
     default:

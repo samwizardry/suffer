@@ -1,14 +1,12 @@
 #pragma once
 
-// std
-#include <vector>
-#include <cstdint>
-
 // deps
 #include <suffer/core/Core.h>
 
 // target
 #include "suffer/platform/IPlatform.h"
+#include "suffer/platform/IWindow.h"
+#include "suffer/platform/Input.h"
 
 namespace suffer::platform {
 
@@ -21,14 +19,14 @@ private:
     MouseState m_mouse{};
 
 public:
-    [[nodiscard]] static core::Scope<SDLPlatform> create();
-
     ~SDLPlatform() override;
 
     SDLPlatform(const SDLPlatform&) = delete;
     SDLPlatform& operator=(const SDLPlatform&) = delete;
     SDLPlatform(SDLPlatform&&) = delete;
     SDLPlatform& operator=(SDLPlatform&&) = delete;
+
+    [[nodiscard]] static core::Scope<SDLPlatform> create();
 
     [[nodiscard]] core::Scope<IWindow> createWindow(const WindowDesc& desc) override;
 

@@ -2,14 +2,10 @@
 
 // std
 #include <cstdint>
-#include <memory>
 #include <string>
 
 // deps
 #include <suffer/core/Core.h>
-
-// target
-#include "IGLContext.h"
 
 namespace suffer::platform {
 
@@ -22,10 +18,9 @@ enum class WindowHints : uint8_t
 enum class GraphicsAPIHint : uint8_t
 {
     None = 0,
-    OpenGL = 1,
-    D3D11 = 2,
-    D3D12 = 3,
-    Vulkan = 4
+    D3D11 = 1,
+    D3D12 = 2,
+    Vulkan = 3
 };
 
 struct WindowDesc
@@ -51,8 +46,6 @@ public:
     [[nodiscard]] virtual void* getNativeDisplayHandle() noexcept = 0;
 
     [[nodiscard]] virtual bool shouldClose() const noexcept = 0;
-
-    [[nodiscard]] virtual IGLContext* getGLContext() noexcept = 0;
 
 protected:
     IWindow() = default;

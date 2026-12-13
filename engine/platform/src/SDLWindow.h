@@ -1,12 +1,14 @@
 #pragma once
 
+// std
+#include <cstdint>
+
 // deps
 #include <SDL3/SDL.h>
 #include <suffer/core/Core.h>
 
 // target
 #include "suffer/platform/IWindow.h"
-#include "SDLPlatform.h"
 
 namespace suffer::platform {
 
@@ -17,8 +19,6 @@ private:
     SDL_Window* m_window = nullptr;
     void* m_nativeWindowHandle = nullptr;
     void* m_nativeDisplayHandle = nullptr;
-
-    core::Scope<IGLContext> m_glContext = nullptr;
 
     bool m_shouldClose = false;
 
@@ -38,7 +38,6 @@ public:
     [[nodiscard]] void* getPlatformWindowHandle() noexcept override { return m_window; }
     [[nodiscard]] void* getNativeWindowHandle() noexcept override { return m_nativeWindowHandle; }
     [[nodiscard]] void* getNativeDisplayHandle() noexcept override { return m_nativeDisplayHandle; }
-    [[nodiscard]] IGLContext* getGLContext() noexcept override { return m_glContext.get(); }
 
 private:
     SDLWindow() = default;
