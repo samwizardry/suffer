@@ -1,10 +1,6 @@
 // declt
 #include <suffer/client/ClientHost.h>
 
-// std
-#include <chrono>
-#include <thread>
-
 // deps
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
@@ -13,25 +9,31 @@
 namespace suffer::client {
 
 ClientHost::ClientHost(platform::IPlatform& platform, platform::IWindow& window, rhi::RenderDevice& device)
-    : m_Platform{ &platform }
-    , m_Window{ &window }
-    , m_Device{ &device }
+    : m_platform{ &platform }
+    , m_window{ &window }
+    , m_device{ &device }
 {
 }
 
-void ClientHost::Run()
+ClientHost::~ClientHost()
 {
-    while (!m_Platform->ShouldClose()) {
-        m_Platform->PollEvents();
-        std::this_thread::sleep_for(std::chrono::milliseconds(16));
+    m_device = nullptr;
+    m_window = nullptr;
+    m_platform = nullptr;
+}
+
+void ClientHost::run()
+{
+    while (!m_platform->ShouldClose()) {
+        m_platform->PollEvents();
 
         // Update
 
-        //m_Device->BeginFrame();
+        //m_device->BeginFrame();
 
         // Draw
 
-        //m_Device->EndFrame();
+        //m_device->EndFrame();
     }
 }
 

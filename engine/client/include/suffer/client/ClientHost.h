@@ -11,13 +11,19 @@ class ClientHost
 {
 public:
     ClientHost(platform::IPlatform& platform, platform::IWindow& window, rhi::RenderDevice& device);
+    ~ClientHost();
 
-    void Run();
+    ClientHost(const ClientHost&) = delete;
+    ClientHost operator=(const ClientHost&) = delete;
+    ClientHost(ClientHost&&) = delete;
+    ClientHost operator=(ClientHost&&) = delete;
+
+    void run();
 
 private:
-    platform::IPlatform* m_Platform;
-    platform::IWindow* m_Window;
-    rhi::RenderDevice* m_Device;
+    platform::IPlatform* m_platform;
+    platform::IWindow* m_window;
+    rhi::RenderDevice* m_device;
 };
 
 }
