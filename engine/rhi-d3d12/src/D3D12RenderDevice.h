@@ -8,6 +8,9 @@
 
 // deps
 #include <suffer/core/Core.h>
+#include <suffer/core/EventBus.h>
+#include <suffer/core/EventScope.h>
+#include <suffer/core/Events.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>
 // nvrhi
@@ -42,6 +45,7 @@ private:
 
     // Swap Chain
     nvrhi::RefCountPtr<IDXGISwapChain3> m_swapChain{ nullptr };
+    uint32_t m_windowId{ 0 };
     HWND m_hwnd{ nullptr };
     DXGI_SWAP_CHAIN_DESC1 m_swapChainDesc{};
     DXGI_SWAP_CHAIN_FULLSCREEN_DESC m_fullScreenDesc{};
@@ -53,18 +57,27 @@ private:
     // Render Targets
     std::vector<nvrhi::RefCountPtr<ID3D12Resource>> m_swapChainBuffers;
     std::vector<nvrhi::TextureHandle> m_rhiSwapChainBuffers;
+    std::vector<nvrhi::FramebufferHandle> m_swapChainFramebuffers;
 
     // Constant Properties
     std::string m_rendererName;
 
     // Properties
-    bool m_vsyncEnabled = true;
+    RenderDeviceDesc m_desc{};
 
     // Fields
-    UINT64 m_frameCount = 1;
+    core::EventScope m_events;
+
+    UINT64 m_frameCount{ 1 };
+
+    bool m_resizePending{ false };
+    uint32_t m_pendingWidth{ 0 };
+    uint32_t m_pendingHeight{ 0 };
+    bool m_windowVisible{ true };
+    bool m_minimized{ false };
 
 public:
-    [[nodiscard]] static core::Scope<D3D12RenderDevice> create(const RenderDeviceDesc& desc, suffer::platform::IWindow& window);
+    [[nodiscard]] static core::Scope<D3D12RenderDevice> create(const RenderDeviceDesc& desc, core::EventBus& bus, suffer::platform::IWindow& window);
 
     ~D3D12RenderDevice() override;
 
@@ -73,17 +86,17 @@ public:
     D3D12RenderDevice(D3D12RenderDevice&&) = delete;
     D3D12RenderDevice& operator=(D3D12RenderDevice&&) = delete;
 
+    [[nodiscard]] const RenderDeviceDesc& getDesc() const noexcept override { return m_desc; }
     [[nodiscard]] nvrhi::GraphicsAPI getGraphicsAPI() const noexcept override { return nvrhi::GraphicsAPI::D3D12; }
-    [[nodiscard]] std::string_view getRendererName() const noexcept override { return m_rendererName; };
+    [[nodiscard]] std::string_view getRendererName() const noexcept override { return m_rendererName; }
     [[nodiscard]] nvrhi::IDevice* getDevice() noexcept override { return m_nvrhiDevice; }
 
-
-    [[nodiscard]] bool vsyncEnabled() const noexcept override { return m_vsyncEnabled; }
-    void setVSync(bool enabled) noexcept override { m_vsyncEnabled = enabled; }
+    [[nodiscard]] bool vsyncEnabled() const noexcept override { return m_desc.vsyncEnabled; }
+    void setVSync(bool enabled) noexcept override { m_desc.vsyncEnabled = enabled; }
 
     [[nodiscard]] std::uint32_t getBackBufferCount() const noexcept override
     {
-        return static_cast<std::uint32_t>(m_rhiSwapChainBuffers.size());
+        return static_cast<std::uint32_t>(m_desc.swapChainBufferCount);
     }
 
     [[nodiscard]] std::uint32_t getCurrentBackBufferIndex() const noexcept override
@@ -101,20 +114,41 @@ public:
         return getBackBuffer(getCurrentBackBufferIndex());
     }
 
+    [[nodiscard]] nvrhi::IFramebuffer* getFramebuffer(std::uint32_t index) noexcept override
+    {
+        return index < m_swapChainFramebuffers.size() ? m_swapChainFramebuffers[index].Get() : nullptr;
+    }
+
+    [[nodiscard]] nvrhi::IFramebuffer* getCurrentFramebuffer() noexcept override
+    {
+        return getFramebuffer(getCurrentBackBufferIndex());
+    }
+
     [[nodiscard]] bool beginFrame() override;
     [[nodiscard]] bool endFrame() override;
 
 private:
-    D3D12RenderDevice() = default;
-    [[nodiscard]] bool init(const RenderDeviceDesc& desc, suffer::platform::IWindow& window);
-    [[nodiscard]] bool createAdapter(const RenderDeviceDesc& desc);
-    [[nodiscard]] bool createDevice(const RenderDeviceDesc& desc);
-    [[nodiscard]] bool createCommandQueues(const RenderDeviceDesc& desc);
-    [[nodiscard]] bool createNvrhiDevice(const RenderDeviceDesc& desc);
-    [[nodiscard]] bool createSwapChain(const RenderDeviceDesc& desc, suffer::platform::IWindow& window);
-    [[nodiscard]] bool createRenderTargets(const RenderDeviceDesc& desc);
-    [[nodiscard]] bool createFence(const RenderDeviceDesc& desc);
+    explicit D3D12RenderDevice(const RenderDeviceDesc& desc, core::EventBus& bus);
+    [[nodiscard]] bool init(suffer::platform::IWindow& window);
+    [[nodiscard]] bool createAdapter();
+    [[nodiscard]] bool createDevice();
+    [[nodiscard]] bool createCommandQueues();
+    [[nodiscard]] bool createNvrhiDevice();
+    [[nodiscard]] bool createFence();
+    [[nodiscard]] bool createSwapChain(suffer::platform::IWindow& window);
+    [[nodiscard]] bool createRenderTargets();
     void releaseRenderTargets();
+
+    // ===================================================================
+    // Private
+    // ===================================================================
+    [[nodiscard]] bool resizeSwapChain();
+
+    // ===================================================================
+    // Events
+    // ===================================================================
+    void onResize(const core::WindowResizeEvent& event);
+    void onMinimized(const core::WindowMinimizedEvent& event);
 };
 
 }

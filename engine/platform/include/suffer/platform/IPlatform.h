@@ -2,6 +2,7 @@
 
 // deps
 #include <suffer/core/Core.h>
+#include <suffer/core/EventBus.h>
 
 // target
 #include "IWindow.h"
@@ -32,6 +33,6 @@ protected:
     IPlatform() = default;
 };
 
-[[nodiscard]] core::Scope<IPlatform> createPlatform();
+[[nodiscard]] core::Scope<IPlatform> createPlatform(core::EventBus& bus);
 
 }

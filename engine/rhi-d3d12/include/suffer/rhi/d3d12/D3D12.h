@@ -2,6 +2,7 @@
 
 // deps
 #include <suffer/core/Core.h>
+#include <suffer/core/EventBus.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>
 
@@ -20,6 +21,8 @@
 
 namespace suffer::rhi::d3d12 {
 
-[[nodiscard]] core::Scope<RenderDevice> createRenderDevice(const RenderDeviceDesc& desc, suffer::platform::IWindow& window);
+[[nodiscard]] core::Scope<RenderDevice> createRenderDevice(const RenderDeviceDesc& desc,
+    core::EventBus& bus,
+    platform::IWindow& window);
 
 }

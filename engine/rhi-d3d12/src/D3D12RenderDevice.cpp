@@ -13,6 +13,9 @@
 // deps
 #include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
+#include <suffer/core/EventBus.h>
+#include <suffer/core/EventScope.h>
+#include <suffer/core/Events.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>
 // nvrhi
@@ -49,13 +52,25 @@ std::string getAdapterName(const DXGI_ADAPTER_DESC& aDesc)
 
 namespace suffer::rhi::d3d12 {
 
-core::Scope<RenderDevice> createRenderDevice(const RenderDeviceDesc& desc, suffer::platform::IWindow& window)
+core::Scope<RenderDevice> createRenderDevice(const RenderDeviceDesc& desc, core::EventBus& bus, platform::IWindow& window)
 {
-    return D3D12RenderDevice::create(desc, window);
+    return D3D12RenderDevice::create(desc, bus, window);
+}
+
+D3D12RenderDevice::D3D12RenderDevice(const RenderDeviceDesc& desc, core::EventBus& bus)
+    : m_desc{ desc }
+    , m_events{ bus }
+    , m_pendingWidth{ m_desc.backBufferWidth }
+    , m_pendingHeight{ m_desc.backBufferHeight }
+    , m_windowVisible{ m_desc.backBufferWidth > 0 && m_desc.backBufferHeight > 0 }
+    , m_minimized{ false }
+{
 }
 
 D3D12RenderDevice::~D3D12RenderDevice()
 {
+    m_events.reset();
+
     releaseRenderTargets();
 
     m_nvrhiDevice = nullptr;
@@ -79,24 +94,22 @@ D3D12RenderDevice::~D3D12RenderDevice()
     m_dxgiFactory = nullptr;
 }
 
-core::Scope<D3D12RenderDevice> D3D12RenderDevice::create(const RenderDeviceDesc& desc, suffer::platform::IWindow& window)
+core::Scope<D3D12RenderDevice> D3D12RenderDevice::create(const RenderDeviceDesc& desc, core::EventBus& bus, platform::IWindow& window)
 {
-    auto device = core::Scope<D3D12RenderDevice>{ new D3D12RenderDevice{} };
-    if (!device->init(desc, window))
+    auto device = core::Scope<D3D12RenderDevice>{ new D3D12RenderDevice{ desc, bus } };
+    if (!device->init(window))
     {
         return nullptr;
     }
     return device;
 }
 
-bool D3D12RenderDevice::init(const RenderDeviceDesc& desc, suffer::platform::IWindow& window)
+bool D3D12RenderDevice::init(platform::IWindow& window)
 {
-    m_vsyncEnabled = desc.vsyncEnabled;
-
     HRESULT hr = E_FAIL;
     UINT factoryFlags = 0;
 
-    if (desc.enableDebugRuntime)
+    if (m_desc.enableDebugRuntime)
     {
         factoryFlags = DXGI_CREATE_FACTORY_DEBUG;
 
@@ -114,7 +127,7 @@ bool D3D12RenderDevice::init(const RenderDeviceDesc& desc, suffer::platform::IWi
         }
     }
 
-    if (desc.enableGPUValidation)
+    if (m_desc.enableGPUValidation)
     {
         nvrhi::RefCountPtr<ID3D12Debug3> debugController3;
         hr = D3D12GetDebugInterface(IID_PPV_ARGS(&debugController3));
@@ -144,33 +157,36 @@ bool D3D12RenderDevice::init(const RenderDeviceDesc& desc, suffer::platform::IWi
         return false;
     }
 
-    if (!createAdapter(desc))
+    if (!createAdapter())
     {
         return false;
     }
 
-    if (!createDevice(desc))
+    if (!createDevice())
     {
         return false;
     }
 
-    if (!createSwapChain(desc, window))
+    if (!createFence())
     {
         return false;
     }
 
-    if (!createFence(desc))
+    if (!createSwapChain(window))
     {
         return false;
     }
+
+    m_events.subscribe(this, &D3D12RenderDevice::onResize);
+    m_events.subscribe(this, &D3D12RenderDevice::onMinimized);
 
     return true;
 }
 
-bool D3D12RenderDevice::createAdapter(const RenderDeviceDesc& desc)
+bool D3D12RenderDevice::createAdapter()
 {
     HRESULT hr = E_FAIL;
-    const int adapterIndex = std::max(desc.adapterIndex, 0);
+    const int adapterIndex = std::max(m_desc.adapterIndex, 0);
 
     hr = m_dxgiFactory->EnumAdapterByGpuPreference(
         static_cast<UINT>(adapterIndex),
@@ -207,7 +223,7 @@ bool D3D12RenderDevice::createAdapter(const RenderDeviceDesc& desc)
     return true;
 }
 
-bool D3D12RenderDevice::createDevice(const RenderDeviceDesc& desc)
+bool D3D12RenderDevice::createDevice()
 {
     HRESULT hr = E_FAIL;
 
@@ -219,7 +235,7 @@ bool D3D12RenderDevice::createDevice(const RenderDeviceDesc& desc)
         return false;
     }
 
-    if (desc.enableDebugRuntime)
+    if (m_desc.enableDebugRuntime)
     {
         nvrhi::RefCountPtr<ID3D12InfoQueue> infoQueue;
         m_device->QueryInterface(&infoQueue);
@@ -227,7 +243,7 @@ bool D3D12RenderDevice::createDevice(const RenderDeviceDesc& desc)
         if (infoQueue)
         {
 #ifdef _DEBUG
-            if (desc.treatWarningsAsErrors)
+            if (m_desc.treatWarningsAsErrors)
             {
                 infoQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_WARNING, true);
             }
@@ -238,12 +254,12 @@ bool D3D12RenderDevice::createDevice(const RenderDeviceDesc& desc)
         }
     }
 
-    if (!createCommandQueues(desc))
+    if (!createCommandQueues())
     {
         return false;
     }
 
-    if (!createNvrhiDevice(desc))
+    if (!createNvrhiDevice())
     {
         return false;
     }
@@ -251,7 +267,7 @@ bool D3D12RenderDevice::createDevice(const RenderDeviceDesc& desc)
     return true;
 }
 
-bool D3D12RenderDevice::createCommandQueues(const RenderDeviceDesc& desc)
+bool D3D12RenderDevice::createCommandQueues()
 {
     HRESULT hr = E_FAIL;
 
@@ -270,7 +286,7 @@ bool D3D12RenderDevice::createCommandQueues(const RenderDeviceDesc& desc)
     }
     m_graphicsQueue->SetName(L"Graphics Queue");
 
-    if (desc.enableComputeQueue)
+    if (m_desc.enableComputeQueue)
     {
         queueDesc.Type = D3D12_COMMAND_LIST_TYPE_COMPUTE;
         hr = m_device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&m_computeQueue));
@@ -282,7 +298,7 @@ bool D3D12RenderDevice::createCommandQueues(const RenderDeviceDesc& desc)
         m_computeQueue->SetName(L"Compute Queue");
     }
 
-    if (desc.enableCopyQueue)
+    if (m_desc.enableCopyQueue)
     {
         queueDesc.Type = D3D12_COMMAND_LIST_TYPE_COPY;
         hr = m_device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&m_copyQueue));
@@ -297,16 +313,16 @@ bool D3D12RenderDevice::createCommandQueues(const RenderDeviceDesc& desc)
     return true;
 }
 
-bool D3D12RenderDevice::createNvrhiDevice(const RenderDeviceDesc& desc)
+bool D3D12RenderDevice::createNvrhiDevice()
 {
     nvrhi::d3d12::DeviceDesc deviceDesc{};
-    deviceDesc.errorCB = desc.messageCallback ? desc.messageCallback : &DefaultMessageCallback::getInstance();
+    deviceDesc.errorCB = m_desc.messageCallback ? m_desc.messageCallback : &DefaultMessageCallback::getInstance();
     deviceDesc.pDevice = m_device;
     deviceDesc.pGraphicsCommandQueue = m_graphicsQueue;
     deviceDesc.pComputeCommandQueue = m_computeQueue;
     deviceDesc.pCopyCommandQueue = m_copyQueue;
-    deviceDesc.enableHeapDirectlyIndexed = desc.enableHeapDirectlyIndexed;
-    deviceDesc.logBufferLifetime = desc.logBufferLifetime;
+    deviceDesc.enableHeapDirectlyIndexed = m_desc.enableHeapDirectlyIndexed;
+    deviceDesc.logBufferLifetime = m_desc.logBufferLifetime;
 
     m_nvrhiDevice = nvrhi::d3d12::createDevice(deviceDesc);
     if (!m_nvrhiDevice)
@@ -315,7 +331,7 @@ bool D3D12RenderDevice::createNvrhiDevice(const RenderDeviceDesc& desc)
         return false;
     }
 
-    if (desc.enableNvrhiValidationLayer)
+    if (m_desc.enableNvrhiValidationLayer)
     {
         m_nvrhiDevice = nvrhi::validation::createValidationLayer(m_nvrhiDevice);
     }
@@ -329,19 +345,37 @@ bool D3D12RenderDevice::createNvrhiDevice(const RenderDeviceDesc& desc)
     return true;
 }
 
-bool D3D12RenderDevice::createSwapChain(const RenderDeviceDesc& desc, suffer::platform::IWindow& window)
+bool D3D12RenderDevice::createFence()
+{
+    const HRESULT hr = m_device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_frameFence));
+    if (FAILED(hr))
+    {
+        SUFFER_LOG_ERROR(D3D12LogCategory, "CreateFence failed with error code: {:#010x}", static_cast<std::uint32_t>(hr));
+        return false;
+    }
+
+    for (UINT bufferIndex = 0; bufferIndex < m_desc.swapChainBufferCount; bufferIndex++)
+    {
+        m_frameFenceEvents.push_back(CreateEvent(nullptr, false, true, nullptr));
+    }
+
+    return true;
+}
+
+bool D3D12RenderDevice::createSwapChain(platform::IWindow& window)
 {
     HRESULT hr = E_FAIL;
 
+    m_windowId = window.getWindowId();
     m_hwnd = static_cast<HWND>(window.getNativeWindowHandle());
 
     ZeroMemory(&m_swapChainDesc, sizeof(m_swapChainDesc));
-    m_swapChainDesc.Width = static_cast<UINT>(desc.backBufferWidth);
-    m_swapChainDesc.Height = static_cast<UINT>(desc.backBufferHeight);
+    m_swapChainDesc.Width = static_cast<UINT>(m_desc.backBufferWidth);
+    m_swapChainDesc.Height = static_cast<UINT>(m_desc.backBufferHeight);
     // Special processing for sRGB swap chain formats.
     // DXGI will not create a swap chain with an sRGB format, but its contents will be interpreted as sRGB.
     // So we need to use a non-sRGB format here, but store the true sRGB format for later framebuffer creation.
-    switch (desc.swapChainFormat)
+    switch (m_desc.swapChainFormat)
     {
     case nvrhi::Format::SRGBA8_UNORM:
         m_swapChainDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -350,13 +384,13 @@ bool D3D12RenderDevice::createSwapChain(const RenderDeviceDesc& desc, suffer::pl
         m_swapChainDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
         break;
     default:
-        m_swapChainDesc.Format = nvrhi::d3d12::convertFormat(desc.swapChainFormat);
+        m_swapChainDesc.Format = nvrhi::d3d12::convertFormat(m_desc.swapChainFormat);
     }
     m_swapChainDesc.Stereo = FALSE;
-    m_swapChainDesc.SampleDesc.Count = static_cast<UINT>(desc.swapChainSampleCount);
-    m_swapChainDesc.SampleDesc.Quality = static_cast<UINT>(desc.swapChainSampleQuality);
+    m_swapChainDesc.SampleDesc.Count = static_cast<UINT>(m_desc.swapChainSampleCount);
+    m_swapChainDesc.SampleDesc.Quality = static_cast<UINT>(m_desc.swapChainSampleQuality);
     m_swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-    m_swapChainDesc.BufferCount = static_cast<UINT>(desc.swapChainBufferCount);
+    m_swapChainDesc.BufferCount = static_cast<UINT>(m_desc.swapChainBufferCount);
     m_swapChainDesc.Scaling = DXGI_SCALING_STRETCH;
     m_swapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
     m_swapChainDesc.AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
@@ -377,7 +411,7 @@ bool D3D12RenderDevice::createSwapChain(const RenderDeviceDesc& desc, suffer::pl
     }
 
     ZeroMemory(&m_fullScreenDesc, sizeof(m_fullScreenDesc));
-    m_fullScreenDesc.RefreshRate.Numerator = static_cast<UINT>(desc.refreshRate);
+    m_fullScreenDesc.RefreshRate.Numerator = static_cast<UINT>(m_desc.refreshRate);
     m_fullScreenDesc.RefreshRate.Denominator = 1;
     m_fullScreenDesc.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER_PROGRESSIVE;
     m_fullScreenDesc.Scaling = DXGI_MODE_SCALING_UNSPECIFIED;
@@ -400,23 +434,25 @@ bool D3D12RenderDevice::createSwapChain(const RenderDeviceDesc& desc, suffer::pl
 
     m_dxgiFactory->MakeWindowAssociation(m_hwnd, DXGI_MWA_NO_ALT_ENTER);
 
-    return createRenderTargets(desc);
+    return createRenderTargets();
 }
 
-bool D3D12RenderDevice::createRenderTargets(const RenderDeviceDesc& desc)
+bool D3D12RenderDevice::createRenderTargets()
 {
-    HRESULT hr = E_FAIL;
+    bool result = true;
 
     m_swapChainBuffers.resize(m_swapChainDesc.BufferCount);
     m_rhiSwapChainBuffers.resize(m_swapChainDesc.BufferCount);
+    m_swapChainFramebuffers.resize(m_swapChainDesc.BufferCount);
 
     for (UINT i = 0; i < m_swapChainDesc.BufferCount; ++i)
     {
-        hr = m_swapChain->GetBuffer(i, IID_PPV_ARGS(&m_swapChainBuffers[i]));
-        if (FAILED(hr))
+        const HRESULT hr = m_swapChain->GetBuffer(i, IID_PPV_ARGS(&m_swapChainBuffers[i]));
+        result = SUCCEEDED(hr);
+        if (!result)
         {
             SUFFER_LOG_ERROR(D3D12LogCategory, "GetBuffer failed with error code: {:#010x}", static_cast<std::uint32_t>(hr));
-            return false;
+            break;
         }
 
         nvrhi::TextureDesc textureDesc{};
@@ -424,7 +460,7 @@ bool D3D12RenderDevice::createRenderTargets(const RenderDeviceDesc& desc)
         textureDesc.height = static_cast<uint32_t>(m_swapChainDesc.Height);
         textureDesc.sampleCount = m_swapChainDesc.SampleDesc.Count;
         textureDesc.sampleQuality = m_swapChainDesc.SampleDesc.Quality;
-        textureDesc.format = desc.swapChainFormat;
+        textureDesc.format = m_desc.swapChainFormat;
         textureDesc.debugName = "SwapChainBuffer";
         textureDesc.isRenderTarget = true;
         textureDesc.isUAV = false;
@@ -435,26 +471,35 @@ bool D3D12RenderDevice::createRenderTargets(const RenderDeviceDesc& desc)
             nvrhi::ObjectTypes::D3D12_Resource,
             nvrhi::Object(m_swapChainBuffers[i]),
             textureDesc);
+
+        result = m_rhiSwapChainBuffers[i].Get() != nullptr;
+        if (!result)
+        {
+            SUFFER_LOG_ERROR(D3D12LogCategory, "createHandleForNativeTexture failed.");
+            break;
+        }
+
+        const nvrhi::FramebufferDesc fbDesc = nvrhi::FramebufferDesc{}
+            .addColorAttachment(m_rhiSwapChainBuffers[i].Get());
+
+        m_swapChainFramebuffers[i] = m_nvrhiDevice->createFramebuffer(fbDesc);
+
+        result = m_swapChainFramebuffers[i].Get() != nullptr;
+        if (!result)
+        {
+            SUFFER_LOG_ERROR(D3D12LogCategory, "createFramebuffer failed.");
+            break;
+        }
     }
 
-    return true;
-}
-
-bool D3D12RenderDevice::createFence(const RenderDeviceDesc& desc)
-{
-    const HRESULT hr = m_device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_frameFence));
-    if (FAILED(hr))
+    if (!result)
     {
-        SUFFER_LOG_ERROR(D3D12LogCategory, "CreateFence failed with error code: {:#010x}", static_cast<std::uint32_t>(hr));
-        return false;
+        m_swapChainFramebuffers.clear();
+        m_rhiSwapChainBuffers.clear();
+        m_swapChainBuffers.clear();
     }
 
-    for (UINT bufferIndex = 0; bufferIndex < desc.swapChainBufferCount; bufferIndex++)
-    {
-        m_frameFenceEvents.push_back(CreateEvent(nullptr, false, true, nullptr));
-    }
-
-    return true;
+    return result;
 }
 
 void D3D12RenderDevice::releaseRenderTargets()
@@ -475,12 +520,31 @@ void D3D12RenderDevice::releaseRenderTargets()
     }
 
     // Release the old buffers because ResizeBuffers requires that
+    m_swapChainFramebuffers.clear();
     m_rhiSwapChainBuffers.clear();
     m_swapChainBuffers.clear();
 }
 
+// =======================================================================
+// Public
+// =======================================================================
+
 bool D3D12RenderDevice::beginFrame()
 {
+    if (m_minimized || !m_windowVisible)
+    {
+        return false;
+    }
+
+    if (m_resizePending)
+    {
+        if (!resizeSwapChain())
+        {
+            return false;
+        }
+        m_resizePending = false;
+    }
+
     auto bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
 
     WaitForSingleObject(m_frameFenceEvents[bufferIndex], INFINITE);
@@ -493,18 +557,90 @@ bool D3D12RenderDevice::endFrame()
     auto bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
 
     UINT presentFlags = 0;
-    if (!m_vsyncEnabled && m_fullScreenDesc.Windowed && m_tearingSupported)
+    if (!m_desc.vsyncEnabled && m_fullScreenDesc.Windowed && m_tearingSupported)
     {
         presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
     }
 
-    const HRESULT hr = m_swapChain->Present(m_vsyncEnabled ? 1 : 0, presentFlags);
+    const HRESULT hr = m_swapChain->Present(m_desc.vsyncEnabled ? 1 : 0, presentFlags);
 
     m_frameFence->SetEventOnCompletion(m_frameCount, m_frameFenceEvents[bufferIndex]);
     m_graphicsQueue->Signal(m_frameFence, m_frameCount);
     m_nvrhiDevice->runGarbageCollection();
     m_frameCount++;
     return SUCCEEDED(hr);
+}
+
+// =======================================================================
+// Private
+// =======================================================================
+
+bool D3D12RenderDevice::resizeSwapChain()
+{
+    releaseRenderTargets();
+
+    SUFFER_LOG_DEBUG(D3D12LogCategory, "resizeSwapChain ({}, {}) -> ({}, {})",
+        m_swapChainDesc.Width,
+        m_swapChainDesc.Height,
+        m_pendingWidth,
+        m_pendingHeight);
+
+    const HRESULT hr = m_swapChain->ResizeBuffers(m_swapChainDesc.BufferCount,
+        m_pendingWidth,
+        m_pendingHeight,
+        m_swapChainDesc.Format,
+        m_swapChainDesc.Flags);
+
+    if (FAILED(hr))
+    {
+        SUFFER_LOG_ERROR(D3D12LogCategory, "ResizeBuffers failed with error code: {:#010x}", static_cast<std::uint32_t>(hr));
+        return false;
+    }
+
+    m_swapChainDesc.Width = m_pendingWidth;
+    m_swapChainDesc.Height = m_pendingHeight;
+    m_desc.backBufferWidth = m_swapChainDesc.Width;
+    m_desc.backBufferHeight = m_swapChainDesc.Height;
+
+    if (!createRenderTargets())
+    {
+        SUFFER_LOG_ERROR(D3D12LogCategory, "createRenderTargets failed.");
+        return false;
+    }
+
+    return true;
+}
+
+// =======================================================================
+// Events
+// =======================================================================
+
+void D3D12RenderDevice::onResize(const core::WindowResizeEvent& event)
+{
+    if ((event.windowId != m_windowId) ||
+        (m_pendingWidth == event.width && m_pendingHeight == event.height))
+    {
+        return;
+    }
+
+    SUFFER_LOG_DEBUG(D3D12LogCategory, "onResize ({}, {})", event.width, event.height);
+
+    m_pendingWidth = event.width;
+    m_pendingHeight = event.height;
+    m_windowVisible = event.width > 0 && event.height > 0;
+    m_resizePending = m_windowVisible && (m_pendingWidth != m_swapChainDesc.Width || m_pendingHeight != m_swapChainDesc.Height);
+}
+
+void D3D12RenderDevice::onMinimized(const core::WindowMinimizedEvent& event)
+{
+    if (event.windowId != m_windowId)
+    {
+        return;
+    }
+
+    SUFFER_LOG_DEBUG(D3D12LogCategory, "onMinimized ({})", event.minimized);
+
+    m_minimized = event.minimized;
 }
 
 }

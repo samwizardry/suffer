@@ -1,11 +1,12 @@
 // std
-#include <memory>
 #include <chrono>
 #include <vector>
 #include <cstdint>
 
 // deps
+#include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
+#include <suffer/core/EventBus.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/Input.h>
@@ -18,24 +19,32 @@ SUFFER_D3D12_AGILITY_EXPORTS;
 #endif
 
 using namespace suffer;
-using Scancode = suffer::platform::Scancode;
+using Scancode = platform::Scancode;
+using MouseButtons = platform::MouseButtons;
 
-inline constexpr suffer::core::LogCategory EZLogCategory{ .name = "EZ" };
+inline constexpr core::LogCategory EZLogCategory{ .name = "EZ" };
 
 int main()
 {
-    core::Log::init();
-    SUFFER_LOG_INFO(EZLogCategory, "Starting ez app...");
+#pragma region init
 
-    auto pl = platform::createPlatform();
+    core::Log::init();
+    SUFFER_LOG_INFO(EZLogCategory, "Starting ez app.");
+
+    SUFFER_LOG_INFO(EZLogCategory, "Creating event bus.");
+    core::Scope<core::EventBus> bus = core::createScope<core::EventBus>();
+
+    SUFFER_LOG_INFO(EZLogCategory, "Creating platform.");
+    auto pl = platform::createPlatform(*bus);
     if (!pl)
     {
         SUFFER_LOG_FATAL(EZLogCategory, "Failed to initialize platform.");
         return 1;
     }
 
+    SUFFER_LOG_INFO(EZLogCategory, "Creating window.");
     platform::WindowDesc windowDesc{};
-    windowDesc.title = "EZfd";
+    windowDesc.title = "EZ";
     windowDesc.width = 1280;
     windowDesc.height = 720;
     windowDesc.windowHints = platform::WindowHints::Resizable;
@@ -48,38 +57,25 @@ int main()
         return 1;
     }
 
+    SUFFER_LOG_INFO(EZLogCategory, "Creating render device.");
     rhi::RenderDeviceDesc desc{};
+    desc.vsyncEnabled = true;
     desc.enableDebugRuntime = true;
     desc.enableGPUValidation = true;
     desc.logBufferLifetime = true;
     desc.enableNvrhiValidationLayer = true;
-    auto rd = rhi::d3d12::createRenderDevice(desc, *window);
+    auto rd = rhi::d3d12::createRenderDevice(desc, *bus, *window);
     if (!rd)
     {
         SUFFER_LOG_FATAL(EZLogCategory, "Failed to initialize RenderDevice.");
         return 1;
     }
-
     SUFFER_LOG_INFO(EZLogCategory, "Created {} RenderDevice.", rd->getRendererName());
 
+#pragma endregion
+
     nvrhi::IDevice* device = rd->getDevice();
-
-    // CommandList в NVRHI создаётся один раз и переиспользуется каждый кадр
-    const nvrhi::CommandListHandle commandList = device->createCommandList();
-
-    // Создаём по одному Framebuffer на каждый backbuffer SwapChain (0, 1, 2)
-    const std::uint32_t backBufferCount = rd->getBackBufferCount();
-    std::vector<nvrhi::FramebufferHandle> swapChainFramebuffers(backBufferCount);
-    for (std::uint32_t i = 0; i < backBufferCount; ++i)
-    {
-        const nvrhi::FramebufferDesc fbDesc = nvrhi::FramebufferDesc{}
-            .addColorAttachment(rd->getBackBuffer(i));
-        swapChainFramebuffers[i] = device->createFramebuffer(fbDesc);
-    }
-
-    // set properties
-    //device->SetClearColor({ 0.2f, 0.3f, 0.3f, 1.0f });
-    //device->setVSync(true);
+    nvrhi::CommandListHandle commandList = device->createCommandList();
 
     // VERTEX BUFFER
     //std::array<float, 28> vertices
@@ -90,55 +86,12 @@ int main()
     //    -0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,  // top left
     //};
 
-    //rhi::BufferDesc bd;
-    //bd.ByteSize = sizeof(vertices);
-
-    //auto vb = device->CreateBuffer(bd, vertices.data());
-
     // INDEX BUFFER
-
     //std::array<uint32_t, 6> indices =
     //{
     //    0, 1, 3,
     //    1, 2, 3
     //};
-
-    //bd.ByteSize = sizeof(indices);
-    //auto ib = device->CreateBuffer(bd, indices.data());
-
-    // SHADER
-    //const std::string_view vsSource = "#version 330 core\n"
-    //    "layout (location = 0) in vec3 aPos;\n"
-    //    "layout (location = 1) in vec4 aColor;\n"
-    //    "out vec4 outColor;\n"
-    //    "void main()\n"
-    //    "{\n"
-    //    "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-    //    "   outColor = aColor;\n"
-    //    "}";
-
-    //const std::string_view psSource = "#version 330 core\n"
-    //    "in vec4 outColor;\n"
-    //    "out vec4 FragColor;\n"
-    //    "void main()\n"
-    //    "{\n"
-    //    "FragColor = outColor;\n"
-    //    "}";
-
-    //const rhi::ShaderDesc sd;
-
-    //auto shader = device->CreateShader(sd, vsSource, psSource);
-    //if (!shader)
-    //{
-    //    SUFFER_LOG_FATAL(EZLogCat, "Failed to create shader.");
-    //    return 1;
-    //}
-
-    // INPUT LAYOUT
-    //suffer::rhi::VertexLayout layout{};
-    //layout.Elements.emplace_back(suffer::rhi::VertexElement{ .SemanticIndex = 0, .Format = suffer::rhi::Format::RGB32_FLOAT });
-    //layout.Elements.emplace_back(suffer::rhi::VertexElement{ .SemanticIndex = 1, .Format = suffer::rhi::Format::RGBA32_FLOAT });
-    //auto inputLayout = device->CreateInputLayout(layout);
 
     int frameCount = 0;
     double elapsed = 0.0;
@@ -165,29 +118,19 @@ int main()
         }
 
         pl->pollEvents();
-
-        //for (const auto& item : pl->GetEvents())
-        //{
-        //    if (const auto* e = std::get_if<platform::WindowResizeEvent>(&item))
-        //    {
-        //        SUFFER_LOG_INFO(EZLogCategory, "({}, {})", e->Width, e->Height);
-        //    }
-        //}
+        bus->dispatch();
 
         // Update
 
         if (rd->beginFrame())
         {
-            const std::uint32_t backBufferIndex = rd->getCurrentBackBufferIndex();
-            nvrhi::IFramebuffer* framebuffer = swapChainFramebuffers[backBufferIndex];
-
             commandList->open();
 
             nvrhi::utils::ClearColorAttachment(
                 commandList,
-                framebuffer,
+                rd->getCurrentFramebuffer(),
                 0,
-                nvrhi::Color{ 0.2f, 0.3f, 0.3f, 1.0f });
+                nvrhi::Color{ .15f, .15f, .15f, 1.f });
 
             // nvrhi::GraphicsState state;
             // state.pipeline = pipeline;
@@ -198,14 +141,18 @@ int main()
             // commandList->draw(nvrhi::DrawArguments{}.setVertexCount(3));
 
             commandList->close();
-
             device->executeCommandList(commandList);
             (void)rd->endFrame();
         }
     }
 
     device->waitForIdle();
+    commandList = nullptr;
 
+    rd.reset();
+    window.reset();
+    pl.reset();
+    bus.reset();
     core::Log::shutdown();
 
     return 0;

@@ -12,6 +12,9 @@
 #include <SDL3/SDL.h>
 #include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
+#include <suffer/core/EventBus.h>
+#include <suffer/core/EventScope.h>
+#include <suffer/core/Events.h>
 
 // target
 #include "suffer/platform/IPlatform.h"
@@ -29,9 +32,14 @@ static_assert(static_cast<std::uint8_t>(MouseButtons::Right) == SDL_BUTTON_RMASK
 static_assert(static_cast<std::uint8_t>(MouseButtons::X1) == SDL_BUTTON_X1MASK);
 static_assert(static_cast<std::uint8_t>(MouseButtons::X2) == SDL_BUTTON_X2MASK);
 
-core::Scope<IPlatform> createPlatform()
+core::Scope<IPlatform> createPlatform(core::EventBus& bus)
 {
-    return SDLPlatform::create();
+    return SDLPlatform::create(bus);
+}
+
+SDLPlatform::SDLPlatform(core::EventBus& bus)
+    : m_events{ core::EventScope{ bus } }
+{
 }
 
 SDLPlatform::~SDLPlatform()
@@ -42,9 +50,9 @@ SDLPlatform::~SDLPlatform()
     }
 }
 
-core::Scope<SDLPlatform> SDLPlatform::create()
+core::Scope<SDLPlatform> SDLPlatform::create(core::EventBus& bus)
 {
-    auto platform = core::Scope<SDLPlatform>(new SDLPlatform());
+    auto platform = core::Scope<SDLPlatform>{ new SDLPlatform{ bus } };
     if (!platform->init())
     {
         return nullptr;
@@ -83,50 +91,50 @@ void SDLPlatform::pollEvents()
             m_shouldClose = true;
             break;
 
-        //case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-        //    //m_Events.emplace_back(WindowCloseEvent{ .WindowId = event.window.windowID });
-        //    break;
+        case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+            m_events.enqueue(core::WindowCloseEvent{ .windowId = event.window.windowID });
+            break;
 
-        //case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-        //    //m_Events.emplace_back(
-        //    //    WindowResizeEvent{
-        //    //        .WindowId = event.window.windowID,
-        //    //        .Width = static_cast<uint32_t>(event.window.data1),
-        //    //        .Height = static_cast<uint32_t>(event.window.data2)
-        //    //    });
-        //    break;
+        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+            m_events.enqueue(
+                core::WindowResizeEvent{
+                    .windowId = event.window.windowID,
+                    .width = static_cast<uint32_t>(event.window.data1),
+                    .height = static_cast<uint32_t>(event.window.data2)
+                });
+            break;
 
-        //case SDL_EVENT_WINDOW_MINIMIZED:
-        //    //m_Events.emplace_back(
-        //    //    WindowMinimizedEvent{
-        //    //        .WindowId = event.window.windowID,
-        //    //        .Minimized = true
-        //    //    });
-        //    break;
+        case SDL_EVENT_WINDOW_MINIMIZED:
+            m_events.enqueue(
+                core::WindowMinimizedEvent{
+                    .windowId = event.window.windowID,
+                    .minimized = true
+                });
+            break;
 
-        //case SDL_EVENT_WINDOW_RESTORED:
-        //    //m_Events.emplace_back(
-        //    //    WindowMinimizedEvent{
-        //    //        .WindowId = event.window.windowID,
-        //    //        .Minimized = false
-        //    //    });
-        //    break;
+        case SDL_EVENT_WINDOW_RESTORED:
+            m_events.enqueue(
+                core::WindowMinimizedEvent{
+                    .windowId = event.window.windowID,
+                    .minimized = false
+                });
+            break;
 
-        //case SDL_EVENT_WINDOW_FOCUS_GAINED:
-        //    //m_Events.emplace_back(
-        //    //    WindowFocusEvent{
-        //    //        .WindowId = event.window.windowID,
-        //    //        .Focused = true
-        //    //    });
-        //    break;
+        case SDL_EVENT_WINDOW_FOCUS_GAINED:
+            m_events.enqueue(
+                core::WindowFocusEvent{
+                    .windowId = event.window.windowID,
+                    .focused = true
+                });
+            break;
 
-        //case SDL_EVENT_WINDOW_FOCUS_LOST:
-        //    //m_Events.emplace_back(
-        //    //    WindowFocusEvent{
-        //    //        .WindowId = event.window.windowID,
-        //    //        .Focused = false
-        //    //    });
-        //    break;
+        case SDL_EVENT_WINDOW_FOCUS_LOST:
+            m_events.enqueue(
+                core::WindowFocusEvent{
+                    .windowId = event.window.windowID,
+                    .focused = false
+                });
+            break;
 
         case SDL_EVENT_MOUSE_WHEEL:
             m_mouse.scrollX += event.wheel.x;

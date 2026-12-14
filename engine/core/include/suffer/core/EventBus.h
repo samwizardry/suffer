@@ -101,8 +101,15 @@ private:
 
     struct PendingSubscription
     {
-        EventTypeId eventTypeId{ 0 };
         Subscription data{};
+        EventTypeId eventTypeId{ 0 };
+    };
+
+    struct QueuedEventHeader
+    {
+        EventTypeId eventTypeId;
+        uint32_t payloadOffset;
+        uint32_t nextOffset;
     };
 
     class TriggerGuard
@@ -150,13 +157,6 @@ private:
         DispatchGuard& operator=(const DispatchGuard&) = delete;
         DispatchGuard(DispatchGuard&&) = delete;
         DispatchGuard& operator=(DispatchGuard&&) = delete;
-    };
-
-    struct QueuedEventHeader
-    {
-        EventTypeId eventTypeId;
-        uint32_t payloadOffset;
-        uint32_t nextOffset;
     };
 
 private:
@@ -328,7 +328,7 @@ private:
 
         if (m_triggerDepth > 0)
         {
-            m_pendingSubs.push_back(PendingSubscription{ .eventTypeId = eventTypeId, .data = std::move(sub) });
+            m_pendingSubs.push_back(PendingSubscription{ .data = std::move(sub), .eventTypeId = eventTypeId });
         }
         else
         {
@@ -388,7 +388,7 @@ private:
     {
         if (m_hasPendingRemovals)
         {
-            for (std::vector<Subscription>& subs : m_subs)
+            for (auto& subs : m_subs)
             {
                 std::erase_if(subs, [](const Subscription& sub)
                     {

@@ -71,6 +71,7 @@ public:
     RenderDevice(RenderDevice&&) = delete;
     RenderDevice& operator=(RenderDevice&&) = delete;
 
+    [[nodiscard]] virtual const RenderDeviceDesc& getDesc() const noexcept = 0;
     [[nodiscard]] virtual nvrhi::GraphicsAPI getGraphicsAPI() const noexcept = 0;
     [[nodiscard]] virtual std::string_view getRendererName() const noexcept = 0;
     [[nodiscard]] virtual nvrhi::IDevice* getDevice() noexcept = 0;
@@ -82,6 +83,8 @@ public:
     [[nodiscard]] virtual std::uint32_t getCurrentBackBufferIndex() const noexcept = 0;
     [[nodiscard]] virtual nvrhi::ITexture* getBackBuffer(std::uint32_t index) noexcept = 0;
     [[nodiscard]] virtual nvrhi::ITexture* getCurrentBackBuffer() noexcept = 0;
+    [[nodiscard]] virtual nvrhi::IFramebuffer* getFramebuffer(std::uint32_t index) noexcept = 0;
+    [[nodiscard]] virtual nvrhi::IFramebuffer* getCurrentFramebuffer() noexcept = 0;
 
     [[nodiscard]] virtual bool beginFrame() = 0;
     [[nodiscard]] virtual bool endFrame() = 0;

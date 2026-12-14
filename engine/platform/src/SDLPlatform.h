@@ -2,6 +2,8 @@
 
 // deps
 #include <suffer/core/Core.h>
+#include <suffer/core/EventBus.h>
+#include <suffer/core/EventScope.h>
 
 // target
 #include "suffer/platform/IPlatform.h"
@@ -18,6 +20,8 @@ private:
     KeyboardState m_keyboard{};
     MouseState m_mouse{};
 
+    core::EventScope m_events;
+
 public:
     ~SDLPlatform() override;
 
@@ -26,7 +30,7 @@ public:
     SDLPlatform(SDLPlatform&&) = delete;
     SDLPlatform& operator=(SDLPlatform&&) = delete;
 
-    [[nodiscard]] static core::Scope<SDLPlatform> create();
+    [[nodiscard]] static core::Scope<SDLPlatform> create(core::EventBus& bus);
 
     [[nodiscard]] core::Scope<IWindow> createWindow(const WindowDesc& desc) override;
 
@@ -39,7 +43,7 @@ public:
     void setWindowRelativeMouseMode(IWindow& window, bool enabled) override;
 
 private:
-    SDLPlatform() = default;
+    explicit SDLPlatform(core::EventBus& bus);
     [[nodiscard]] bool init();
 
     void updateKeyboard();
