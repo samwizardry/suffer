@@ -112,6 +112,8 @@ inline void XM_CALLCONV store(float4a& dst, fvec src) noexcept { DirectX::XMStor
 inline void XM_CALLCONV store(float4x4& dst, fmat src) noexcept { DirectX::XMStoreFloat4x4(&dst, src); }
 inline void XM_CALLCONV store(float4x4a& dst, fmat src) noexcept { DirectX::XMStoreFloat4x4A(&dst, src); }
 
+[[nodiscard]] inline vec XM_CALLCONV set(float x, float y, float z, float w) noexcept { return DirectX::XMVectorSet(x, y, z, w); }
+
 [[nodiscard]] inline float XM_CALLCONV getX(fvec a) noexcept { return DirectX::XMVectorGetX(a); }
 [[nodiscard]] inline float XM_CALLCONV getY(fvec a) noexcept { return DirectX::XMVectorGetY(a); }
 [[nodiscard]] inline float XM_CALLCONV getZ(fvec a) noexcept { return DirectX::XMVectorGetZ(a); }
@@ -128,5 +130,31 @@ inline void XM_CALLCONV store(float4x4a& dst, fmat src) noexcept { DirectX::XMSt
 [[nodiscard]] inline vec XM_CALLCONV normalize2(fvec v) noexcept { return DirectX::XMVector2Normalize(v); }
 [[nodiscard]] inline vec XM_CALLCONV normalize3(fvec v) noexcept { return DirectX::XMVector3Normalize(v); }
 [[nodiscard]] inline vec XM_CALLCONV normalize4(fvec v) noexcept { return DirectX::XMVector4Normalize(v); }
+
+[[nodiscard]] inline mat XM_CALLCONV identity() noexcept { return DirectX::XMMatrixIdentity(); }
+
+[[nodiscard]] inline mat XM_CALLCONV lookAt(fvec eye, fvec target, fvec up) noexcept { return DirectX::XMMatrixLookAtRH(eye, target, up); }
+
+[[nodiscard]] inline mat XM_CALLCONV perspectiveReversedZ(float fovY, float aspectRatio, float nearZ, float farZ) noexcept
+{
+    return DirectX::XMMatrixPerspectiveFovRH(fovY, aspectRatio, farZ, nearZ);
+}
+
+[[nodiscard]] inline mat XM_CALLCONV perspectiveInfiniteReversedZ(float fovY, float aspectRatio, float nearZ) noexcept
+{
+    float sinFov = 0.0f;
+    float cosFov = 0.0f;
+    DirectX::XMScalarSinCos(&sinFov, &cosFov, 0.5f * fovY);
+
+    const float height = cosFov / sinFov;
+    const float width = height / aspectRatio;
+
+    return DirectX::XMMatrixSet(
+        width, 0.0f, 0.0f, 0.0f,
+        0.0f, height, 0.0f, 0.0f,
+        0.0f, 0.0f, 0.0f, -1.0f,
+        0.0f, 0.0f, nearZ, 0.0f
+    );
+}
 
 }

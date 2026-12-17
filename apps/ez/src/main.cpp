@@ -80,13 +80,13 @@ int main()
     }
 
     SUFFER_LOG_INFO(EZLogCategory, "Creating render device.");
-    rhi::RenderDeviceDesc desc{};
-    desc.vsyncEnabled = true;
-    desc.enableDebugRuntime = true;
-    desc.enableGPUValidation = true;
-    desc.logBufferLifetime = true;
-    desc.enableNvrhiValidationLayer = true;
-    auto rd = rhi::d3d12::createRenderDevice(desc, *bus, *window);
+    rhi::RenderDeviceDesc rdDesc{};
+    rdDesc.enableDebugRuntime = true;
+    rdDesc.enableGPUValidation = true;
+    rdDesc.logBufferLifetime = true;
+    rdDesc.enableNvrhiValidationLayer = true;
+    rdDesc.vsyncEnabled = true;
+    auto rd = rhi::d3d12::createRenderDevice(rdDesc, *bus, *window);
     if (!rd)
     {
         SUFFER_LOG_FATAL(EZLogCategory, "Failed to initialize RenderDevice.");
@@ -97,6 +97,51 @@ int main()
 #pragma endregion
 
     nvrhi::IDevice* device = rd->getDevice();
+    const nvrhi::Color clearColor{ 0.15f, 0.15f, 0.15f, 1.0f };
+
+#pragma region Create Color, Depth-Stencil textures, scene Framebuffer
+
+    nvrhi::TextureHandle sceneColor;
+    nvrhi::TextureHandle sceneDepth;
+    nvrhi::FramebufferHandle sceneFb;
+
+    auto createSceneTargets = [&](uint32_t width, uint32_t height)
+        {
+            sceneColor = nullptr;
+            sceneDepth = nullptr;
+            sceneFb = nullptr;
+
+            nvrhi::TextureDesc colorDesc{};
+            colorDesc.width = width;
+            colorDesc.height = height;
+            colorDesc.format = rd->getDesc().swapChainFormat;
+            colorDesc.isRenderTarget = true;
+            colorDesc.clearValue = clearColor;
+            colorDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::RenderTarget);
+            colorDesc.debugName = "SceneColor";
+
+            sceneColor = device->createTexture(colorDesc);
+
+            nvrhi::TextureDesc depthDesc{};
+            depthDesc.width = width;
+            depthDesc.height = height;
+            depthDesc.format = nvrhi::Format::D32;
+            depthDesc.isRenderTarget = true;
+            depthDesc.isTypeless = true;
+            depthDesc.clearValue = nvrhi::Color{ 0.0f };
+            depthDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::DepthWrite);
+            depthDesc.debugName = "SceneDepth";
+
+            sceneDepth = device->createTexture(depthDesc);
+
+            sceneFb = device->createFramebuffer(nvrhi::FramebufferDesc{}
+                .addColorAttachment(sceneColor)
+                .setDepthAttachment(sceneDepth));
+        };
+
+    createSceneTargets(rd->getDesc().backBufferWidth, rd->getDesc().backBufferHeight);
+
+#pragma endregion
 
 #pragma region Create shader
 
@@ -167,11 +212,16 @@ int main()
         .setInputLayout(il)
         .addBindingLayout(bl);
 
-    pipelineDesc.renderState.depthStencilState.disableDepthTest();
-    pipelineDesc.renderState.depthStencilState.disableDepthWrite();
-    pipelineDesc.renderState.depthStencilState.disableStencil();
+    pipelineDesc.renderState.rasterState
+        .setFrontCounterClockwise(true)
+        .setCullBack();
 
-    auto pso = device->createGraphicsPipeline(pipelineDesc, rd->getFramebuffer(0)->getFramebufferInfo());
+    pipelineDesc.renderState.depthStencilState
+        .enableDepthTest()
+        .enableDepthWrite()
+        .setDepthFunc(nvrhi::ComparisonFunc::GreaterOrEqual);
+
+    auto pso = device->createGraphicsPipeline(pipelineDesc, sceneFb->getFramebufferInfo());
 
 #pragma endregion
 
@@ -184,7 +234,6 @@ int main()
         .setIsConstantBuffer(true)
         .setIsVolatile(true)
         .setMaxVersions(16)
-        .enableAutomaticStateTracking(nvrhi::ResourceStates::ConstantBuffer)
         .setDebugName("PerFrame Constant Buffer"));
 
     auto perObjectCb = device->createBuffer(nvrhi::BufferDesc{}
@@ -192,7 +241,6 @@ int main()
         .setIsConstantBuffer(true)
         .setIsVolatile(true)
         .setMaxVersions(16)
-        .enableAutomaticStateTracking(nvrhi::ResourceStates::ConstantBuffer)
         .setDebugName("PerObject Constant Buffer"));
 
 #pragma endregion
@@ -236,8 +284,8 @@ int main()
 #pragma region Create index buffer
     constexpr std::array<uint16_t, 6> indices =
     {
-        0, 1, 3,
-        1, 2, 3
+        0, 3, 2,
+        0, 2, 1
     };
 
     const auto ibDesc{ nvrhi::BufferDesc{}
@@ -257,7 +305,9 @@ int main()
     commandList->writeBuffer(vb, vertices.data(), sizeof(Vertex) * vertices.size());
     commandList->writeBuffer(ib, indices.data(), sizeof(uint16_t) * indices.size());
     commandList->close();
+
     device->executeCommandList(commandList);
+
 #pragma endregion
 
     int frameCount = 0;
@@ -288,41 +338,62 @@ int main()
         bus->dispatch();
 
         // Update
-        math::mat view = DirectX::XMMatrixLookAtRH(
-            DirectX::XMVectorSet(.0f, .0f, 5.0f, 1.0f),
-            DirectX::XMVectorSet(.0f, .0f, 0.0f, 1.0f),
-            DirectX::XMVectorSet(.0f, 1.0f, .0f, 1.0f));
-        math::mat proj = DirectX::XMMatrixPerspectiveFovRH(math::toRadians(60.0f), static_cast<float>(rd->getDesc().backBufferWidth) / static_cast<float>(rd->getDesc().backBufferHeight), 0.1f, 100.0f);
-
-        PerFrameConstants pf{};
-        math::store(pf.viewProj, view * proj);
-
-        math::mat model = DirectX::XMMatrixIdentity();
-
-        PerObjectConstants po{};
-        math::store(po.model, model);
 
         if (rd->beginFrame())
         {
-            auto* fb = rd->getCurrentFramebuffer();
+            if (rd->getDesc().backBufferWidth != sceneFb->getFramebufferInfo().width ||
+                rd->getDesc().backBufferHeight != sceneFb->getFramebufferInfo().height)
+            {
+                createSceneTargets(rd->getDesc().backBufferWidth, rd->getDesc().backBufferHeight);
+            }
+
+            math::mat view = math::lookAt(
+                math::set(.0f, .0f, 5.0f, 1.0f),
+                math::set(.0f, .0f, 0.0f, 1.0f),
+                math::set(.0f, 1.0f, .0f, 1.0f));
+
+            math::mat proj = math::perspectiveReversedZ(
+                math::toRadians(60.0f),
+                static_cast<float>(rd->getDesc().backBufferWidth) / static_cast<float>(rd->getDesc().backBufferHeight),
+                0.1f, 1000.0f);
+
+            PerFrameConstants pf{};
+            math::store(pf.viewProj, view * proj);
+
+            math::mat model = math::identity();
+
+            PerObjectConstants po{};
+            math::store(po.model, model);
 
             commandList->open();
 
-            nvrhi::utils::ClearColorAttachment(commandList, fb, 0, nvrhi::Color{ .15f, .15f, .15f, 1.f });
+            nvrhi::utils::ClearColorAttachment(commandList, sceneFb, 0, clearColor);
+            nvrhi::utils::ClearDepthStencilAttachment(commandList, sceneFb, 0.0f, 0);
 
             commandList->writeBuffer(perFrameCb, &pf, sizeof(PerFrameConstants));
             commandList->writeBuffer(perObjectCb, &po, sizeof(PerObjectConstants));
 
             auto graphicsState = nvrhi::GraphicsState{}
                 .setPipeline(pso)
-                .setFramebuffer(fb)
-                .setViewport(nvrhi::ViewportState{}.addViewportAndScissorRect(nvrhi::Viewport{ static_cast<float>(rd->getDesc().backBufferWidth), static_cast<float>(rd->getDesc().backBufferHeight) }))
+                .setFramebuffer(sceneFb)
+                .setViewport(nvrhi::ViewportState{}
+                    .addViewportAndScissorRect(nvrhi::Viewport{ static_cast<float>(rd->getDesc().backBufferWidth), static_cast<float>(rd->getDesc().backBufferHeight) }))
                 .addBindingSet(bs)
                 .addVertexBuffer(vbBinding)
                 .setIndexBuffer(ibBinding);
 
             commandList->setGraphicsState(graphicsState);
-            commandList->drawIndexed(nvrhi::DrawArguments{}.setVertexCount(indices.size()));
+            commandList->drawIndexed(
+                nvrhi::DrawArguments{}
+                    .setVertexCount(static_cast<uint32_t>(indices.size())
+                )
+            );
+
+            commandList->copyTexture(
+                rd->getCurrentBackBuffer(),
+                nvrhi::TextureSlice{},
+                sceneColor,
+                nvrhi::TextureSlice{});
 
             commandList->close();
             device->executeCommandList(commandList);
@@ -332,6 +403,8 @@ int main()
 
     device->waitForIdle();
     commandList = nullptr;
+
+
 
     ib = nullptr;
     vb = nullptr;
@@ -343,6 +416,9 @@ int main()
     il = nullptr;
     vs = nullptr;
     ps = nullptr;
+    sceneColor = nullptr;
+    sceneDepth = nullptr;
+    sceneFb = nullptr;
 
     rd.reset();
     window.reset();

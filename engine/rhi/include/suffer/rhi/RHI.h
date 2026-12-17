@@ -43,7 +43,6 @@ struct RenderDeviceDesc
     uint32_t swapChainBufferCount = 3;
     uint32_t refreshRate = 0;
 
-    //nvrhi::Format depthBufferFormat = nvrhi::Format::UNKNOWN;
     //std::uint32_t maxFramesInFlight = 2;
 
     bool vsyncEnabled = true;
