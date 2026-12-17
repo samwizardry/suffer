@@ -1,5 +1,9 @@
 #pragma once
 
+// std
+#include <string>
+#include <vector>
+
 // deps
 #include <suffer/core/Core.h>
 #include <suffer/core/EventBus.h>
@@ -25,4 +29,15 @@ namespace suffer::rhi::d3d12 {
     core::EventBus& bus,
     platform::IWindow& window);
 
+[[nodiscard]] bool compileShader(
+    const std::wstring& path,
+    const std::wstring& entryPoint,
+    const std::wstring& targetProfile,
+    bool isDebug,
+    CompiledShader& out);
+
+[[nodiscard]] bool compileShader(
+    const std::wstring& path,
+    const std::vector<std::wstring>& args,
+    CompiledShader& out);
 }

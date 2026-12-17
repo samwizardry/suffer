@@ -7,8 +7,6 @@
 #include <memory>
 #include <vector>
 #include <string>
-#include <cstddef>
-#include <cstring>
 
 // deps
 #include <suffer/core/Core.h>
@@ -34,21 +32,7 @@
 // target
 #include "suffer/rhi/d3d12/D3D12.h"
 #include "Constants.h"
-
-namespace {
-
-std::string getAdapterName(const DXGI_ADAPTER_DESC& aDesc)
-{
-    const size_t length = wcsnlen(static_cast<LPCWCH>(aDesc.Description), _countof(aDesc.Description));
-
-    std::string name;
-    name.resize(length);
-    WideCharToMultiByte(CP_UTF8, 0, static_cast<LPCWCH>(aDesc.Description), static_cast<int>(length), name.data(), static_cast<int>(name.size()), nullptr, nullptr);
-
-    return name;
-}
-
-}
+#include "Utils.h"
 
 namespace suffer::rhi::d3d12 {
 
@@ -212,7 +196,11 @@ bool D3D12RenderDevice::createAdapter()
     hr = m_dxgiAdapter->GetDesc(&aDesc);
     if (SUCCEEDED(hr))
     {
-        m_rendererName = getAdapterName(aDesc);
+        if (!suffer::rhi::d3d12::wstringToUtf8(aDesc.Description, m_rendererName))
+        {
+            SUFFER_LOG_ERROR(suffer::rhi::d3d12::D3D12LogCategory, "Failed to retrieve the adapter name in UTF8 format.");
+            m_rendererName = "???";
+        }
     }
     else
     {

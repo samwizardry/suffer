@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include <array>
+#include <vector>
 #include <string>
 #include <string_view>
 
@@ -91,6 +92,19 @@ public:
 
 protected:
     RenderDevice() = default;
+};
+
+struct ShaderHash {
+    uint32_t flags;
+    std::array<std::byte, 16> hashDigest;
+};
+
+struct CompiledShader
+{
+    std::vector<std::byte> bytecode;
+    std::vector<std::byte> pdb;
+    std::string pdbName;
+    ShaderHash hash{};
 };
 
 }
