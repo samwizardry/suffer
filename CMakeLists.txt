@@ -12,6 +12,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 include(SufferHelpers)
 
+option(SUFFER_BUILD_TESTS "Build unit tests" ON)
 option(SUFFER_BUILD_CLIENT "Build client-only engine modules and runtime" ON)
 option(SUFFER_BUILD_EDITOR "Build editor application (Windows only)" OFF)
 option(SUFFER_ENABLE_CLANG_TIDY "Run clang-tidy during build" OFF)
@@ -51,4 +52,9 @@ if(SUFFER_BUILD_CLIENT)
     #if(SUFFER_BUILD_EDITOR)
     #    add_subdirectory("apps/editor")
     #endif()
+endif()
+
+if(SUFFER_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory("tests")
 endif()

@@ -47,7 +47,6 @@ D3D12RenderDevice::D3D12RenderDevice(const RenderDeviceDesc& desc, core::EventBu
     , m_pendingWidth{ m_desc.backBufferWidth }
     , m_pendingHeight{ m_desc.backBufferHeight }
     , m_windowVisible{ m_desc.backBufferWidth > 0 && m_desc.backBufferHeight > 0 }
-    , m_minimized{ false }
 {
 }
 

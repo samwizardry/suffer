@@ -13,6 +13,13 @@ function(suffer_apply_common_settings target_name)
         target_compile_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic)
     endif()
 
+    if(WIN32)
+        target_compile_definitions(${target_name} PRIVATE
+            WIN32_LEAN_AND_MEAN
+            NOMINMAX
+        )
+    endif()
+
     if(SUFFER_ENABLE_CLANG_TIDY)
         find_program(SUFFER_CLANG_TIDY_EXE NAMES clang-tidy)
         if(NOT SUFFER_CLANG_TIDY_EXE)
@@ -31,14 +38,7 @@ function(suffer_configure_module target_name)
         add_library(${ARG_ALIAS} ALIAS ${target_name})
     endif()
 
-    suffer_apply_common_settings(${target_name}
-        if(WIN32)
-            target_compile_definitions(${target_name} PRIVATE
-                WIN32_LEAN_AND_MEAN
-                NOMINMAX
-            )
-        endif()
-    )
+    suffer_apply_common_settings(${target_name})
 
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/include")
         target_include_directories(${target_name}
@@ -68,14 +68,7 @@ endfunction()
 function(suffer_configure_app target_name)
     cmake_parse_arguments(ARG "" "PCH" "DEPS" ${ARGN})
 
-    suffer_apply_common_settings(${target_name}
-        if(WIN32)
-            target_compile_definitions(${target_name} PRIVATE
-                WIN32_LEAN_AND_MEAN
-                NOMINMAX
-            )
-        endif()
-    )
+    suffer_apply_common_settings(${target_name})
 
     if(ARG_DEPS)
         target_link_libraries(${target_name} PRIVATE ${ARG_DEPS})
@@ -112,4 +105,29 @@ function(suffer_apply_pch target_name pch_file)
     endif()
 
     target_precompile_headers(${target_name} PRIVATE "${pch_file}")
+endfunction()
+
+function(suffer_configure_test target_name)
+    cmake_parse_arguments(ARG "" "" "DEPS" ${ARGN})
+    target_compile_features(${target_name} PUBLIC cxx_std_20)
+    set_target_properties(${target_name} PROPERTIES
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(${target_name} PRIVATE /W4 /permissive- /utf-8)
+    else()
+        target_compile_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    if(WIN32)
+        target_compile_definitions(${target_name} PRIVATE
+            WIN32_LEAN_AND_MEAN
+            NOMINMAX
+        )
+    endif()
+    target_link_libraries(${target_name} PRIVATE
+        Catch2::Catch2WithMain
+        ${ARG_DEPS}
+    )
+    catch_discover_tests(${target_name})
 endfunction()

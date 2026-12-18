@@ -6,7 +6,8 @@
   "dependencies": [
     "fmt",
     "spdlog",
-    "directxmath"
+    "directxmath",
+    "catch2"
   ],
   "features": {
     "client": {

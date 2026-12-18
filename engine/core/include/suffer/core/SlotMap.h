@@ -135,7 +135,7 @@ public:
 
     [[nodiscard]] const T* tryGet(SlotHandle handle) const noexcept
     {
-        if (IsValid(handle))
+        if (isValid(handle))
         {
             return &m_data[m_slots[handle.index].dataIndex];
         }
@@ -154,7 +154,7 @@ public:
 
     bool erase(SlotHandle handle) noexcept(std::is_nothrow_move_assignable_v<T>)
     {
-        if (!IsValid(handle))
+        if (!isValid(handle))
         {
             return false;
         }
