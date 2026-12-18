@@ -3,6 +3,3 @@
 out
 build
 vcpkg_installed
-
-# DELETE
-CMakePresets_old.json

@@ -15,6 +15,7 @@
 #include <suffer/platform/Input.h>
 #include <suffer/rhi/RHI.h>
 #include <suffer/rhi/d3d12/D3D12.h>
+#include <suffer/renderer/Camera.h>
 #include <nvrhi/utils.h>
 
 #ifdef SUFFER_WITH_D3D12
@@ -189,7 +190,7 @@ int main()
         .setElementStride(sizeof(Vertex))
     );
 
-    auto il = device->createInputLayout(inputLyoutDesc.data(), inputLyoutDesc.size(), nullptr);
+    auto il = device->createInputLayout(inputLyoutDesc.data(), static_cast<uint32_t>(inputLyoutDesc.size()), nullptr);
 
 #pragma endregion
 
@@ -206,22 +207,23 @@ int main()
 
 #pragma region Create PSO
 
-    auto pipelineDesc = nvrhi::GraphicsPipelineDesc{}
+    nvrhi::GraphicsPipelineDesc psoDesc;
+    psoDesc
         .setVertexShader(vs)
         .setPixelShader(ps)
         .setInputLayout(il)
         .addBindingLayout(bl);
 
-    pipelineDesc.renderState.rasterState
+    psoDesc.renderState.rasterState
         .setFrontCounterClockwise(true)
         .setCullBack();
 
-    pipelineDesc.renderState.depthStencilState
+    psoDesc.renderState.depthStencilState
         .enableDepthTest()
         .enableDepthWrite()
         .setDepthFunc(nvrhi::ComparisonFunc::GreaterOrEqual);
 
-    auto pso = device->createGraphicsPipeline(pipelineDesc, sceneFb->getFramebufferInfo());
+    auto pso = device->createGraphicsPipeline(psoDesc, sceneFb->getFramebufferInfo());
 
 #pragma endregion
 
@@ -318,15 +320,19 @@ int main()
     const auto& keyboard = pl->getKeyboard();
     const auto& mouse = pl->getMouse();
 
+    renderer::Camera cam{ renderer::ProjectionType::Perspective,
+        static_cast<float>(rd->getDesc().backBufferWidth),
+        static_cast<float>(rd->getDesc().backBufferHeight) };
+
     while (!pl->shouldClose())
     {
         ++frameCount;
 
         auto now = std::chrono::system_clock::now();
-        auto delta = std::chrono::duration<double>{ now - lastTime }.count();
+        auto dt = std::chrono::duration<double>{ now - lastTime }.count();
         lastTime = now;
 
-        elapsed += delta;
+        elapsed += dt;
         if (elapsed >= 1.0)
         {
             SUFFER_LOG_INFO(EZLogCategory, "FPS: {}", frameCount);
@@ -338,6 +344,16 @@ int main()
         bus->dispatch();
 
         // Update
+        if (mouse.isPressed(platform::MouseButtons::Right))
+        {
+            pl->setWindowRelativeMouseMode(*window, true);
+        }
+        if (mouse.isReleased(platform::MouseButtons::Right))
+        {
+            pl->setWindowRelativeMouseMode(*window, false);
+        }
+
+        cam.update(static_cast<float>(dt), keyboard, mouse);
 
         if (rd->beginFrame())
         {
@@ -345,25 +361,13 @@ int main()
                 rd->getDesc().backBufferHeight != sceneFb->getFramebufferInfo().height)
             {
                 createSceneTargets(rd->getDesc().backBufferWidth, rd->getDesc().backBufferHeight);
+                cam.setViewportSize(static_cast<float>(rd->getDesc().backBufferWidth), static_cast<float>(rd->getDesc().backBufferHeight));
             }
 
-            math::mat view = math::lookAt(
-                math::set(.0f, .0f, 5.0f, 1.0f),
-                math::set(.0f, .0f, 0.0f, 1.0f),
-                math::set(.0f, 1.0f, .0f, 1.0f));
-
-            math::mat proj = math::perspectiveReversedZ(
-                math::toRadians(60.0f),
-                static_cast<float>(rd->getDesc().backBufferWidth) / static_cast<float>(rd->getDesc().backBufferHeight),
-                0.1f, 1000.0f);
-
-            PerFrameConstants pf{};
-            math::store(pf.viewProj, view * proj);
-
-            math::mat model = math::identity();
+            PerFrameConstants pf{ .viewProj = cam.getViewProjection() };
 
             PerObjectConstants po{};
-            math::store(po.model, model);
+            math::store(po.model, math::identity());
 
             commandList->open();
 

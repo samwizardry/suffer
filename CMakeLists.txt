@@ -37,6 +37,7 @@ if(SUFFER_BUILD_CLIENT)
 
     add_subdirectory("engine/platform")
     add_subdirectory("engine/rhi")
+    add_subdirectory("engine/renderer")
 
     if(SUFFER_WITH_D3D12)
         add_subdirectory("engine/rhi-d3d12")

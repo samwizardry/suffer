@@ -7,4 +7,5 @@ suffer_configure_app(ez-to-use
         suffer::core
         suffer::platform
         suffer::rhi-d3d12
+        suffer::renderer
 )
