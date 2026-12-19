@@ -27,7 +27,7 @@
 #include <directx/d3d12.h>
 #include <directx/d3dx12.h>
 #include <dxgi1_6.h>
-#include <dxcapi.h>
+#include <directx-dxc/dxcapi.h>
 
 // target
 #include "suffer/rhi/d3d12/D3D12.h"
@@ -79,7 +79,7 @@ D3D12RenderDevice::~D3D12RenderDevice()
 
 core::Scope<D3D12RenderDevice> D3D12RenderDevice::create(const RenderDeviceDesc& desc, platform::IWindow& window, core::EventBus& eventBus)
 {
-    auto device = core::Scope<D3D12RenderDevice>{ new D3D12RenderDevice{ desc, eventBus } };
+    core::Scope<D3D12RenderDevice> device{ new D3D12RenderDevice{ desc, eventBus } };
     if (!device->init(window))
     {
         return nullptr;
@@ -467,7 +467,7 @@ bool D3D12RenderDevice::createRenderTargets()
         }
 
         const nvrhi::FramebufferDesc fbDesc = nvrhi::FramebufferDesc{}
-            .addColorAttachment(m_rhiSwapChainBuffers[i].Get());
+        .addColorAttachment(m_rhiSwapChainBuffers[i].Get());
 
         m_swapChainFramebuffers[i] = m_nvrhiDevice->createFramebuffer(fbDesc);
 

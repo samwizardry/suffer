@@ -8,6 +8,8 @@
 #include <string>
 #include <cstddef>
 #include <utility>
+#include <filesystem>
+#include <string_view>
 
 // deps
 #include <suffer/core/Core.h>
@@ -17,8 +19,7 @@
 #include <windows.h>
 #include <wrl/client.h>
 // directx 12
-#include <dxcapi.h>
-#include <d3d12shader.h>
+#include <directx-dxc/dxcapi.h>
 
 // target
 #include "suffer/rhi/d3d12/D3D12.h"
@@ -72,23 +73,22 @@ bool D3D12ShaderCompiler::init()
 }
 
 bool D3D12ShaderCompiler::compileShader(
-    const std::string& path,
-    const std::string& entryPoint,
-    const std::string& targetProfile,
+    const std::filesystem::path& path,
+    std::string_view entryPoint,
+    std::string_view targetProfile,
     bool isDebug,
     CompiledShader& out)
 {
     std::vector<std::string> args;
-    args.push_back(path); // имя файла (для сообщений об ошибках и PDB)
 
     if (!entryPoint.empty())
     {
         args.emplace_back("-E");
-        args.push_back(entryPoint);
+        args.emplace_back(entryPoint);
     }
 
     args.emplace_back("-T");
-    args.push_back(targetProfile);
+    args.emplace_back(targetProfile);
 
     args.emplace_back("-HV");
     args.emplace_back("2021");
@@ -117,8 +117,8 @@ bool D3D12ShaderCompiler::compileShader(
 }
 
 //NOLINTBEGIN(readability-function-cognitive-complexity)
-[[nodiscard]] bool D3D12ShaderCompiler::compileShader(
-    const std::string& path,
+bool D3D12ShaderCompiler::compileShader(
+    const std::filesystem::path& path,
     const std::vector<std::string>& args,
     CompiledShader& out)
 {
@@ -129,14 +129,7 @@ bool D3D12ShaderCompiler::compileShader(
     uint32_t codePage = CP_UTF8;
     Microsoft::WRL::ComPtr<IDxcBlobEncoding> sourceBlob = nullptr;
 
-    std::wstring wpath;
-    if (!utf8ToWString(path, wpath))
-    {
-        SUFFER_LOG_ERROR(D3D12LogCategory, "utf8ToWString [1] failed.");
-        return false;
-    }
-
-    hr = m_utils->LoadFile(wpath.c_str(), &codePage, &sourceBlob);
+    hr = m_utils->LoadFile(path.c_str(), &codePage, &sourceBlob);
     if (FAILED(hr))
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "LoadFile failed with error code: {:#010x}",
@@ -162,14 +155,16 @@ bool D3D12ShaderCompiler::compileShader(
 
     // Перевод аргументов в LPCWSTR формат
     std::vector<std::wstring> wargs;
-    wargs.reserve(args.size());
+    wargs.reserve(args.size() + 1);
+
+    wargs.emplace_back(path.c_str()); // имя файла (для сообщений об ошибках и PDB)
 
     for (const auto& arg : args)
     {
         std::wstring warg;
         if (!utf8ToWString(arg, warg))
         {
-            SUFFER_LOG_ERROR(D3D12LogCategory, "utf8ToWString [2] failed.");
+            SUFFER_LOG_ERROR(D3D12LogCategory, "utf8ToWString failed.");
             return false;
         }
         wargs.push_back(std::move(warg));

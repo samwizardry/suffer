@@ -22,21 +22,37 @@ SUFFER_D3D12_AGILITY_EXPORTS;
 namespace {
 
 suffer::core::Scope<suffer::rhi::RenderDevice> createRenderDevice(
+    const suffer::platform::WindowDesc& windowDesc,
     suffer::platform::IWindow& window,
     suffer::core::EventBus& eventBus)
 {
     suffer::rhi::RenderDeviceDesc renderDeviceDesc;
     renderDeviceDesc.enableDebugRuntime = true;
     renderDeviceDesc.enableGPUValidation = true;
+    renderDeviceDesc.treatWarningsAsErrors = false;
+
     renderDeviceDesc.logBufferLifetime = true;
     renderDeviceDesc.enableNvrhiValidationLayer = true;
+
+    renderDeviceDesc.backBufferWidth = windowDesc.width;
+    renderDeviceDesc.backBufferHeight = windowDesc.height;
+
     renderDeviceDesc.vsyncEnabled = true;
 
 #ifdef SUFFER_WITH_D3D12
     return suffer::rhi::d3d12::createRenderDevice(renderDeviceDesc, window, eventBus);
-#endif // SUFFER_WITH_D3D12
-
+#else
     return nullptr;
+#endif
+}
+
+suffer::core::Scope<suffer::rhi::IShaderCompiler> createShaderCompiler()
+{
+#ifdef SUFFER_WITH_D3D12
+    return suffer::rhi::d3d12::createShaderCompiler();
+#else
+    return nullptr;
+#endif
 }
 
 }
@@ -62,7 +78,7 @@ int main()
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Creating window.");
     suffer::platform::WindowDesc windowDesc;
-    windowDesc.title = "EZ";
+    windowDesc.title = "Runtime";
     windowDesc.width = 1280;
     windowDesc.height = 720;
     windowDesc.windowHints = suffer::platform::WindowHints::Resizable;
@@ -79,7 +95,7 @@ int main()
     SUFFER_LOG_INFO(RuntimeLogCategory, "Window created.");
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Creating render device.");
-    suffer::core::Scope<suffer::rhi::RenderDevice> renderDevice = createRenderDevice(*window, *eventBus);
+    suffer::core::Scope<suffer::rhi::RenderDevice> renderDevice = createRenderDevice(windowDesc, *window, *eventBus);
     if (!renderDevice)
     {
         SUFFER_LOG_FATAL(RuntimeLogCategory, "Render device creation failed!");
@@ -87,14 +103,24 @@ int main()
     }
     SUFFER_LOG_INFO(RuntimeLogCategory, "{} render device created.", renderDevice->getRendererName());
 
+    SUFFER_LOG_INFO(RuntimeLogCategory, "Creating shader compiler.");
+    suffer::core::Scope<suffer::rhi::IShaderCompiler> shaderCompiler = createShaderCompiler();
+    if (!shaderCompiler)
+    {
+        SUFFER_LOG_FATAL(RuntimeLogCategory, "Shader compiler creation failed!");
+        return 1;
+    }
+    SUFFER_LOG_INFO(RuntimeLogCategory, "Shader compiler created.");
+
     suffer::core::Scope<suffer::client::ClientHost> host =
-        suffer::core::createScope<suffer::client::ClientHost>(*platform, *window, *renderDevice);
+        suffer::core::createScope<suffer::client::ClientHost>(*eventBus, *platform, *window, *renderDevice, *shaderCompiler);
 
     host->run();
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Shutting down runtime...");
 
     host.reset();
+    shaderCompiler.reset();
     renderDevice.reset();
     window.reset();
     platform.reset();

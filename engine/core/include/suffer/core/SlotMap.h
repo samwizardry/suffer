@@ -96,7 +96,7 @@ public:
             m_slots.emplace_back(dataIndex, 1);
         }
 
-        m_erase.push_back(slotIndex);
+        m_erase.emplace_back(slotIndex);
 
         return SlotHandle{ .index = slotIndex, .generation = m_slots[slotIndex].generation };
     }

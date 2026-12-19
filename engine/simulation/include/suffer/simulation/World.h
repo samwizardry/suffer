@@ -9,12 +9,12 @@ using Entity = entt::entity;
 class World
 {
 private:
-    entt::registry registry;
+    entt::registry m_registry;
 
 public:
     Entity create()
     {
-        Entity id = registry.create();
+        Entity id = m_registry.create();
         return id;
     }
 };

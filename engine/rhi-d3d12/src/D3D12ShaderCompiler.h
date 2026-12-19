@@ -3,6 +3,8 @@
 // std
 #include <string>
 #include <vector>
+#include <filesystem>
+#include <string_view>
 
 // deps
 #include <suffer/core/Core.h>
@@ -11,8 +13,7 @@
 #include <windows.h>
 #include <wrl/client.h>
 // directx 12
-#include <dxcapi.h>
-#include <d3d12shader.h>
+#include <directx-dxc/dxcapi.h>
 
 namespace suffer::rhi::d3d12 {
 
@@ -34,14 +35,14 @@ public:
     D3D12ShaderCompiler& operator=(D3D12ShaderCompiler&&) = delete;
 
     [[nodiscard]] bool compileShader(
-        const std::string& path,
-        const std::string& entryPoint,
-        const std::string& targetProfile,
+        const std::filesystem::path& path,
+        std::string_view entryPoint,
+        std::string_view targetProfile,
         bool isDebug,
         CompiledShader& out) override;
 
     [[nodiscard]] bool compileShader(
-        const std::string& path,
+        const std::filesystem::path& path,
         const std::vector<std::string>& args,
         CompiledShader& out) override;
 

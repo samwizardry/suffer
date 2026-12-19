@@ -7,6 +7,7 @@
 #include <vector>
 #include <string>
 #include <string_view>
+#include <filesystem>
 
 // deps
 #include <nvrhi/nvrhi.h>
@@ -106,6 +107,7 @@ struct CompiledShader
     ShaderHash hash{};
 };
 
+// Не многопоточный, по 1 инстансу на поток
 class IShaderCompiler
 {
 public:
@@ -116,14 +118,14 @@ public:
     IShaderCompiler& operator=(IShaderCompiler&&) = delete;
 
     [[nodiscard]] virtual bool compileShader(
-        const std::string& path,
-        const std::string& entryPoint,
-        const std::string& targetProfile,
+        const std::filesystem::path& path,
+        std::string_view entryPoint,
+        std::string_view targetProfile,
         bool isDebug,
         CompiledShader& out) = 0;
 
     [[nodiscard]] virtual bool compileShader(
-        const std::string& path,
+        const std::filesystem::path& path,
         const std::vector<std::string>& args,
         CompiledShader& out) = 0;
 
