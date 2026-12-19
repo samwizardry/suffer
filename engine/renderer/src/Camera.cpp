@@ -6,6 +6,9 @@
 
 // deps
 #include <suffer/core/Math.h>
+#include <suffer/core/MathConvert.h>
+#include <suffer/core/MathVector.h>
+#include <suffer/core/MathMatrix.h>
 #include <suffer/platform/Input.h>
 
 namespace suffer::renderer {
@@ -19,10 +22,10 @@ Camera::Camera(ProjectionType type, float viewWidth, float viewHeight, float fov
     , m_nearZ{ nearZ }
     , m_farZ{ farZ }
 {
-    const math::mat rotation = math::rotationRollPitchYaw(math::toRadians(m_pitch), math::toRadians(m_yaw), 0.0f);
-    const math::vec forward = math::normalize3(math::vec3TransformNormal(math::load(math::Forward), rotation));
-    const math::vec up = math::normalize3(math::vec3TransformNormal(math::load(math::Up), rotation));
-    math::store(m_view, math::lookTo(math::load(m_position), forward, up));
+    const math::mat rotation = math::matRotationRollPitchYaw(math::toRadians(m_pitch), math::toRadians(m_yaw), 0.0f);
+    const math::vec forward = math::vec3Normalize(math::vec3TransformNormal(math::Forward, rotation));
+    const math::vec up = math::vec3Normalize(math::vec3TransformNormal(math::Up, rotation));
+    math::storeFloat4x4(&m_view, math::matLookToRH(math::loadFloat3(&m_position), forward, up));
 
     calculateProjection();
 }
@@ -37,11 +40,11 @@ void Camera::update(float dt, const platform::KeyboardState& keyboard, const pla
         m_pitch = std::clamp(m_pitch, -89.0f, 89.0f);
     }
 
-    const math::mat rotation = math::rotationRollPitchYaw(math::toRadians(m_pitch), math::toRadians(m_yaw), 0.0f);
+    const math::mat rotation = math::matRotationRollPitchYaw(math::toRadians(m_pitch), math::toRadians(m_yaw), 0.0f);
 
-    const math::vec forward = math::normalize3(math::vec3TransformNormal(math::load(math::Forward), rotation));
-    const math::vec right = math::normalize3(math::vec3TransformNormal(math::load(math::Right), rotation));
-    const math::vec up = math::normalize3(math::vec3TransformNormal(math::load(math::Up), rotation));
+    const math::vec forward = math::vec3Normalize(math::vec3TransformNormal(math::Forward, rotation));
+    const math::vec right = math::vec3Normalize(math::vec3TransformNormal(math::Right, rotation));
+    const math::vec up = math::vec3Normalize(math::vec3TransformNormal(math::Up, rotation));
 
     float moveForward = 0.0f;
     float moveRight = 0.0f;
@@ -63,19 +66,19 @@ void Camera::update(float dt, const platform::KeyboardState& keyboard, const pla
         moveRight += 1.0f;
     }
 
-    math::vec position = math::load(m_position);
+    math::vec position = math::loadFloat3(&m_position);
 
     if (moveForward != 0.0f || moveRight != 0.0f)
     {
-        const math::vec moveDir = math::normalize3(math::add(math::scale(forward, moveForward), math::scale(right, moveRight)));
-        position = math::add(position, math::scale(moveDir, m_moveSpeed * dt));
-        math::store(m_position, position);
+        const math::vec moveDir = math::vec3Normalize(math::vecAdd(math::vecScale(forward, moveForward), math::vecScale(right, moveRight)));
+        position = math::vecAdd(position, math::vecScale(moveDir, m_moveSpeed * dt));
+        math::storeFloat3(&m_position, position);
     }
 
-    const math::mat view = math::lookTo(position, forward, up);
-    math::store(m_view, view);
+    const math::mat view = math::matLookToRH(position, forward, up);
+    math::storeFloat4x4(&m_view, view);
 
-    math::store(m_viewProj, view * math::load(m_proj));
+    math::storeFloat4x4(&m_viewProj, view * math::loadFloat4x4(&m_proj));
 }
 
 void Camera::setProjectionType(ProjectionType type) noexcept
@@ -143,15 +146,15 @@ void Camera::calculateProjection() noexcept
     switch (m_type)
     {
     case ProjectionType::Orthographic:
-        proj = math::orthographicReversedZ(m_orthoSize * aspectRatio, m_orthoSize, m_nearZ, m_farZ);
+        proj = math::matOrthographicReversedZRH(m_orthoSize * aspectRatio, m_orthoSize, m_nearZ, m_farZ);
         break;
     case ProjectionType::Perspective:
-        proj = math::perspectiveReversedZ(math::toRadians(m_fovY), aspectRatio, m_nearZ, m_farZ);
+        proj = math::matPerspectiveReversedZForRH(math::toRadians(m_fovY), aspectRatio, m_nearZ, m_farZ);
         break;
     }
 
-    math::store(m_proj, proj);
-    math::store(m_viewProj, math::load(m_view) * math::load(m_proj));
+    math::storeFloat4x4(&m_proj, proj);
+    math::storeFloat4x4(&m_viewProj, math::loadFloat4x4(&m_view) * math::loadFloat4x4(&m_proj));
 }
 
 }

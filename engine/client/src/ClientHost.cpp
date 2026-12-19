@@ -24,8 +24,8 @@ ClientHost::~ClientHost()
 
 void ClientHost::run()
 {
-    while (!m_platform->ShouldClose()) {
-        m_platform->PollEvents();
+    while (!m_platform->shouldClose()) {
+        m_platform->pollEvents();
 
         // Update
 

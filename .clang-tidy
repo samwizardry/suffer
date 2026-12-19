@@ -62,4 +62,4 @@ CheckOptions:
   misc-include-cleaner.UnusedIncludes: true
   misc-include-cleaner.MissingIncludes: true
   misc-include-cleaner.DeduplicateFindings: true
-  misc-include-cleaner.IgnoreHeaders: 'SDL3[/\\].*;spdlog[/\\].*;fmt[/\\].*;nvrhi[/\\].*;imgui.*\.h;directx[/\\].*;directxmath[/\\].*;DirectXMath.*\.h;d3d12.*\.h;dxgi.*\.h;dxcapi\.h;wrl[/\\].*;Windows Kits[/\\].*'
+  misc-include-cleaner.IgnoreHeaders: 'SDL3[/\\].*;spdlog[/\\].*;fmt[/\\].*;nvrhi[/\\].*;imgui.*\.h;directx[/\\].*;directxmath[/\\].*;DirectXMath.*\.h;d3d12.*\.h;dxgi.*\.h;dxcapi\.h;wrl[/\\].*;Windows Kits[/\\].*;entt[/\\].*;'

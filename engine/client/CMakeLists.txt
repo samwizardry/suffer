@@ -13,4 +13,5 @@ suffer_configure_module(suffer-client
         suffer::simulation
         suffer::platform
         suffer::rhi
+        suffer::renderer
 )

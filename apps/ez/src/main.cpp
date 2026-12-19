@@ -1,5 +1,4 @@
 // std
-#include <chrono>
 #include <vector>
 #include <array>
 #include <cstdint>
@@ -9,6 +8,9 @@
 #include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
 #include <suffer/core/Math.h>
+#include <suffer/core/MathConvert.h>
+#include <suffer/core/MathMatrix.h>
+#include <suffer/core/Timer.h>
 #include <suffer/core/EventBus.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/IPlatform.h>
@@ -87,7 +89,7 @@ int main()
     rdDesc.logBufferLifetime = true;
     rdDesc.enableNvrhiValidationLayer = true;
     rdDesc.vsyncEnabled = true;
-    auto rd = rhi::d3d12::createRenderDevice(rdDesc, *bus, *window);
+    auto rd = rhi::d3d12::createRenderDevice(rdDesc, *window, *bus);
     if (!rd)
     {
         SUFFER_LOG_FATAL(EZLogCategory, "Failed to initialize RenderDevice.");
@@ -315,8 +317,6 @@ int main()
     int frameCount = 0;
     double elapsed = 0.0;
 
-    auto lastTime = std::chrono::system_clock::now();
-
     const auto& keyboard = pl->getKeyboard();
     const auto& mouse = pl->getMouse();
 
@@ -324,15 +324,13 @@ int main()
         static_cast<float>(rd->getDesc().backBufferWidth),
         static_cast<float>(rd->getDesc().backBufferHeight) };
 
+    core::Timer timer{};
+    timer.start();
     while (!pl->shouldClose())
     {
+        timer.tick();
         ++frameCount;
-
-        auto now = std::chrono::system_clock::now();
-        auto dt = std::chrono::duration<double>{ now - lastTime }.count();
-        lastTime = now;
-
-        elapsed += dt;
+        elapsed += timer.delta();
         if (elapsed >= 1.0)
         {
             SUFFER_LOG_INFO(EZLogCategory, "FPS: {}", frameCount);
@@ -353,7 +351,7 @@ int main()
             pl->setWindowRelativeMouseMode(*window, false);
         }
 
-        cam.update(static_cast<float>(dt), keyboard, mouse);
+        cam.update(static_cast<float>(timer.delta()), keyboard, mouse);
 
         if (rd->beginFrame())
         {
@@ -367,7 +365,7 @@ int main()
             PerFrameConstants pf{ .viewProj = cam.getViewProjection() };
 
             PerObjectConstants po{};
-            math::store(po.model, math::identity());
+            math::storeFloat4x4(&po.model, math::matIdentity());
 
             commandList->open();
 

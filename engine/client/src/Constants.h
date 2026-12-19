@@ -3,7 +3,7 @@
 // deps
 #include <suffer/core/Log.h>
 
-namespace suffer::simulation {
+namespace suffer::client {
 
 inline constexpr suffer::core::LogCategory ClientLogCategory{ "Client" };
 

@@ -26,8 +26,8 @@
 namespace suffer::rhi::d3d12 {
 
 [[nodiscard]] core::Scope<RenderDevice> createRenderDevice(const RenderDeviceDesc& desc,
-    core::EventBus& bus,
-    platform::IWindow& window);
+    platform::IWindow& window,
+    core::EventBus& eventBus);
 
 [[nodiscard]] bool compileShader(
     const std::wstring& path,

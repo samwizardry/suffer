@@ -48,7 +48,7 @@ public:
     [[nodiscard]] const math::float4x4& getView() const noexcept { return m_view; }
     [[nodiscard]] const math::float4x4& getProjection() const noexcept { return m_proj; }
     [[nodiscard]] const math::float4x4& getViewProjection() const noexcept { return m_viewProj; }
-    [[nodiscard]] math::vec getPosition() const noexcept { return math::load(m_position); }
+    [[nodiscard]] const math::float3& getPosition() const noexcept { return m_position; }
 
     // TBD: перенести в объект на сцене
     void update(float dt, const platform::KeyboardState& keyboard, const platform::MouseState& mouse);

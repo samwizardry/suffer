@@ -77,7 +77,7 @@ private:
     bool m_minimized{ false };
 
 public:
-    [[nodiscard]] static core::Scope<D3D12RenderDevice> create(const RenderDeviceDesc& desc, core::EventBus& bus, suffer::platform::IWindow& window);
+    [[nodiscard]] static core::Scope<D3D12RenderDevice> create(const RenderDeviceDesc& desc, platform::IWindow& window, core::EventBus& eventBus);
 
     ~D3D12RenderDevice() override;
 
@@ -129,24 +129,24 @@ public:
 
 private:
     explicit D3D12RenderDevice(const RenderDeviceDesc& desc, core::EventBus& bus);
-    [[nodiscard]] bool init(suffer::platform::IWindow& window);
+    [[nodiscard]] bool init(platform::IWindow& window);
     [[nodiscard]] bool createAdapter();
     [[nodiscard]] bool createDevice();
     [[nodiscard]] bool createCommandQueues();
     [[nodiscard]] bool createNvrhiDevice();
     [[nodiscard]] bool createFence();
-    [[nodiscard]] bool createSwapChain(suffer::platform::IWindow& window);
+    [[nodiscard]] bool createSwapChain(platform::IWindow& window);
     [[nodiscard]] bool createRenderTargets();
     void releaseRenderTargets();
 
-    // ===================================================================
+    //------------------------------------------------------------------------------
     // Private
-    // ===================================================================
+    //------------------------------------------------------------------------------
     [[nodiscard]] bool resizeSwapChain();
 
-    // ===================================================================
+    //------------------------------------------------------------------------------
     // Events
-    // ===================================================================
+    //------------------------------------------------------------------------------
     void onResize(const core::WindowResizeEvent& event);
     void onMinimized(const core::WindowMinimizedEvent& event);
 };

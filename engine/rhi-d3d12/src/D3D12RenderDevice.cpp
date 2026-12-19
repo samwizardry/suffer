@@ -36,9 +36,9 @@
 
 namespace suffer::rhi::d3d12 {
 
-core::Scope<RenderDevice> createRenderDevice(const RenderDeviceDesc& desc, core::EventBus& bus, platform::IWindow& window)
+core::Scope<RenderDevice> createRenderDevice(const RenderDeviceDesc& desc, platform::IWindow& window, core::EventBus& eventBus)
 {
-    return D3D12RenderDevice::create(desc, bus, window);
+    return D3D12RenderDevice::create(desc, window, eventBus);
 }
 
 D3D12RenderDevice::D3D12RenderDevice(const RenderDeviceDesc& desc, core::EventBus& bus)
@@ -77,9 +77,9 @@ D3D12RenderDevice::~D3D12RenderDevice()
     m_dxgiFactory = nullptr;
 }
 
-core::Scope<D3D12RenderDevice> D3D12RenderDevice::create(const RenderDeviceDesc& desc, core::EventBus& bus, platform::IWindow& window)
+core::Scope<D3D12RenderDevice> D3D12RenderDevice::create(const RenderDeviceDesc& desc, platform::IWindow& window, core::EventBus& eventBus)
 {
-    auto device = core::Scope<D3D12RenderDevice>{ new D3D12RenderDevice{ desc, bus } };
+    auto device = core::Scope<D3D12RenderDevice>{ new D3D12RenderDevice{ desc, eventBus } };
     if (!device->init(window))
     {
         return nullptr;
@@ -512,9 +512,9 @@ void D3D12RenderDevice::releaseRenderTargets()
     m_swapChainBuffers.clear();
 }
 
-// =======================================================================
+//------------------------------------------------------------------------------
 // Public
-// =======================================================================
+//------------------------------------------------------------------------------
 
 bool D3D12RenderDevice::beginFrame()
 {
@@ -558,9 +558,9 @@ bool D3D12RenderDevice::endFrame()
     return SUCCEEDED(hr);
 }
 
-// =======================================================================
+//------------------------------------------------------------------------------
 // Private
-// =======================================================================
+//------------------------------------------------------------------------------
 
 bool D3D12RenderDevice::resizeSwapChain()
 {
@@ -598,9 +598,9 @@ bool D3D12RenderDevice::resizeSwapChain()
     return true;
 }
 
-// =======================================================================
+//------------------------------------------------------------------------------
 // Events
-// =======================================================================
+//------------------------------------------------------------------------------
 
 void D3D12RenderDevice::onResize(const core::WindowResizeEvent& event)
 {

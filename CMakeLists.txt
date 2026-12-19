@@ -38,15 +38,15 @@ if(SUFFER_BUILD_CLIENT)
 
     add_subdirectory("engine/platform")
     add_subdirectory("engine/rhi")
-    add_subdirectory("engine/renderer")
 
     if(SUFFER_WITH_D3D12)
         add_subdirectory("engine/rhi-d3d12")
     endif()
 
-    #dd_subdirectory("engine/client")
-    #add_subdirectory("apps/runtime")
+    add_subdirectory("engine/renderer")
+    add_subdirectory("engine/client")
 
+    add_subdirectory("apps/runtime")
     add_subdirectory("apps/ez")
 
     #if(SUFFER_BUILD_EDITOR)
