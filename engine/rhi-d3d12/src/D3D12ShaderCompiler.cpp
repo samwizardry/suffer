@@ -1,19 +1,24 @@
+// decl
+#include "D3D12ShaderCompiler.h"
+
 // std
 #include <vector>
 #include <cstdint>
 #include <cstring>
 #include <string>
 #include <cstddef>
+#include <utility>
 
 // deps
+#include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
 #include <suffer/rhi/RHI.h>
 // windows / com
 #include <windows.h>
 #include <wrl/client.h>
 // directx 12
-#include <directx-dxc/dxcapi.h>
-#include <directx-dxc/d3d12shader.h>
+#include <dxcapi.h>
+#include <d3d12shader.h>
 
 // target
 #include "suffer/rhi/d3d12/D3D12.h"
@@ -22,66 +27,24 @@
 
 namespace suffer::rhi::d3d12 {
 
-
-[[nodiscard]] bool compileShader(
-    const std::wstring& path,
-    const std::wstring& entryPoint,
-    const std::wstring& targetProfile,
-    bool isDebug,
-    CompiledShader& out)
+core::Scope<IShaderCompiler> createShaderCompiler()
 {
-    std::vector<std::wstring> args;
-    args.emplace_back(path); // имя файла (для сообщений об ошибках и PDB)
-
-    if (!entryPoint.empty())
-    {
-        args.emplace_back(L"-E");
-        args.emplace_back(entryPoint);
-    }
-
-    args.emplace_back(L"-T");
-    args.emplace_back(targetProfile);
-
-    args.emplace_back(L"-HV");
-    args.emplace_back(L"2021");
-
-    args.emplace_back(DXC_ARG_PACK_MATRIX_ROW_MAJOR);
-    args.emplace_back(DXC_ARG_ENABLE_STRICTNESS);
-    args.emplace_back(DXC_ARG_WARNINGS_ARE_ERRORS);
-    //args.emplace_back(L"-enable-16bit-types");
-
-    if (isDebug)
-    {
-        args.emplace_back(DXC_ARG_DEBUG);
-        args.emplace_back(DXC_ARG_SKIP_OPTIMIZATIONS);
-        args.emplace_back(L"-Qembed_debug");
-    }
-    else
-    {
-        args.emplace_back(DXC_ARG_OPTIMIZATION_LEVEL3);
-        args.emplace_back(DXC_ARG_DEBUG);
-        args.emplace_back(DXC_ARG_DEBUG_NAME_FOR_BINARY);
-        args.emplace_back(L"-Qstrip_debug");
-        args.emplace_back(L"-Qstrip_reflect");
-    }
-
-    return compileShader(path, args, out);
+    return D3D12ShaderCompiler::create();
 }
 
-//NOLINTBEGIN(readability-function-cognitive-complexity)
-[[nodiscard]] bool compileShader(
-    const std::wstring& path,
-    const std::vector<std::wstring>& args,
-    CompiledShader& out)
+core::Scope<D3D12ShaderCompiler> D3D12ShaderCompiler::create()
 {
-    out = {};
+    core::Scope<D3D12ShaderCompiler> compiler{ new D3D12ShaderCompiler{} };
+    if (!compiler->init())
+    {
+        return nullptr;
+    }
+    return compiler;
+}
 
-    // Initialization
-    Microsoft::WRL::ComPtr<IDxcUtils> utils = nullptr;
-    Microsoft::WRL::ComPtr<IDxcCompiler3> compiler = nullptr;
-    Microsoft::WRL::ComPtr<IDxcIncludeHandler> defaultIncludeHandler = nullptr;
-
-    HRESULT hr = DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(&utils));
+bool D3D12ShaderCompiler::init()
+{
+    HRESULT hr = DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(&m_utils));
     if (FAILED(hr))
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "Cannot create IDxcUtils. DxcCreateInstance failed with error code: {:#010x}",
@@ -89,7 +52,7 @@ namespace suffer::rhi::d3d12 {
         return false;
     }
 
-    hr = DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(&compiler));
+    hr = DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(&m_compiler));
     if (FAILED(hr))
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "Cannot create IDxcCompiler3. DxcCreateInstance failed with error code: {:#010x}",
@@ -97,7 +60,7 @@ namespace suffer::rhi::d3d12 {
         return false;
     }
 
-    hr = utils->CreateDefaultIncludeHandler(&defaultIncludeHandler);
+    hr = m_utils->CreateDefaultIncludeHandler(&m_defaultIncludeHandler);
     if (FAILED(hr))
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "Cannot create IDxcIncludeHandler. CreateDefaultIncludeHandler failed with error code: {:#010x}",
@@ -105,11 +68,75 @@ namespace suffer::rhi::d3d12 {
         return false;
     }
 
-    // Use IDxcUtils to load the text file
+    return true;
+}
+
+bool D3D12ShaderCompiler::compileShader(
+    const std::string& path,
+    const std::string& entryPoint,
+    const std::string& targetProfile,
+    bool isDebug,
+    CompiledShader& out)
+{
+    std::vector<std::string> args;
+    args.push_back(path); // имя файла (для сообщений об ошибках и PDB)
+
+    if (!entryPoint.empty())
+    {
+        args.emplace_back("-E");
+        args.push_back(entryPoint);
+    }
+
+    args.emplace_back("-T");
+    args.push_back(targetProfile);
+
+    args.emplace_back("-HV");
+    args.emplace_back("2021");
+
+    args.emplace_back("-Zpr"); // DXC_ARG_PACK_MATRIX_ROW_MAJOR
+    args.emplace_back("-Ges"); // DXC_ARG_ENABLE_STRICTNESS
+    args.emplace_back("-WX"); // DXC_ARG_WARNINGS_ARE_ERRORS
+    //args.emplace_back("-enable-16bit-types");
+
+    if (isDebug)
+    {
+        args.emplace_back("-Zi"); // DXC_ARG_DEBUG
+        args.emplace_back("-Od"); // DXC_ARG_SKIP_OPTIMIZATIONS
+        args.emplace_back("-Qembed_debug");
+    }
+    else
+    {
+        args.emplace_back("-O3"); // DXC_ARG_OPTIMIZATION_LEVEL3
+        args.emplace_back("-Zi"); // DXC_ARG_DEBUG
+        args.emplace_back("-Zsb"); // DXC_ARG_DEBUG_NAME_FOR_BINARY
+        args.emplace_back("-Qstrip_debug");
+        args.emplace_back("-Qstrip_reflect");
+    }
+
+    return compileShader(path, args, out);
+}
+
+//NOLINTBEGIN(readability-function-cognitive-complexity)
+[[nodiscard]] bool D3D12ShaderCompiler::compileShader(
+    const std::string& path,
+    const std::vector<std::string>& args,
+    CompiledShader& out)
+{
+    out = {};
+    HRESULT hr = E_FAIL;
+
+    // Получение текста исходника
     uint32_t codePage = CP_UTF8;
     Microsoft::WRL::ComPtr<IDxcBlobEncoding> sourceBlob = nullptr;
 
-    hr = utils->LoadFile(path.c_str(), &codePage, &sourceBlob);
+    std::wstring wpath;
+    if (!utf8ToWString(path, wpath))
+    {
+        SUFFER_LOG_ERROR(D3D12LogCategory, "utf8ToWString [1] failed.");
+        return false;
+    }
+
+    hr = m_utils->LoadFile(wpath.c_str(), &codePage, &sourceBlob);
     if (FAILED(hr))
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "LoadFile failed with error code: {:#010x}",
@@ -117,7 +144,7 @@ namespace suffer::rhi::d3d12 {
         return false;
     }
 
-    // Create a DxcBuffer buffer to the source code
+    // Создание DxcBuffer исходника
     BOOL knownEncoding = FALSE;
     UINT32 encoding = DXC_CP_UTF8;
     hr = sourceBlob->GetEncoding(&knownEncoding, &encoding);
@@ -133,20 +160,35 @@ namespace suffer::rhi::d3d12 {
     sourceBuffer.Size = sourceBlob->GetBufferSize();
     sourceBuffer.Encoding = knownEncoding ? encoding : DXC_CP_UTF8;
 
-    // Compile
-    std::vector<LPCWSTR> rawArgs;
-    rawArgs.reserve(args.size());
+    // Перевод аргументов в LPCWSTR формат
+    std::vector<std::wstring> wargs;
+    wargs.reserve(args.size());
+
     for (const auto& arg : args)
     {
-        rawArgs.push_back(arg.c_str());
+        std::wstring warg;
+        if (!utf8ToWString(arg, warg))
+        {
+            SUFFER_LOG_ERROR(D3D12LogCategory, "utf8ToWString [2] failed.");
+            return false;
+        }
+        wargs.push_back(std::move(warg));
     }
 
+    std::vector<LPCWSTR> rawArgs;
+    rawArgs.reserve(wargs.size());
+    for (const auto& warg : wargs)
+    {
+        rawArgs.push_back(warg.c_str());
+    }
+
+    // Компиляция
     Microsoft::WRL::ComPtr<IDxcResult> result = nullptr;
-    hr = compiler->Compile(
+    hr = m_compiler->Compile(
         &sourceBuffer,
         rawArgs.data(),
         static_cast<UINT32>(rawArgs.size()),
-        defaultIncludeHandler.Get(),
+        m_defaultIncludeHandler.Get(),
         IID_PPV_ARGS(result.GetAddressOf()));
 
     if (FAILED(hr) || !result)
@@ -156,7 +198,7 @@ namespace suffer::rhi::d3d12 {
         return false;
     }
 
-    // Read errors and warning
+    // Проверка статуса компиляции, вывод ошибок и предупреждений
     HRESULT compileStatus = S_OK;
     hr = result->GetStatus(&compileStatus);
     const bool failed = FAILED(hr) || FAILED(compileStatus);
@@ -183,7 +225,7 @@ namespace suffer::rhi::d3d12 {
         return false;
     }
 
-    // Get the DX intermediate language
+    // Получение байт кода
     Microsoft::WRL::ComPtr<IDxcBlob> dxil = nullptr;
     hr = result->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&dxil), nullptr);
 
@@ -199,7 +241,7 @@ namespace suffer::rhi::d3d12 {
         return false;
     }
 
-    // Get PDB and generated name (<hash>.pdb) for PIX.
+    // Получение PDB и имени (<hash>.pdb) для PIX
     if (result->HasOutput(DXC_OUT_PDB))
     {
         Microsoft::WRL::ComPtr<IDxcBlob> pdb;
@@ -225,7 +267,7 @@ namespace suffer::rhi::d3d12 {
         }
     }
 
-    // Get shader hash
+    // Получение хеша шейдера
     static_assert(sizeof(DxcShaderHash) == sizeof(rhi::ShaderHash));
     static_assert(offsetof(DxcShaderHash, HashDigest) == offsetof(rhi::ShaderHash, hashDigest));
 

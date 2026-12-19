@@ -7,8 +7,8 @@ add_library(suffer-rhi-d3d12 STATIC
     "src/pch.h" "src/Constants.h"
     "include/suffer/rhi/d3d12/D3D12.h"
     "src/D3D12RenderDevice.h" "src/D3D12RenderDevice.cpp"
-     "src/ShaderCompiler.cpp"
- "src/Utils.h")
+     "src/D3D12ShaderCompiler.cpp"
+ "src/Utils.h" "src/D3D12ShaderCompiler.h")
 
 suffer_configure_module(suffer-rhi-d3d12
     ALIAS suffer::rhi-d3d12

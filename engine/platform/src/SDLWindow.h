@@ -32,12 +32,12 @@ public:
     SDLWindow(SDLWindow&&) = delete;
     SDLWindow& operator=(SDLWindow&&) = delete;
 
-    [[nodiscard]] bool shouldClose() const noexcept override { return m_shouldClose; }
-
     [[nodiscard]] uint32_t getWindowId() const noexcept override { return m_windowId; }
     [[nodiscard]] void* getPlatformWindowHandle() noexcept override { return m_window; }
     [[nodiscard]] void* getNativeWindowHandle() noexcept override { return m_nativeWindowHandle; }
     [[nodiscard]] void* getNativeDisplayHandle() noexcept override { return m_nativeDisplayHandle; }
+
+    [[nodiscard]] bool shouldClose() const noexcept override { return m_shouldClose; }
 
 private:
     SDLWindow() = default;

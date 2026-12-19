@@ -1,6 +1,7 @@
 // deps
 #include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
+#include <suffer/core/EventBus.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>
@@ -14,11 +15,17 @@
 // target
 #include "Constants.h"
 
-static suffer::core::Scope<suffer::rhi::RenderDevice> createRenderDevice(
+#ifdef SUFFER_WITH_D3D12
+SUFFER_D3D12_AGILITY_EXPORTS;
+#endif
+
+namespace {
+
+suffer::core::Scope<suffer::rhi::RenderDevice> createRenderDevice(
     suffer::platform::IWindow& window,
     suffer::core::EventBus& eventBus)
 {
-    suffer::rhi::RenderDeviceDesc renderDeviceDesc{};
+    suffer::rhi::RenderDeviceDesc renderDeviceDesc;
     renderDeviceDesc.enableDebugRuntime = true;
     renderDeviceDesc.enableGPUValidation = true;
     renderDeviceDesc.logBufferLifetime = true;
@@ -32,9 +39,12 @@ static suffer::core::Scope<suffer::rhi::RenderDevice> createRenderDevice(
     return nullptr;
 }
 
+}
+
 int main()
 {
     suffer::core::Log::init();
+
     SUFFER_LOG_INFO(RuntimeLogCategory, "Initializing runtime...");
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Creating event bus.");
@@ -51,12 +61,14 @@ int main()
     SUFFER_LOG_INFO(RuntimeLogCategory, "Platform created.");
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Creating window.");
-    suffer::platform::WindowDesc windowDesc{};
+    suffer::platform::WindowDesc windowDesc;
     windowDesc.title = "EZ";
     windowDesc.width = 1280;
     windowDesc.height = 720;
     windowDesc.windowHints = suffer::platform::WindowHints::Resizable;
+#ifdef SUFFER_WITH_D3D12
     windowDesc.graphicsAPIHint = suffer::platform::GraphicsAPIHint::D3D12;
+#endif // SUFFER_WITH_D3D12
 
     suffer::core::Scope<suffer::platform::IWindow> window = platform->createWindow(windowDesc);
     if (!window)
@@ -86,6 +98,9 @@ int main()
     renderDevice.reset();
     window.reset();
     platform.reset();
+    eventBus.reset();
+
+    suffer::core::Log::shutdown();
 
     return 0;
 }

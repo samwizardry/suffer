@@ -47,7 +47,6 @@ if(SUFFER_BUILD_CLIENT)
     add_subdirectory("engine/client")
 
     add_subdirectory("apps/runtime")
-    add_subdirectory("apps/ez")
 
     #if(SUFFER_BUILD_EDITOR)
     #    add_subdirectory("apps/editor")

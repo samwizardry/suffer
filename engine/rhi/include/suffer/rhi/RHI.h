@@ -106,4 +106,29 @@ struct CompiledShader
     ShaderHash hash{};
 };
 
+class IShaderCompiler
+{
+public:
+    virtual ~IShaderCompiler() = default;
+    IShaderCompiler(const IShaderCompiler&) = delete;
+    IShaderCompiler& operator=(const IShaderCompiler&) = delete;
+    IShaderCompiler(IShaderCompiler&&) = delete;
+    IShaderCompiler& operator=(IShaderCompiler&&) = delete;
+
+    [[nodiscard]] virtual bool compileShader(
+        const std::string& path,
+        const std::string& entryPoint,
+        const std::string& targetProfile,
+        bool isDebug,
+        CompiledShader& out) = 0;
+
+    [[nodiscard]] virtual bool compileShader(
+        const std::string& path,
+        const std::vector<std::string>& args,
+        CompiledShader& out) = 0;
+
+protected:
+    IShaderCompiler() = default;
+};
+
 }

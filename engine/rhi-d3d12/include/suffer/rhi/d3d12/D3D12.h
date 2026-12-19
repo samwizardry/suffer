@@ -29,15 +29,6 @@ namespace suffer::rhi::d3d12 {
     platform::IWindow& window,
     core::EventBus& eventBus);
 
-[[nodiscard]] bool compileShader(
-    const std::wstring& path,
-    const std::wstring& entryPoint,
-    const std::wstring& targetProfile,
-    bool isDebug,
-    CompiledShader& out);
+[[nodiscard]] core::Scope<IShaderCompiler> createShaderCompiler();
 
-[[nodiscard]] bool compileShader(
-    const std::wstring& path,
-    const std::vector<std::wstring>& args,
-    CompiledShader& out);
 }
