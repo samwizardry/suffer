@@ -115,7 +115,12 @@ int main()
     suffer::core::Scope<suffer::client::ClientHost> host =
         suffer::core::createScope<suffer::client::ClientHost>(*eventBus, *platform, *window, *renderDevice, *shaderCompiler);
 
-    host->run();
+    const int result = host->run();
+
+    if (result != 0)
+    {
+        SUFFER_LOG_ERROR(RuntimeLogCategory, "Something went wrong while running!");
+    }
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Shutting down runtime...");
 
@@ -128,5 +133,5 @@ int main()
 
     suffer::core::Log::shutdown();
 
-    return 0;
+    return result;
 }

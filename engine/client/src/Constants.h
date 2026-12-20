@@ -5,6 +5,6 @@
 
 namespace suffer::client {
 
-inline constexpr suffer::core::LogCategory ClientLogCategory{ "Client" };
+inline constexpr suffer::core::LogCategory ClientLogCategory{ .name = "Client" };
 
 }

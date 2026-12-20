@@ -1,0 +1,57 @@
+\n\{[\s\S]*?\n\}
+
+^[ \t]*#(?:.*\\[ \t]*\n)*.*\n?
+
+^_Use_decl_annotations_\n
+
+\n{3,}
+\n\n
+
+
+(?<=^inline[^)]*)[ \t]*\n[ \t]*
+(один пробел)
+
+^(inline [^\n]*\S)[ \t]*\([ \t]*([^()\n]*?)[ \t]*\)
+$1($2)
+
+(?<=^inline[^\n]*)[ \t]{2,}
+(один пробел)
+
+
+\bXM(FLOAT(?:3X3|3X4|4X3|4X4A?|[234]A?)|U?INT[234])\b
+\L$1
+
+\b([FGHC]?)XMVECTOR\b
+\L$1vec
+
+\b([FC]?)XMMATRIX\b
+\L$1mat
+
+
+^(inline [^\n]*?)XMMatrix(\w+)\(([^\n]*)\)([ \t]*noexcept)?[ \t]*;?$
+$1mat$2($3)$4\n{\n    return DirectX::XMMatrix$2($3);\n}
+
+^(inline [^\n]*?)XMVector(\w+)\(([^\n]*)\)([ \t]*noexcept)?[ \t]*;?$
+$1vec$2($3)$4\n{\n    return DirectX::XMVector$2($3);\n}
+
+^(inline [^\n]*?)XMQuaternion(\w+)\(([^\n]*)\)([ \t]*noexcept)?[ \t]*;?$
+$1quat$2($3)$4\n{\n    return DirectX::XMQuaternion$2($3);\n}
+
+^(inline [^\n]*?)XMPlane(\w+)\(([^\n]*)\)([ \t]*noexcept)?[ \t]*;?$
+$1plane$2($3)$4\n{\n    return DirectX::XMPlane$2($3);\n}
+
+^(inline [^\n]*?)XMLoad(\w+)\(([^\n]*)\)([ \t]*noexcept)?[ \t]*;?$
+$1load$2($3)$4\n{\n    return DirectX::XMLoad$2($3);\n}
+
+^(inline [^\n]*?)XMStore(\w+)\(([^\n]*)\)([ \t]*noexcept)?[ \t]*;?$
+$1store$2($3)$4\n{\n    return DirectX::XMStore$2($3);\n}
+
+^(inline [^\n]*?)XMConvert(\w+)\(([^\n]*)\)([ \t]*noexcept)?[ \t]*;?$
+$1convert$2($3)$4\n{\n    return DirectX::XMConvert$2($3);\n}
+
+
+(?<=return DirectX::XM[^;\n]*[(,])[^,)\n]*?\b(\w+)\s*(?=[,)])
+$1
+
+(?<=return DirectX::XM[^;\n]*),
+, 

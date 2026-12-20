@@ -1,0 +1,86 @@
+#pragma once
+
+// std
+#include <cstdint>
+
+// deps
+#include <suffer/core/Core.h>
+#include <suffer/core/Math.h>
+#include <suffer/rhi/RHI.h>
+#include <nvrhi/nvrhi.h>
+
+// target
+#include "Camera.h"
+
+namespace suffer::renderer {
+
+class Renderer2D
+{
+private:
+    struct Vertex
+    {
+        math::float3 position{};
+        math::float4 color{};
+    };
+
+    struct PerFrameData
+    {
+        math::float4x4 viewProj{};
+    };
+
+    struct PerObjectData
+    {
+        math::float4x4 model{};
+    };
+
+private:
+    nvrhi::IDevice* m_device;
+
+    nvrhi::CommandListHandle m_commandList;
+
+    nvrhi::TextureHandle m_sceneColor;
+    nvrhi::TextureHandle m_sceneDepth;
+    nvrhi::FramebufferHandle m_sceneFramebuffer;
+
+    nvrhi::InputLayoutHandle m_il;
+    nvrhi::BindingLayoutHandle m_bl;
+    nvrhi::GraphicsPipelineHandle m_pso;
+
+    nvrhi::BufferHandle m_perFrameCb;
+    nvrhi::BufferHandle m_perObjectCb;
+
+    nvrhi::BindingSetHandle m_bs;
+
+    nvrhi::BufferHandle m_vb;
+    nvrhi::BufferHandle m_ib;
+
+    nvrhi::VertexBufferBinding m_vbBinding;
+    nvrhi::IndexBufferBinding m_ibBinding;
+
+    nvrhi::ViewportState m_viewportState;
+    nvrhi::DrawArguments m_drawArguments;
+
+    nvrhi::Color m_clearColor{ 0.15f, 0.15f, 0.15f, 1.0f };
+
+public:
+    explicit Renderer2D(nvrhi::IDevice& device, const rhi::Shaders& shaders,
+        uint32_t width, uint32_t height, nvrhi::Format colorFormat);
+
+    ~Renderer2D() = default;
+
+    Renderer2D(const Renderer2D&) = delete;
+    Renderer2D& operator=(const Renderer2D&) = delete;
+    Renderer2D(Renderer2D&&) = delete;
+    Renderer2D& operator=(Renderer2D&&) = delete;
+
+    void createRenderTargets(uint32_t width, uint32_t height, nvrhi::Format colorFormat);
+
+    void beginScene(const Camera& camera);
+    void endScene(nvrhi::ITexture* backBuffer);
+
+    void drawQuad(math::fvec color, math::fmat transform);
+
+private:
+};
+
+}

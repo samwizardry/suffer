@@ -595,6 +595,10 @@ bool D3D12RenderDevice::resizeSwapChain()
         return false;
     }
 
+    m_events.trigger(core::SwapChainResizeEvent{
+        .width = m_swapChainDesc.Width,
+        .height = m_swapChainDesc.Height });
+
     return true;
 }
 

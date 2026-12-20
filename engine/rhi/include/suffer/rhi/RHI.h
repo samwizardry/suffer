@@ -107,6 +107,13 @@ struct CompiledShader
     ShaderHash hash{};
 };
 
+// библиотеки шейдеров (костыль)
+struct Shaders
+{
+    nvrhi::ShaderHandle colorVS;
+    nvrhi::ShaderHandle colorPS;
+};
+
 // Не многопоточный, по 1 инстансу на поток
 class IShaderCompiler
 {
