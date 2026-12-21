@@ -2,7 +2,6 @@
 #include "suffer/core/Log.h"
 
 // std
-#include <memory>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -13,6 +12,7 @@
 #include <utility>
 #include <functional>
 #include <ctime>
+#include <memory>
 
 // core
 #include "suffer/core/Core.h"
@@ -135,7 +135,7 @@ void initUnlocked(const LogConfig& config)
 
     if (config.enableConsole)
     {
-        auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
+        auto consoleSink = core::createRef<spdlog::sinks::stdout_color_sink_mt>();
         consoleSink->set_formatter(makeFormatter("[%H:%M:%S.%e] [%n] [%^%*%$] %v"));
         state.sinks.push_back(std::move(consoleSink));
     }
@@ -143,7 +143,7 @@ void initUnlocked(const LogConfig& config)
 #ifdef SUFFER_PLATFORM_WINDOWS
     if (config.enableMsvcOutput)
     {
-        auto msvcSink = std::make_shared<spdlog::sinks::msvc_sink_mt>();
+        auto msvcSink = core::createRef<spdlog::sinks::msvc_sink_mt>();
         msvcSink->set_formatter(makeFormatter("[%H:%M:%S.%e] [%n] [%*] %v"));
         state.sinks.push_back(std::move(msvcSink));
     }
@@ -153,13 +153,13 @@ void initUnlocked(const LogConfig& config)
     {
         constexpr auto maxFileSize = static_cast<size_t>(5 * 1024 * 1024); // 5 MB
         constexpr size_t maxFiles = 3;
-        auto fileSink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(
+        auto fileSink = core::createRef<spdlog::sinks::rotating_file_sink_mt>(
             std::string{ config.logFilePath }, maxFileSize, maxFiles);
         fileSink->set_formatter(makeFormatter("[%Y-%m-%d %H:%M:%S.%e] [%n] [%*] %v"));
         state.sinks.push_back(std::move(fileSink));
     }
 
-    auto callbackSink = std::make_shared<spdlog::sinks::callback_sink_mt>(
+    auto callbackSink = core::createRef<spdlog::sinks::callback_sink_mt>(
         [](const spdlog::details::log_msg& msg)
         {
             auto& state = getState();
@@ -193,7 +193,7 @@ core::Ref<spdlog::logger> getOrCreateLogger(const LogCategory& category)
         return it->second;
     }
 
-    auto logger = std::make_shared<spdlog::logger>(
+    auto logger = core::createRef<spdlog::logger>(
         std::string{ category.name }, state.sinks.begin(), state.sinks.end());
 
     LogLevel effectiveLevel = std::max(state.globalMinLevel, category.defaultLevel);

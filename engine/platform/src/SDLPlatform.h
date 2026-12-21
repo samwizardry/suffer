@@ -23,6 +23,8 @@ private:
     core::EventScope m_events;
 
 public:
+    [[nodiscard]] static core::Scope<SDLPlatform> create(core::EventBus& bus);
+
     ~SDLPlatform() override;
 
     SDLPlatform(const SDLPlatform&) = delete;
@@ -30,13 +32,13 @@ public:
     SDLPlatform(SDLPlatform&&) = delete;
     SDLPlatform& operator=(SDLPlatform&&) = delete;
 
-    [[nodiscard]] static core::Scope<SDLPlatform> create(core::EventBus& bus);
+    [[nodiscard]] bool shouldClose() const noexcept override { return m_shouldClose; }
 
     [[nodiscard]] core::Scope<IWindow> createWindow(const WindowDesc& desc) override;
 
     void pollEvents() override;
+    void close() override;
 
-    [[nodiscard]] bool shouldClose() const noexcept override { return m_shouldClose; }
     [[nodiscard]] const KeyboardState& getKeyboard() const noexcept override { return m_keyboard; }
     [[nodiscard]] const MouseState& getMouse() const noexcept override { return m_mouse; }
 

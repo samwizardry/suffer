@@ -1,0 +1,66 @@
+#pragma once
+
+// std
+#include <filesystem>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <functional>
+#include <cstddef>
+
+// deps
+#include <suffer/core/Core.h>
+#include <suffer/rhi/RHI.h>
+
+namespace suffer::renderer {
+
+struct ShaderDefinition
+{
+    std::string name;
+    std::string entryPoint;
+    nvrhi::ShaderType shaderType;
+
+    bool operator==(const ShaderDefinition& other) const = default;
+};
+
+}
+
+namespace std {
+
+template <>
+struct hash<suffer::renderer::ShaderDefinition>
+{
+    size_t operator()(const suffer::renderer::ShaderDefinition& sd) const noexcept
+    {
+        return suffer::core::hashValues(sd.name, sd.entryPoint, sd.shaderType);
+    }
+};
+
+}
+
+namespace suffer::renderer {
+
+class ShaderFactory
+{
+private:
+    nvrhi::IDevice* m_device{ nullptr };
+    rhi::IShaderCompiler* m_shaderCompiler{ nullptr };
+    std::filesystem::path m_basePath;
+    std::unordered_map<ShaderDefinition, nvrhi::ShaderHandle> m_shaders;
+
+public:
+    ShaderFactory(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath);
+    ~ShaderFactory() = default;
+
+    ShaderFactory(const ShaderFactory&) = delete;
+    ShaderFactory& operator=(const ShaderFactory&) = delete;
+    ShaderFactory(ShaderFactory&&) = delete;
+    ShaderFactory& operator=(ShaderFactory&&) = delete;
+
+    [[nodiscard]] nvrhi::ShaderHandle getOrLoad(std::string_view name, std::string_view entryPoint, nvrhi::ShaderType shaderType);
+
+private:
+
+};
+
+}

@@ -4,7 +4,6 @@
 // std
 #include <cassert>
 #include <algorithm>
-#include <memory>
 #include <cstdint>
 #include <cstddef>
 
@@ -150,6 +149,29 @@ void SDLPlatform::pollEvents()
     updateMouse();
 }
 
+void SDLPlatform::close()
+{
+    SDL_Event event{};
+    event.type = SDL_EVENT_QUIT;
+    SDL_PushEvent(&event);
+}
+
+void SDLPlatform::setWindowRelativeMouseMode(IWindow& window, bool enabled)
+{
+    if (!SDL_SetWindowRelativeMouseMode(static_cast<SDL_Window*>(window.getPlatformWindowHandle()), enabled))
+    {
+        SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_SetWindowRelativeMouseMode failed. {}", SDL_GetError());
+        return;
+    }
+
+    m_mouse.relativeModeEnabled = enabled;
+
+    if (enabled)
+    {
+        SDL_GetRelativeMouseState(nullptr, nullptr);
+    }
+}
+
 void SDLPlatform::updateKeyboard()
 {
     m_keyboard.prevKeys = m_keyboard.keys;
@@ -185,22 +207,6 @@ void SDLPlatform::updateMouse()
     }
 
     m_mouse.buttons = static_cast<MouseButtons>(buttonFlags);
-}
-
-void SDLPlatform::setWindowRelativeMouseMode(IWindow& window, bool enabled)
-{
-    if (!SDL_SetWindowRelativeMouseMode(static_cast<SDL_Window*>(window.getPlatformWindowHandle()), enabled))
-    {
-        SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_SetWindowRelativeMouseMode failed. {}", SDL_GetError());
-        return;
-    }
-
-    m_mouse.relativeModeEnabled = enabled;
-
-    if (enabled)
-    {
-        SDL_GetRelativeMouseState(nullptr, nullptr);
-    }
 }
 
 }

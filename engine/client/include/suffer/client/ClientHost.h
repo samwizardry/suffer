@@ -7,6 +7,7 @@
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>
+#include <suffer/renderer/ShaderFactory.h>
 #include <suffer/renderer/Renderer2D.h>
 
 namespace suffer::client {
@@ -14,15 +15,16 @@ namespace suffer::client {
 class ClientHost
 {
 private:
+    // Получаемые platform specific поля
     core::EventBus* m_eventBus;
     platform::IPlatform* m_platform;
     platform::IWindow* m_window;
     rhi::RenderDevice* m_renderDevice;
     rhi::IShaderCompiler* m_shaderCompiler;
 
-    rhi::Shaders m_shaders{};
-
-    renderer::Renderer2D* m_renderer2D{ nullptr };
+    // Эти поля создает сам ClientHost и владеет ими
+    renderer::ShaderFactory m_shaderFactory;
+    core::Scope<renderer::Renderer2D> m_renderer2D;
 
     core::EventScope m_events;
 
@@ -43,6 +45,8 @@ public:
     [[nodiscard]] int run();
 
 private:
+    [[nodiscard]] bool init();
+
     void onResize(const core::SwapChainResizeEvent& event);
 };
 

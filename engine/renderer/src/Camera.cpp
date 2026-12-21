@@ -154,7 +154,7 @@ void Camera::calculateProjection() noexcept
     }
 
     math::storeFloat4x4(&m_proj, proj);
-    math::storeFloat4x4(&m_viewProj, math::loadFloat4x4(&m_view) * math::loadFloat4x4(&m_proj));
+    math::storeFloat4x4(&m_viewProj, math::loadFloat4x4(&m_view) * proj);
 }
 
 }

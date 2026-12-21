@@ -20,8 +20,6 @@ private:
     void* m_nativeWindowHandle = nullptr;
     void* m_nativeDisplayHandle = nullptr;
 
-    bool m_shouldClose = false;
-
 public:
     [[nodiscard]] static core::Scope<SDLWindow> create(const WindowDesc& desc);
 
@@ -36,8 +34,6 @@ public:
     [[nodiscard]] void* getPlatformWindowHandle() noexcept override { return m_window; }
     [[nodiscard]] void* getNativeWindowHandle() noexcept override { return m_nativeWindowHandle; }
     [[nodiscard]] void* getNativeDisplayHandle() noexcept override { return m_nativeDisplayHandle; }
-
-    [[nodiscard]] bool shouldClose() const noexcept override { return m_shouldClose; }
 
 private:
     SDLWindow() = default;

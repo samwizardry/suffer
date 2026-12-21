@@ -89,7 +89,7 @@ public:
     [[nodiscard]] const RenderDeviceDesc& getDesc() const noexcept override { return m_desc; }
     [[nodiscard]] nvrhi::GraphicsAPI getGraphicsAPI() const noexcept override { return nvrhi::GraphicsAPI::D3D12; }
     [[nodiscard]] std::string_view getRendererName() const noexcept override { return m_rendererName; }
-    [[nodiscard]] nvrhi::IDevice* getDevice() noexcept override { return m_nvrhiDevice; }
+    [[nodiscard]] nvrhi::IDevice* getDevice() noexcept override { return m_nvrhiDevice.Get(); }
 
     [[nodiscard]] bool vsyncEnabled() const noexcept override { return m_desc.vsyncEnabled; }
     void setVSync(bool enabled) noexcept override { m_desc.vsyncEnabled = enabled; }

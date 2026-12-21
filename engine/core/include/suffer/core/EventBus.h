@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-// target
+// core
 #include "Core.h"
 
 namespace suffer::core {

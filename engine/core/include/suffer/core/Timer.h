@@ -1,3 +1,6 @@
+#pragma once
+
+// std
 #include <chrono>
 #include <algorithm>
 

@@ -45,8 +45,6 @@ public:
     [[nodiscard]] virtual void* getNativeWindowHandle() noexcept = 0;
     [[nodiscard]] virtual void* getNativeDisplayHandle() noexcept = 0;
 
-    [[nodiscard]] virtual bool shouldClose() const noexcept = 0;
-
 protected:
     IWindow() = default;
 };

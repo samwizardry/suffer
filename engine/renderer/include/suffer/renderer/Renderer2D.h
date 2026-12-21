@@ -6,11 +6,10 @@
 // deps
 #include <suffer/core/Core.h>
 #include <suffer/core/Math.h>
-#include <suffer/rhi/RHI.h>
-#include <nvrhi/nvrhi.h>
 
 // target
 #include "Camera.h"
+#include "ShaderFactory.h"
 
 namespace suffer::renderer {
 
@@ -63,24 +62,29 @@ private:
     nvrhi::Color m_clearColor{ 0.15f, 0.15f, 0.15f, 1.0f };
 
 public:
-    explicit Renderer2D(nvrhi::IDevice& device, const rhi::Shaders& shaders,
+    [[nodiscard]] static core::Scope<Renderer2D> create(nvrhi::IDevice& device,
+        ShaderFactory& shaderFactory,
         uint32_t width, uint32_t height, nvrhi::Format colorFormat);
 
-    ~Renderer2D() = default;
+    ~Renderer2D();
 
     Renderer2D(const Renderer2D&) = delete;
     Renderer2D& operator=(const Renderer2D&) = delete;
     Renderer2D(Renderer2D&&) = delete;
     Renderer2D& operator=(Renderer2D&&) = delete;
 
-    void createRenderTargets(uint32_t width, uint32_t height, nvrhi::Format colorFormat);
+    [[nodiscard]] bool createRenderTargets(uint32_t width, uint32_t height, nvrhi::Format colorFormat);
 
     void beginScene(const Camera& camera);
     void endScene(nvrhi::ITexture* backBuffer);
 
-    void drawQuad(math::fvec color, math::fmat transform);
+    void XM_CALLCONV drawQuad(math::fvec color, math::fmat transform);
 
 private:
+    explicit Renderer2D(nvrhi::IDevice& device);
+
+    [[nodiscard]] bool init(ShaderFactory& shaderFactory,
+        uint32_t width, uint32_t height, nvrhi::Format colorFormat);
 };
 
 }

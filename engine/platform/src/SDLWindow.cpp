@@ -1,9 +1,6 @@
 // decl
 #include "SDLWindow.h"
 
-// std
-#include <memory>
-
 // deps
 #include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
