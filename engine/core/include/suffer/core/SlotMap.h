@@ -24,6 +24,22 @@ struct SlotHandle
 
     constexpr bool operator==(const SlotHandle&) const noexcept = default;
     [[nodiscard]] constexpr bool isValid() const noexcept { return generation > 0; }
+    constexpr explicit operator bool() const noexcept { return isValid(); }
+};
+
+template<typename T>
+struct TypedSlotHandle
+{
+};
+
+struct SlotHandle64
+{
+    uint32_t index{ 0 };
+    uint32_t generation{ 0 };
+
+    constexpr bool operator==(const SlotHandle64&) const noexcept = default;
+    [[nodiscard]] constexpr bool isValid() const noexcept { return generation > 0; }
+    constexpr explicit operator bool() const noexcept { return isValid(); }
 };
 
 static_assert(sizeof(SlotHandle) == sizeof(uint32_t));
@@ -157,12 +173,10 @@ public:
 
     bool erase(SlotHandle handle) noexcept(std::is_nothrow_move_assignable_v<T>)
     {
-        // Посмотреть, возможны ли ситуации, где мы пытаемся удалить не валидный хендл
-        //if (!isValid(handle))
-        //{
-        //    return false;
-        //}
-        SUFFER_ASSERT(isValid(handle));
+        if (!isValid(handle))
+        {
+            return false;
+        }
 
         Slot& slotToErase = m_slots[handle.index];
 

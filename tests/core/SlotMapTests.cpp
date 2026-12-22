@@ -18,5 +18,10 @@ TEST_CASE("SlotMap insert, get and erase", "[core][slotmap]")
         REQUIRE(map.isValid(h2));
         REQUIRE_FALSE(map.isValid(h1)); // проверка generation!
         REQUIRE(map.get(h2) == 99);
+
+        REQUIRE_FALSE(map.erase(h1));
+        REQUIRE(map.count() == 1);
+        REQUIRE(map.isValid(h2));
+        REQUIRE(map.get(h2) == 99);
     }
 }

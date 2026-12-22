@@ -16,6 +16,7 @@
 #include <concepts>
 #include <cstring>
 #include <memory>
+#include <optional>
 
 // deps
 #include <fmt/format.h>

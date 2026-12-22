@@ -8,6 +8,7 @@
 #include <string_view>
 
 // deps
+#include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
 #include <suffer/rhi/RHI.h>
 
@@ -16,11 +17,17 @@
 
 namespace suffer::renderer {
 
-ShaderFactory::ShaderFactory(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath)
+ShaderFactory::ShaderFactory(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath, bool debug)
     : m_device{ &device }
     , m_shaderCompiler{ &shaderCompiler }
     , m_basePath{ std::move(basePath) }
+    , m_debug{ debug }
 {
+}
+
+core::Scope<ShaderFactory> ShaderFactory::create(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath, bool debug)
+{
+    return core::Scope<ShaderFactory>{ new ShaderFactory{ device, shaderCompiler, std::move(basePath), debug } };
 }
 
 nvrhi::ShaderHandle ShaderFactory::getOrLoad(std::string_view name, std::string_view entryPoint, nvrhi::ShaderType shaderType)
@@ -55,8 +62,7 @@ nvrhi::ShaderHandle ShaderFactory::getOrLoad(std::string_view name, std::string_
         return nullptr;
     }
 
-    // TODO: choose debug version
-    if (!m_shaderCompiler->compileShader(path, entryPoint, target, true, compiled))
+    if (!m_shaderCompiler->compileShader(path, entryPoint, target, m_debug, compiled))
     {
         SUFFER_LOG_ERROR(ShaderFactoryLogCategory, "Shader '{}' compilation failed.", name);
         return nullptr;

@@ -133,8 +133,12 @@ int main() // NOLINT(bugprone-exception-escape)
         return 1;
     }
 
+    suffer::client::ClientHostDesc hostDesc{};
+    hostDesc.shaderDirectory = "K:/source/suffer/shaders";
+    hostDesc.enableShaderDebug = SUFFER_ENABLE_SHADER_DEBUG;
+
     suffer::core::Scope<suffer::client::ClientHost> host = suffer::core::createScope<suffer::client::ClientHost>(
-        *eventBus, *platform, *window, *renderDevice, *shaderCompiler, *app);
+        hostDesc, *eventBus, *platform, *window, *renderDevice, *shaderCompiler, *app);
 
     const int result = host->run();
 

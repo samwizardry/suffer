@@ -8,7 +8,7 @@
 #include <suffer/core/Math.h>
 
 // target
-#include "Camera.h"
+#include "RenderView.h"
 #include "ShaderFactory.h"
 
 namespace suffer::renderer {
@@ -75,7 +75,7 @@ public:
 
     [[nodiscard]] bool createRenderTargets(uint32_t width, uint32_t height, nvrhi::Format colorFormat);
 
-    void beginScene(const Camera& camera);
+    void beginScene(const RenderView& view);
     void endScene(nvrhi::ITexture* backBuffer);
 
     void XM_CALLCONV drawQuad(math::fvec color, math::fmat transform);

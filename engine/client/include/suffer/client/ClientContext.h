@@ -1,10 +1,19 @@
 #pragma once
 
+// deps
+#include <suffer/core/EventBus.h>
+#include <suffer/platform/IPlatform.h>
+#include <suffer/platform/IWindow.h>
+#include <suffer/simulation/World.h>
+
 namespace suffer::client {
 
 struct ClientContext
 {
-    
+    core::EventBus& eventBus;
+    platform::IPlatform& platform;
+    platform::IWindow& window;
+    simulation::World& world;
 };
 
 }

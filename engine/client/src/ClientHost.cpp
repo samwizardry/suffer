@@ -1,6 +1,9 @@
 // decl
 #include "suffer/client/ClientHost.h"
 
+// std
+#include <optional>
+
 // deps
 #include <suffer/core/Log.h>
 #include <suffer/core/Timer.h>
@@ -8,33 +11,38 @@
 #include <suffer/core/EventScope.h>
 #include <suffer/core/Events.h>
 #include <suffer/core/MathMatrix.h>
+#include <suffer/simulation/World.h>
+#include <suffer/simulation/Components.h>
+#include <suffer/simulation/Systems.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>
+#include <suffer/renderer/RenderView.h>
 #include <suffer/renderer/Renderer2D.h>
-#include <suffer/renderer/Camera.h>
+#include <suffer/renderer/ShaderFactory.h>
 
 // target
 #include "suffer/client/ClientContext.h"
 #include "suffer/client/IApplication.h"
 #include "Constants.h"
+#include "Systems.h"
 
 namespace suffer::client {
 
-ClientHost::ClientHost(core::EventBus& eventBus,
+ClientHost::ClientHost(const ClientHostDesc& desc,
+    core::EventBus& eventBus,
     platform::IPlatform& platform,
     platform::IWindow& window,
     rhi::RenderDevice& renderDevice,
     rhi::IShaderCompiler& shaderCompiler,
-    IApplication& application)
-    : m_eventBus{ &eventBus }
+    IApplication& app)
+    : m_desc{ desc }
+    , m_eventBus{ &eventBus }
     , m_platform{ &platform }
     , m_window{ &window }
     , m_renderDevice{ &renderDevice }
     , m_shaderCompiler{ &shaderCompiler }
-    , m_application{ &application }
-    , m_shaderFactory{ *m_renderDevice->getDevice(), *m_shaderCompiler, "K:/source/suffer/shaders" }
-    , m_events{ eventBus }
+    , m_app{ &app }
 {
 }
 
@@ -42,6 +50,7 @@ ClientHost::~ClientHost()
 {
     m_events.reset();
     m_renderer2D.reset();
+    m_shaderFactory.reset();
 }
 
 int ClientHost::run()
@@ -51,15 +60,15 @@ int ClientHost::run()
         return 1;
     }
 
-    renderer::Camera camera{
-        renderer::ProjectionType::Perspective,
-        static_cast<float>(m_renderDevice->getDesc().backBufferWidth),
-        static_cast<float>(m_renderDevice->getDesc().backBufferHeight)
+    ClientContext clientContext
+    {
+        .eventBus = *m_eventBus,
+        .platform = *m_platform,
+        .window = *m_window,
+        .world = m_world
     };
 
-    ClientContext clientContext{};
-
-    if (!m_application->onInit(clientContext))
+    if (!m_app->onInit(clientContext))
     {
         return 1;
     }
@@ -75,20 +84,31 @@ int ClientHost::run()
         m_platform->pollEvents();
         m_eventBus->dispatch();
 
-        camera.update(deltaTime, m_platform->getKeyboard(), m_platform->getMouse());
+        m_app->onUpdate(clientContext, deltaTime);
+        m_app->onFixedUpdate(clientContext);
 
-        m_application->onUpdate(clientContext, deltaTime);
-        m_application->onFixedUpdate(clientContext);
+        simulation::updateWorldTransforms(m_world);
+        updateCameras(m_world, m_aspectRatio);
 
         if (m_renderDevice->beginFrame())
         {
-            m_renderer2D->beginScene(camera);
+            if (const auto renderView = buildRenderView(m_world))
+            {
+                m_warnedNoPrimaryCamera = false;
 
-            m_renderer2D->drawQuad({}, math::matTranslation(-5.0f, 0.0f, 0.0f));
-            m_renderer2D->drawQuad({}, math::matTranslation(0.0f, 0.0f, 0.0f));
-            m_renderer2D->drawQuad({}, math::matTranslation(1.0f, 1.0f, 0.0f));
+                m_renderer2D->beginScene(*renderView);
 
-            m_renderer2D->endScene(m_renderDevice->getCurrentBackBuffer());
+                m_renderer2D->drawQuad({}, math::matTranslation(-5.0f, 0.0f, 0.0f));
+                m_renderer2D->drawQuad({}, math::matTranslation(0.0f, 0.0f, 0.0f));
+                m_renderer2D->drawQuad({}, math::matTranslation(1.0f, 1.0f, 0.0f));
+
+                m_renderer2D->endScene(m_renderDevice->getCurrentBackBuffer());
+            }
+            else if (!m_warnedNoPrimaryCamera)
+            {
+                SUFFER_LOG_WARN(ClientHostLogCategory, "No primary camera found in World.");
+                m_warnedNoPrimaryCamera = true;
+            }
 
             (void)m_renderDevice->endFrame();
         }
@@ -96,23 +116,41 @@ int ClientHost::run()
 
     m_renderDevice->getDevice()->waitForIdle();
 
-    m_application->onShutdown(clientContext);
+    m_app->onShutdown(clientContext);
 
     return 0;
 }
 
 bool ClientHost::init()
 {
+    // Create shader factory
+    if (!std::filesystem::is_directory(m_desc.shaderDirectory))
+    {
+        SUFFER_LOG_ERROR(ClientHostLogCategory, "Invalid ShaderDirectory.");
+        return false;
+    }
+
+    m_shaderFactory = renderer::ShaderFactory::create(*m_renderDevice->getDevice(), *m_shaderCompiler, m_desc.shaderDirectory, m_desc.enableShaderDebug);
+    if (!m_shaderFactory)
+    {
+        SUFFER_LOG_ERROR(ClientHostLogCategory, "Failed to create ShaderFactory.");
+        return false;
+    }
+
+    // Create 2D renderer
     const rhi::RenderDeviceDesc& rdDesc = m_renderDevice->getDesc();
-    m_renderer2D = renderer::Renderer2D::create(*m_renderDevice->getDevice(), m_shaderFactory,
+    m_renderer2D = renderer::Renderer2D::create(*m_renderDevice->getDevice(), *m_shaderFactory,
         rdDesc.backBufferWidth, rdDesc.backBufferHeight, rdDesc.swapChainFormat);
 
     if (!m_renderer2D)
     {
-        SUFFER_LOG_ERROR(ClientHostLogCategory, "Renderer2D creation failed.");
+        SUFFER_LOG_ERROR(ClientHostLogCategory, "Failed to create Renderer2D.");
         return false;
     }
 
+    m_aspectRatio = static_cast<float>(rdDesc.backBufferWidth) / static_cast<float>(rdDesc.backBufferHeight);
+
+    // Events
     m_events.subscribe(this, &ClientHost::onResize);
 
     return true;
@@ -129,8 +167,10 @@ void ClientHost::onResize(const core::SwapChainResizeEvent& event)
 
     if (!m_renderer2D->createRenderTargets(event.width, event.height, m_renderDevice->getDesc().swapChainFormat))
     {
-        SUFFER_LOG_ERROR(ClientHostLogCategory, "Failed to create render targets for Renderer2D");
+        SUFFER_LOG_ERROR(ClientHostLogCategory, "Failed to create render targets for Renderer2D.");
     }
+
+    m_aspectRatio = static_cast<float>(event.width) / static_cast<float>(event.height);
 }
 
 }

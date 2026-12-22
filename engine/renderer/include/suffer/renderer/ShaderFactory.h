@@ -46,10 +46,13 @@ private:
     nvrhi::IDevice* m_device{ nullptr };
     rhi::IShaderCompiler* m_shaderCompiler{ nullptr };
     std::filesystem::path m_basePath;
+    bool m_debug{ false };
+
     std::unordered_map<detail::ShaderDefinition, nvrhi::ShaderHandle> m_shaders;
 
 public:
-    ShaderFactory(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath);
+    [[nodiscard]] static core::Scope<ShaderFactory> create(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath, bool debug);
+
     ~ShaderFactory() = default;
 
     ShaderFactory(const ShaderFactory&) = delete;
@@ -60,7 +63,7 @@ public:
     [[nodiscard]] nvrhi::ShaderHandle getOrLoad(std::string_view name, std::string_view entryPoint, nvrhi::ShaderType shaderType);
 
 private:
-
+    ShaderFactory(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath, bool debug);
 };
 
 }

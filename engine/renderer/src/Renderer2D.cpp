@@ -15,7 +15,7 @@
 #include <nvrhi/utils.h>
 
 // target
-#include "suffer/renderer/Camera.h"
+#include "suffer/renderer/RenderView.h"
 #include "suffer/renderer/ShaderFactory.h"
 #include "Constants.h"
 
@@ -333,14 +333,14 @@ bool Renderer2D::createRenderTargets(uint32_t width, uint32_t height, nvrhi::For
     return result;
 }
 
-void Renderer2D::beginScene(const Camera& camera)
+void Renderer2D::beginScene(const RenderView& view)
 {
     m_commandList->open();
 
     nvrhi::utils::ClearColorAttachment(m_commandList, m_sceneFramebuffer, 0, m_clearColor);
     nvrhi::utils::ClearDepthStencilAttachment(m_commandList, m_sceneFramebuffer, 0.0f, 0);
 
-    PerFrameData perFrameData{ .viewProj = camera.getViewProjection() };
+    PerFrameData perFrameData{ .viewProj = view.viewProj };
     m_commandList->writeBuffer(m_perFrameCb, &perFrameData, sizeof(PerFrameData));
 }
 
