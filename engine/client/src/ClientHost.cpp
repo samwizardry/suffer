@@ -15,6 +15,8 @@
 #include <suffer/renderer/Camera.h>
 
 // target
+#include "suffer/client/ClientContext.h"
+#include "suffer/client/IApplication.h"
 #include "Constants.h"
 
 namespace suffer::client {
@@ -23,12 +25,14 @@ ClientHost::ClientHost(core::EventBus& eventBus,
     platform::IPlatform& platform,
     platform::IWindow& window,
     rhi::RenderDevice& renderDevice,
-    rhi::IShaderCompiler& shaderCompiler)
+    rhi::IShaderCompiler& shaderCompiler,
+    IApplication& application)
     : m_eventBus{ &eventBus }
     , m_platform{ &platform }
     , m_window{ &window }
     , m_renderDevice{ &renderDevice }
     , m_shaderCompiler{ &shaderCompiler }
+    , m_application{ &application }
     , m_shaderFactory{ *m_renderDevice->getDevice(), *m_shaderCompiler, "K:/source/suffer/shaders" }
     , m_events{ eventBus }
 {
@@ -53,17 +57,28 @@ int ClientHost::run()
         static_cast<float>(m_renderDevice->getDesc().backBufferHeight)
     };
 
+    ClientContext clientContext{};
+
+    if (!m_application->onInit(clientContext))
+    {
+        return 1;
+    }
+
     core::Timer timer{};
     timer.start();
 
     while (!m_platform->shouldClose())
     {
         timer.tick();
+        const auto deltaTime = static_cast<float>(timer.delta());
 
         m_platform->pollEvents();
         m_eventBus->dispatch();
 
-        camera.update(static_cast<float>(timer.delta()), m_platform->getKeyboard(), m_platform->getMouse());
+        camera.update(deltaTime, m_platform->getKeyboard(), m_platform->getMouse());
+
+        m_application->onUpdate(clientContext, deltaTime);
+        m_application->onFixedUpdate(clientContext);
 
         if (m_renderDevice->beginFrame())
         {
@@ -80,6 +95,8 @@ int ClientHost::run()
     }
 
     m_renderDevice->getDevice()->waitForIdle();
+
+    m_application->onShutdown(clientContext);
 
     return 0;
 }

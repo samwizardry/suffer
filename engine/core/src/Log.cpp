@@ -63,8 +63,8 @@ spdlog::level::level_enum toSpdlogLevel(LogLevel level) noexcept
     case LogLevel::Error:   return spdlog::level::err;
     case LogLevel::Fatal:   return spdlog::level::critical;
     case LogLevel::Off:     return spdlog::level::off;
+    default:                return spdlog::level::info;
     }
-    return spdlog::level::info;
 }
 
 LogLevel fromSpdlogLevel(spdlog::level::level_enum level) noexcept

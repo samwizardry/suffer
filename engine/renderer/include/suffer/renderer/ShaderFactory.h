@@ -12,7 +12,7 @@
 #include <suffer/core/Core.h>
 #include <suffer/rhi/RHI.h>
 
-namespace suffer::renderer {
+namespace suffer::renderer::detail {
 
 struct ShaderDefinition
 {
@@ -28,9 +28,9 @@ struct ShaderDefinition
 namespace std {
 
 template <>
-struct hash<suffer::renderer::ShaderDefinition>
+struct hash<suffer::renderer::detail::ShaderDefinition>
 {
-    size_t operator()(const suffer::renderer::ShaderDefinition& sd) const noexcept
+    size_t operator()(const suffer::renderer::detail::ShaderDefinition& sd) const noexcept
     {
         return suffer::core::hashValues(sd.name, sd.entryPoint, sd.shaderType);
     }
@@ -46,7 +46,7 @@ private:
     nvrhi::IDevice* m_device{ nullptr };
     rhi::IShaderCompiler* m_shaderCompiler{ nullptr };
     std::filesystem::path m_basePath;
-    std::unordered_map<ShaderDefinition, nvrhi::ShaderHandle> m_shaders;
+    std::unordered_map<detail::ShaderDefinition, nvrhi::ShaderHandle> m_shaders;
 
 public:
     ShaderFactory(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath);

@@ -2,6 +2,7 @@
 
 // std
 #include <cstdint>
+#include <cstddef>
 #include <optional>
 #include <array>
 #include <vector>

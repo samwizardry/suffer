@@ -1,1 +1,3 @@
 clang-tidy -p out/build/win-x64-client-debug --extra-arg=/TP engine/core/include/suffer/core/Core.h
+
+Get-ChildItem engine, apps, games -Recurse -Include *.h, *.cpp | Where-Object { $_.Name -notin 'pch.h', 'CorePch.h' } | ForEach-Object { clang-tidy -p out/build/win-x64-client-debug --extra-arg=/TP --quiet $_.FullName }

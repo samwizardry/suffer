@@ -2,7 +2,6 @@
 #include "SDLPlatform.h"
 
 // std
-#include <cassert>
 #include <algorithm>
 #include <cstdint>
 #include <cstddef>

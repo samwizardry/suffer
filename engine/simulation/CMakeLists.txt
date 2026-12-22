@@ -1,10 +1,12 @@
 find_package(EnTT CONFIG REQUIRED)
 
 add_library(suffer-simulation STATIC
+    "src/Constants.h" "src/pch.h"
     "include/suffer/simulation/ISimulation.h"
-    "include/suffer/simulation/ServerHost.h"
-    "src/ServerHost.cpp"
-   "src/Constants.h" "src/pch.h" "include/suffer/simulation/Components.h" "include/suffer/simulation/World.h" "src/World.cpp")
+    "include/suffer/simulation/ServerHost.h" "src/ServerHost.cpp"
+    "include/suffer/simulation/Components.h"
+    "include/suffer/simulation/World.h" "src/World.cpp"
+)
 
 suffer_configure_module(suffer-simulation
     ALIAS suffer::simulation

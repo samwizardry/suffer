@@ -2,7 +2,6 @@
 
 // std
 #include <algorithm>
-#include <cassert>
 #include <cstddef>
 #include <cstring>
 #include <cstdint>
@@ -14,6 +13,9 @@
 
 // core
 #include "Core.h"
+
+// deps
+#include "Assert.h"
 
 namespace suffer::core {
 
@@ -181,14 +183,14 @@ public:
     {
         for (const auto& subs : m_subs)
         {
-            assert(subs.empty());
+            SUFFER_ASSERT(subs.empty());
         }
 
-        assert(m_pendingSubs.empty());
-        assert(m_triggerDepth == 0);
-        assert(!m_hasPendingRemovals);
-        assert(!m_isQueueDispatching);
-        assert(m_readQueue.empty());
+        SUFFER_ASSERT(m_pendingSubs.empty());
+        SUFFER_ASSERT(m_triggerDepth == 0);
+        SUFFER_ASSERT(!m_hasPendingRemovals);
+        SUFFER_ASSERT(!m_isQueueDispatching);
+        SUFFER_ASSERT(m_readQueue.empty());
     }
 
     EventBus(const EventBus&) = delete;
@@ -220,7 +222,7 @@ public:
     {
         if (m_isQueueDispatching)
         {
-            assert(false);
+            SUFFER_ASSERT(false);
             return;
         }
 
@@ -248,7 +250,7 @@ private:
     {
         if (m_triggerDepth >= MaxTriggerDepth)
         {
-            assert(false);
+            SUFFER_ASSERT(false);
             return;
         }
 
@@ -291,7 +293,7 @@ private:
     template<typename TObject, typename TEvent>
     [[nodiscard]] SubscriptionHandle subscribe(TObject* instance, void (TObject::* method)(const TEvent&))
     {
-        assert(instance != nullptr && method != nullptr);
+        SUFFER_ASSERT(instance != nullptr && method != nullptr);
         return subscribeImpl<TEvent>([instance, method](const TEvent& event)
             {
                 (instance->*method)(event);
@@ -301,7 +303,7 @@ private:
     template<typename TObject, typename TEvent>
     [[nodiscard]] SubscriptionHandle subscribe(const TObject* instance, void (TObject::* method)(const TEvent&) const)
     {
-        assert(instance != nullptr && method != nullptr);
+        SUFFER_ASSERT(instance != nullptr && method != nullptr);
         return subscribeImpl<TEvent>([instance, method](const TEvent& event)
             {
                 (instance->*method)(event);
@@ -313,7 +315,7 @@ private:
     {
         if constexpr (std::is_pointer_v<std::decay_t<TFunc>>)
         {
-            assert(handler != nullptr);
+            SUFFER_ASSERT(handler != nullptr);
         }
 
         const EventTypeId eventTypeId = EventTypeIndex::id<TEvent>();

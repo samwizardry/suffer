@@ -14,7 +14,7 @@ private:
 public:
     Entity create()
     {
-        Entity id = m_registry.create();
+        const Entity id = m_registry.create();
         return id;
     }
 };

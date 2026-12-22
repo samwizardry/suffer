@@ -75,6 +75,11 @@ inline constexpr vecf32 Right = { { { 1.0f, 0.0f, 0.0f, 0.0f } } };
 inline constexpr vecf32 Up = { { { 0.0f, 1.0f, 0.0f, 0.0f } } };
 inline constexpr vecf32 Forward = { { { 0.0f, 0.0f, -1.0f, 0.0f } } };
 
+inline constexpr vecf32 IdentityR0 = { { { 1.0f, 0.0f, 0.0f, 0.0f } } };
+inline constexpr vecf32 IdentityR1 = { { { 0.0f, 1.0f, 0.0f, 0.0f } } };
+inline constexpr vecf32 IdentityR2 = { { { 0.0f, 0.0f, 1.0f, 0.0f } } };
+inline constexpr vecf32 IdentityR3 = { { { 0.0f, 0.0f, 0.0f, 1.0f } } };
+
 //------------------------------------------------------------------------------
 // Helpers
 //------------------------------------------------------------------------------

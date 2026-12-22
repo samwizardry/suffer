@@ -27,7 +27,7 @@ Checks:
   - '-misc-confusable-identifiers' # Отключить проверку визуально похожих Unicode-идентификаторов
 
 WarningsAsErrors: '' # Предупреждения не валят сборку (для CI можно поставить '*')
-HeaderFilterRegex: '(engine|apps)[\\/]' # Проверять только заголовки в engine/ и apps/, игнорируя внешние
+HeaderFilterRegex: '(engine|apps|games)[\\/]' # Проверять только заголовки в engine/ и apps/, игнорируя внешние
 
 CheckOptions:
   modernize-use-nodiscard.ReplacementString: '[[nodiscard]]'
@@ -58,6 +58,7 @@ CheckOptions:
 
   misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
   cppcoreguidelines-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
+  cppcoreguidelines-avoid-do-while.IgnoreMacros: true # Разрешить идиому do { ... } while (false) внутри макросов
 
   misc-include-cleaner.UnusedIncludes: true
   misc-include-cleaner.MissingIncludes: true

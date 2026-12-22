@@ -1,23 +1,27 @@
 #pragma once
 
 // std
-#include <memory>
 #include <cstdint>
-#include <string_view>
-#include <string>
-#include <chrono>
-#include <functional>
-#include <thread>
-#include <algorithm>
-#include <array>
-#include <map>
-#include <vector>
-#include <mutex>
 #include <cstddef>
-#include <cmath>
+#include <vector>
+#include <string>
+#include <string_view>
 #include <utility>
-#include <ctime>
+#include <filesystem>
+#include <algorithm>
+#include <functional>
 #include <type_traits>
+#include <array>
+#include <chrono>
+#include <concepts>
+#include <cstring>
+#include <memory>
 
 // deps
 #include <fmt/format.h>
+#include <DirectXMath.h>
+
+// target
+#include "Core.h"
+#include "Assert.h"
+#include "Log.h"

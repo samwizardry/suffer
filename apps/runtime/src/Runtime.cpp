@@ -5,12 +5,16 @@
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>
-
 #ifdef SUFFER_WITH_D3D12
 #include <suffer/rhi/d3d12/D3D12.h>
-#endif // SUFFER_WITH_D3D12
-
+#endif
+#include <suffer/client/IApplication.h>
 #include <suffer/client/ClientHost.h>
+#ifdef SUFFER_GAME_BOMBERMAN
+#include <games/bomberman/Game.h>
+#else
+#error "No SUFFER_GAME_* macro defined!"
+#endif
 
 // target
 #include "Constants.h"
@@ -27,12 +31,12 @@ suffer::core::Scope<suffer::rhi::RenderDevice> createRenderDevice(
     suffer::core::EventBus& eventBus)
 {
     suffer::rhi::RenderDeviceDesc renderDeviceDesc;
-    renderDeviceDesc.enableDebugRuntime = true;
-    renderDeviceDesc.enableGPUValidation = true;
+    renderDeviceDesc.enableDebugRuntime = SUFFER_ENABLE_GPU_VALIDATION;
+    renderDeviceDesc.enableGPUValidation = SUFFER_ENABLE_GPU_VALIDATION;
     renderDeviceDesc.treatWarningsAsErrors = false;
 
-    renderDeviceDesc.logBufferLifetime = true;
-    renderDeviceDesc.enableNvrhiValidationLayer = true;
+    renderDeviceDesc.logBufferLifetime = SUFFER_ENABLE_GPU_VALIDATION;
+    renderDeviceDesc.enableNvrhiValidationLayer = SUFFER_ENABLE_GPU_VALIDATION;
 
     renderDeviceDesc.backBufferWidth = windowDesc.width;
     renderDeviceDesc.backBufferHeight = windowDesc.height;
@@ -55,9 +59,18 @@ suffer::core::Scope<suffer::rhi::IShaderCompiler> createShaderCompiler()
 #endif
 }
 
+suffer::core::Scope<suffer::client::IApplication> createApplication()
+{
+#ifdef SUFFER_GAME_BOMBERMAN
+    return suffer::core::createScope<games::bomberman::Game>();
+#else
+    return nullptr;
+#endif
 }
 
-int main()
+}
+
+int main() // NOLINT(bugprone-exception-escape)
 {
     suffer::core::Log::init();
 
@@ -71,7 +84,7 @@ int main()
     suffer::core::Scope<suffer::platform::IPlatform> platform = suffer::platform::createPlatform(*eventBus);
     if (!platform)
     {
-        SUFFER_LOG_FATAL(RuntimeLogCategory, "Platform creation failed!");
+        SUFFER_LOG_FATAL(RuntimeLogCategory, "Failed to create platform!");
         return 1;
     }
     SUFFER_LOG_INFO(RuntimeLogCategory, "Platform created.");
@@ -89,7 +102,7 @@ int main()
     suffer::core::Scope<suffer::platform::IWindow> window = platform->createWindow(windowDesc);
     if (!window)
     {
-        SUFFER_LOG_FATAL(RuntimeLogCategory, "Window creation failed!");
+        SUFFER_LOG_FATAL(RuntimeLogCategory, "Failed to create window!");
         return 1;
     }
     SUFFER_LOG_INFO(RuntimeLogCategory, "Window created.");
@@ -98,7 +111,7 @@ int main()
     suffer::core::Scope<suffer::rhi::RenderDevice> renderDevice = createRenderDevice(windowDesc, *window, *eventBus);
     if (!renderDevice)
     {
-        SUFFER_LOG_FATAL(RuntimeLogCategory, "Render device creation failed!");
+        SUFFER_LOG_FATAL(RuntimeLogCategory, "Failed to create render device!");
         return 1;
     }
     SUFFER_LOG_INFO(RuntimeLogCategory, "{} render device created.", renderDevice->getRendererName());
@@ -107,24 +120,33 @@ int main()
     suffer::core::Scope<suffer::rhi::IShaderCompiler> shaderCompiler = createShaderCompiler();
     if (!shaderCompiler)
     {
-        SUFFER_LOG_FATAL(RuntimeLogCategory, "Shader compiler creation failed!");
+        SUFFER_LOG_FATAL(RuntimeLogCategory, "Failed to create shader compiler!");
         return 1;
     }
     SUFFER_LOG_INFO(RuntimeLogCategory, "Shader compiler created.");
 
-    suffer::core::Scope<suffer::client::ClientHost> host =
-        suffer::core::createScope<suffer::client::ClientHost>(*eventBus, *platform, *window, *renderDevice, *shaderCompiler);
+    SUFFER_LOG_INFO(RuntimeLogCategory, "Creating application.");
+    suffer::core::Scope<suffer::client::IApplication> app{ createApplication() };
+    if (!app)
+    {
+        SUFFER_LOG_FATAL(RuntimeLogCategory, "Failed to create an application!");
+        return 1;
+    }
+
+    suffer::core::Scope<suffer::client::ClientHost> host = suffer::core::createScope<suffer::client::ClientHost>(
+        *eventBus, *platform, *window, *renderDevice, *shaderCompiler, *app);
 
     const int result = host->run();
 
     if (result != 0)
     {
-        SUFFER_LOG_ERROR(RuntimeLogCategory, "Something went wrong while running!");
+        SUFFER_LOG_FATAL(RuntimeLogCategory, "Something went wrong while running!");
     }
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Shutting down runtime...");
 
     host.reset();
+    app.reset();
     shaderCompiler.reset();
     renderDevice.reset();
     window.reset();

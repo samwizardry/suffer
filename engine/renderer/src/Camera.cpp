@@ -5,6 +5,7 @@
 #include <algorithm>
 
 // deps
+#include <suffer/core/Assert.h>
 #include <suffer/core/Math.h>
 #include <suffer/core/MathConvert.h>
 #include <suffer/core/MathVector.h>
@@ -151,6 +152,7 @@ void Camera::calculateProjection() noexcept
     case ProjectionType::Perspective:
         proj = math::matPerspectiveReversedZForRH(math::toRadians(m_fovY), aspectRatio, m_nearZ, m_farZ);
         break;
+    default: SUFFER_UNREACHABLE();
     }
 
     math::storeFloat4x4(&m_proj, proj);

@@ -1,6 +1,7 @@
 #pragma once
 
 // deps
+#include <suffer/core/Core.h>
 #include <suffer/core/EventBus.h>
 #include <suffer/core/EventScope.h>
 #include <suffer/core/Events.h>
@@ -9,6 +10,9 @@
 #include <suffer/rhi/RHI.h>
 #include <suffer/renderer/ShaderFactory.h>
 #include <suffer/renderer/Renderer2D.h>
+
+// target
+#include "IApplication.h"
 
 namespace suffer::client {
 
@@ -22,6 +26,9 @@ private:
     rhi::RenderDevice* m_renderDevice;
     rhi::IShaderCompiler* m_shaderCompiler;
 
+    // Экземпляр приложения
+    IApplication* m_application;
+
     // Эти поля создает сам ClientHost и владеет ими
     renderer::ShaderFactory m_shaderFactory;
     core::Scope<renderer::Renderer2D> m_renderer2D;
@@ -33,7 +40,8 @@ public:
         platform::IPlatform& platform,
         platform::IWindow& window,
         rhi::RenderDevice& renderDevice,
-        rhi::IShaderCompiler& shaderCompiler);
+        rhi::IShaderCompiler& shaderCompiler,
+        IApplication& application);
 
     ~ClientHost();
 

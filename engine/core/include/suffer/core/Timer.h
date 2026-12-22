@@ -2,7 +2,6 @@
 
 // std
 #include <chrono>
-#include <algorithm>
 
 namespace suffer::core {
 

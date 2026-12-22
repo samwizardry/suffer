@@ -5,6 +5,9 @@
 #include <functional>
 #include <string_view>
 
+// core
+#include "suffer/core/Core.h" // IWYU pragma: keep
+
 // deps
 #include <fmt/format.h>
 
@@ -55,7 +58,7 @@ public:
     static void write(const LogCategory& category, LogLevel level, std::string_view message);
 
     template <typename... Args> requires (sizeof...(Args) > 0)
-    static void write(const LogCategory& category, LogLevel level, fmt::format_string<Args...> formatStr, const Args&... args)
+        static void write(const LogCategory& category, LogLevel level, fmt::format_string<Args...> formatStr, const Args&... args)
     {
         write(category, level, fmt::vformat(formatStr.get(), fmt::make_format_args(args...)));
     }
@@ -64,7 +67,6 @@ public:
 }
 
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
-
 #define SUFFER_LOG_LEVEL_VERBOSE  0
 #define SUFFER_LOG_LEVEL_DEBUG    1
 #define SUFFER_LOG_LEVEL_INFO     2
@@ -74,10 +76,12 @@ public:
 #define SUFFER_LOG_LEVEL_OFF      6
 
 #ifndef SUFFER_LOG_ACTIVE_LEVEL
-#ifdef NDEBUG
-#define SUFFER_LOG_ACTIVE_LEVEL SUFFER_LOG_LEVEL_INFO
-#else
+#ifdef SUFFER_CONFIG_DEBUG
 #define SUFFER_LOG_ACTIVE_LEVEL SUFFER_LOG_LEVEL_VERBOSE
+#elif defined(SUFFER_CONFIG_DEVELOPMENT)
+#define SUFFER_LOG_ACTIVE_LEVEL SUFFER_LOG_LEVEL_INFO
+#elif defined(SUFFER_CONFIG_SHIPPING)
+#define SUFFER_LOG_ACTIVE_LEVEL SUFFER_LOG_LEVEL_INFO
 #endif
 #endif
 
@@ -116,5 +120,4 @@ public:
 #else
 #define SUFFER_LOG_FATAL(category, ...) ((void)0)
 #endif
-
 // NOLINTEND(cppcoreguidelines-macro-usage)

@@ -7,7 +7,7 @@ add_library(suffer-rhi STATIC
 
 suffer_configure_module(suffer-rhi
     ALIAS suffer::rhi
-    PCH "src/pch.h"
+    #PCH "src/pch.h"
     PUBLIC_DEPS
         suffer::core
         suffer::platform

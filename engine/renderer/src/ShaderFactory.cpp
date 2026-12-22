@@ -25,7 +25,7 @@ ShaderFactory::ShaderFactory(nvrhi::IDevice& device, rhi::IShaderCompiler& shade
 
 nvrhi::ShaderHandle ShaderFactory::getOrLoad(std::string_view name, std::string_view entryPoint, nvrhi::ShaderType shaderType)
 {
-    const ShaderDefinition shaderDefinition{
+    const detail::ShaderDefinition shaderDefinition{
         .name = std::string{ name },
         .entryPoint = std::string{ entryPoint },
         .shaderType = shaderType

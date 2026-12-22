@@ -9,9 +9,9 @@
       "installDir": "${sourceDir}/out/install/${presetName}",
       "cacheVariables": {
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
-        "CMAKE_DISABLE_PRECOMPILE_HEADERS": "ON",
+        "CMAKE_DISABLE_PRECOMPILE_HEADERS": "OFF",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "SUFFER_ENABLE_CLANG_TIDY": "ON"
+        "SUFFER_ENABLE_CLANG_TIDY": "OFF"
       }
     },
     {
@@ -105,6 +105,18 @@
       ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
+        "SUFFER_WITH_D3D12": "ON"
+      }
+    },
+    {
+      "name": "win-x64-client-development",
+      "displayName": "Win x64 Client (Development)",
+      "inherits": [
+        "windows-base",
+        "client-base"
+      ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
         "SUFFER_WITH_D3D12": "ON"
       }
     },
@@ -208,6 +220,10 @@
     {
       "name": "win-x64-client-debug",
       "configurePreset": "win-x64-client-debug"
+    },
+    {
+      "name": "win-x64-client-development",
+      "configurePreset": "win-x64-client-development"
     },
     {
       "name": "win-x64-client-release",

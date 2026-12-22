@@ -6,6 +6,11 @@ add_executable(runtime
 suffer_configure_app(runtime
     DEPS
         suffer::client
+        ${SUFFER_ACTIVE_GAME_TARGET}
+)
+
+target_compile_definitions(runtime PRIVATE
+    ${SUFFER_ACTIVE_GAME_DEFINE}
 )
 
 if(SUFFER_WITH_D3D12)

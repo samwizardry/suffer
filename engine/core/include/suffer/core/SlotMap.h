@@ -2,10 +2,12 @@
 
 // std
 #include <cstdint>
-#include <cassert>
 #include <vector>
 #include <utility>
 #include <type_traits>
+
+// target
+#include "Assert.h"
 
 namespace suffer::core {
 
@@ -79,7 +81,7 @@ public:
     template<typename... Args>
     [[nodiscard]] SlotHandle emplaceBack(Args&&... args)
     {
-        assert(m_freeHead != InvalidIndex || m_slots.size() < InvalidIndex);
+        SUFFER_ASSERT(m_freeHead != InvalidIndex || m_slots.size() < InvalidIndex);
         const auto dataIndex = static_cast<uint32_t>(m_data.size());
         m_data.emplace_back(std::forward<Args>(args)...);
 
@@ -114,13 +116,13 @@ public:
 
     [[nodiscard]] T& get(SlotHandle handle) noexcept
     {
-        assert(isValid(handle));
+        SUFFER_ASSERT(isValid(handle));
         return m_data[m_slots[handle.index].dataIndex];
     }
 
     [[nodiscard]] const T& get(SlotHandle handle) const noexcept
     {
-        assert(isValid(handle));
+        SUFFER_ASSERT(isValid(handle));
         return m_data[m_slots[handle.index].dataIndex];
     }
 
@@ -155,10 +157,12 @@ public:
 
     bool erase(SlotHandle handle) noexcept(std::is_nothrow_move_assignable_v<T>)
     {
-        if (!isValid(handle))
-        {
-            return false;
-        }
+        // Посмотреть, возможны ли ситуации, где мы пытаемся удалить не валидный хендл
+        //if (!isValid(handle))
+        //{
+        //    return false;
+        //}
+        SUFFER_ASSERT(isValid(handle));
 
         Slot& slotToErase = m_slots[handle.index];
 

@@ -8,6 +8,8 @@ endif()
 
 project(suffer VERSION 0.1.0 LANGUAGES C CXX)
 
+set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 include(SufferHelpers)
@@ -24,6 +26,9 @@ endif()
 if(SUFFER_BUILD_EDITOR AND NOT SUFFER_BUILD_CLIENT)
     message(FATAL_ERROR "SUFFER_BUILD_EDITOR=ON requires SUFFER_BUILD_CLIENT=ON")
 endif()
+
+set(SUFFER_GAME "bomberman" CACHE STRING "Active game target built into runtime")
+set_property(CACHE SUFFER_GAME PROPERTY STRINGS "bomberman")
 
 add_subdirectory("engine/core")
 add_subdirectory("engine/simulation")
@@ -45,6 +50,14 @@ if(SUFFER_BUILD_CLIENT)
 
     add_subdirectory("engine/renderer")
     add_subdirectory("engine/client")
+
+    if(SUFFER_GAME STREQUAL "bomberman")
+        add_subdirectory("games/bomberman")
+        set(SUFFER_ACTIVE_GAME_TARGET games::bomberman)
+        set(SUFFER_ACTIVE_GAME_DEFINE SUFFER_GAME_BOMBERMAN=1)
+    else()
+        message(FATAL_ERROR "Unknown SUFFER_GAME='${SUFFER_GAME}'")
+    endif()
 
     add_subdirectory("apps/runtime")
 
