@@ -4,7 +4,7 @@ import suffer.core;
 
 import suffer.simulation.world;
 
-import suffer.client.clientContext;
+import suffer.client.clientcontext;
 import suffer.client.application;
 
 export namespace games::bomberman {

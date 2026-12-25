@@ -24,4 +24,4 @@ suffer_configure_module(suffer-game-bomberman
         suffer::client
 )
 
-set_property(TARGET suffer-core PROPERTY CXX_MODULE_STD ON)
+set_property(TARGET suffer-game-bomberman PROPERTY CXX_MODULE_STD ON)

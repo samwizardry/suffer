@@ -1,3 +1,7 @@
+module;
+
+#include <entt/entt.hpp>
+
 module suffer.simulation.systems;
 
 import suffer.core.math;

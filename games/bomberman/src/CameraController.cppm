@@ -1,3 +1,8 @@
+module;
+
+#include <DirectXMath.h>
+#include <entt/entt.hpp>
+
 export module games.bomberman.cameracontroller;
 
 import suffer.core.math;

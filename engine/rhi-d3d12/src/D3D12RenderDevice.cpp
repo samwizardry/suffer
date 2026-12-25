@@ -9,15 +9,15 @@ module;
 #include <directx/d3dx12.h>
 #include <dxgi1_6.h>
 #include <directx-dxc/dxcapi.h>
+#include <suffer/core/LogMacros.h>
 
-module;
+module suffer.rhi.d3d12;
 
 import std;
 
 import suffer.core;
 import suffer.core.log;
 import suffer.core.eventbus;
-import suffer.core.eventscope;
 import suffer.core.events;
 
 import suffer.platform.window;

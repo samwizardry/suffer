@@ -3,8 +3,9 @@ module;
 #include <windows.h>
 #include <wrl/client.h>
 #include <directx-dxc/dxcapi.h>
+#include <suffer/core/LogMacros.h>
 
-module;
+module suffer.rhi.d3d12;
 
 import std;
 
@@ -18,6 +19,8 @@ import suffer.rhi.d3d12.constants;
 import suffer.rhi.d3d12.utils;
 
 namespace suffer::rhi::d3d12 {
+
+using std::uint32_t;
 
 class D3D12ShaderCompiler final : public IShaderCompiler
 {

@@ -1,10 +1,15 @@
+module;
+
+#include <suffer/core/LogMacros.h>
+#include <entt/entt.hpp>
+
 module games.bomberman.game;
 
 import suffer.core.log;
 
 import suffer.simulation.components;
 
-import suffer.client.clientContext;
+import suffer.client.clientcontext;
 
 import games.bomberman.constants;
 import games.bomberman.cameracontroller;

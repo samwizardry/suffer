@@ -27,4 +27,4 @@ suffer_configure_module(suffer-rhi
         nvrhi
 )
 
-set_property(TARGET suffer-core PROPERTY CXX_MODULE_STD ON)
+set_property(TARGET suffer-rhi PROPERTY CXX_MODULE_STD ON)

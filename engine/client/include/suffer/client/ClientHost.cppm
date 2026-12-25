@@ -1,11 +1,14 @@
+module;
+
+#include <entt/entt.hpp>
+
 export module suffer.client.clienthost;
 
 import std;
 
 export import suffer.core;
-export import suffer.eventbus;
-export import suffer.eventscope;
-export import suffer.events;
+export import suffer.core.eventbus;
+export import suffer.core.events;
 
 export import suffer.platform;
 export import suffer.platform.window;

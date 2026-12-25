@@ -1,3 +1,8 @@
+module;
+
+#include <suffer/core/LogMacros.h>
+#include <entt/entt.hpp>
+
 module suffer.client.clienthost;
 
 import std;
@@ -5,7 +10,6 @@ import std;
 import suffer.core.log;
 import suffer.core.timer;
 import suffer.core.eventbus;
-import suffer.core.eventscope;
 import suffer.core.events;
 import suffer.core.mathmatrix;
 
@@ -14,18 +18,19 @@ import suffer.simulation.components;
 import suffer.simulation.systems;
 import suffer.simulation.world;
 
-import suffer.platform.platform;
+import suffer.platform;
 import suffer.platform.window;
 
 import suffer.rhi;
 
-import suffer.renderer.renderView;
+import suffer.renderer.renderview;
 import suffer.renderer.renderer2D;
-import suffer.renderer.shaderFactory;
+import suffer.renderer.shaderfactory;
 
 import suffer.client.clientcontext;
 import suffer.client.application;
 import suffer.client.constants;
+import suffer.client.systems;
 
 namespace suffer::client {
 

@@ -30,4 +30,4 @@ suffer_configure_module(suffer-client
         suffer::renderer
 )
 
-set_property(TARGET suffer-core PROPERTY CXX_MODULE_STD ON)
+set_property(TARGET suffer-client PROPERTY CXX_MODULE_STD ON)

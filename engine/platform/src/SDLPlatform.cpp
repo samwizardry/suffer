@@ -4,15 +4,14 @@ module;
 
 #include <suffer/core/LogMacros.h>
 
-module suffer.platform.sdlplatform;
+module suffer.platform;
 
 import std;
 
 import suffer.core;
+import suffer.core.eventbus;
 import suffer.core.events;
-import suffer.core.eventscope;
 
-import suffer.platform;
 import suffer.platform.input;
 import suffer.platform.window;
 

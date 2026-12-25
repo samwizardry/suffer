@@ -35,7 +35,7 @@ struct hash<suffer::renderer::detail::ShaderDefinition>
 
 }
 
-namespace suffer::renderer {
+export namespace suffer::renderer {
 
 class ShaderFactory
 {

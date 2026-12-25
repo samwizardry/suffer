@@ -32,7 +32,7 @@ function(suffer_apply_common_settings target_name)
 endfunction()
 
 function(suffer_configure_module target_name)
-    cmake_parse_arguments(ARG "" "ALIAS;PCH" "PUBLIC_DEPS;PRIVATE_DEPS" ${ARGN})
+    cmake_parse_arguments(ARG "" "ALIAS" "PUBLIC_DEPS;PRIVATE_DEPS" ${ARGN})
 
     if(ARG_ALIAS)
         add_library(${ARG_ALIAS} ALIAS ${target_name})
@@ -59,23 +59,15 @@ function(suffer_configure_module target_name)
     if(ARG_PRIVATE_DEPS)
         target_link_libraries(${target_name} PRIVATE ${ARG_PRIVATE_DEPS})
     endif()
-
-    if(ARG_PCH)
-        suffer_apply_pch(${target_name} "${ARG_PCH}")
-    endif()
 endfunction()
 
 function(suffer_configure_app target_name)
-    cmake_parse_arguments(ARG "" "PCH" "DEPS" ${ARGN})
+    cmake_parse_arguments(ARG "" "" "DEPS" ${ARGN})
 
     suffer_apply_common_settings(${target_name})
 
     if(ARG_DEPS)
         target_link_libraries(${target_name} PRIVATE ${ARG_DEPS})
-    endif()
-
-    if(ARG_PCH)
-        suffer_apply_pch(${target_name} "${ARG_PCH}")
     endif()
 
     if(MSVC)
@@ -93,18 +85,6 @@ function(suffer_configure_app target_name)
                 "$<TARGET_FILE_DIR:${target_name}>/D3D12/"
         )
     endif()
-endfunction()
-
-function(suffer_apply_pch target_name pch_file)
-    if(NOT IS_ABSOLUTE "${pch_file}")
-        set(pch_file "${CMAKE_CURRENT_SOURCE_DIR}/${pch_file}")
-    endif()
-
-    if(NOT EXISTS "${pch_file}")
-        message(FATAL_ERROR "PCH file not found for target '${target_name}': ${pch_file}")
-    endif()
-
-    target_precompile_headers(${target_name} PRIVATE "${pch_file}")
 endfunction()
 
 function(suffer_configure_test target_name)

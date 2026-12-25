@@ -1,6 +1,9 @@
 #include <suffer/core/CoreMacros.h>
 #include <suffer/core/LogMacros.h>
 #include <suffer/rhi/d3d12/D3D12Macros.h>
+#include <entt/entt.hpp>
+
+import std;
 
 import suffer.core;
 import suffer.core.log;
@@ -103,7 +106,7 @@ int main() // NOLINT(bugprone-exception-escape)
     windowDesc.windowHints = suffer::platform::WindowHints::Resizable;
 #ifdef SUFFER_WITH_D3D12
     windowDesc.graphicsAPIHint = suffer::platform::GraphicsAPIHint::D3D12;
-#endif // SUFFER_WITH_D3D12
+#endif
 
     suffer::core::Scope<suffer::platform::IWindow> window = platform->createWindow(windowDesc);
     if (!window)

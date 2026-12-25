@@ -24,3 +24,5 @@ target_compile_definitions(runtime PRIVATE
 if(SUFFER_WITH_D3D12)
     target_link_libraries(runtime PRIVATE suffer::rhi-d3d12)
 endif()
+
+set_property(TARGET runtime PROPERTY CXX_MODULE_STD ON)

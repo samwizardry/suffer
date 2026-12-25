@@ -51,4 +51,4 @@ target_compile_definitions(suffer-rhi-d3d12 PUBLIC
 set_target_properties(Microsoft::DirectX12-Core PROPERTIES IMPORTED_GLOBAL TRUE)
 set_target_properties(Microsoft::DirectX12-Layers PROPERTIES IMPORTED_GLOBAL TRUE)
 
-set_property(TARGET suffer-core PROPERTY CXX_MODULE_STD ON)
+set_property(TARGET suffer-rhi-d3d12 PROPERTY CXX_MODULE_STD ON)

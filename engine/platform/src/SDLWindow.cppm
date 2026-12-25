@@ -2,6 +2,7 @@ module;
 
 #include <SDL3/SDL.h>
 
+#include <suffer/core/CoreMacros.h>
 #include <suffer/core/LogMacros.h>
 
 export module suffer.platform.sdlwindow;

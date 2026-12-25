@@ -1,6 +1,7 @@
 module;
 
 #include <nvrhi/utils.h>
+#include <DirectXMath.h>
 #include <suffer/core/LogMacros.h>
 
 module suffer.renderer.renderer2D;

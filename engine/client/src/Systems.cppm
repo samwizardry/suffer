@@ -1,3 +1,7 @@
+module;
+
+#include <entt/entt.hpp>
+
 export module suffer.client.systems;
 
 import std;

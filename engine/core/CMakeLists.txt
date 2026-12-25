@@ -18,7 +18,7 @@ target_sources(suffer-core
             "include/suffer/core/Core.cppm"
             "include/suffer/core/EventBus.cppm"
             "include/suffer/core/Events.cppm"
-            "include/suffer/core/EventScope.cppm"
+            
             "include/suffer/core/Log.cppm"
             "include/suffer/core/Math.cppm"
             "include/suffer/core/MathConvert.cppm"

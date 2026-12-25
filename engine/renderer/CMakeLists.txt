@@ -27,4 +27,4 @@ suffer_configure_module(suffer-renderer
         suffer::rhi
 )
 
-set_property(TARGET suffer-core PROPERTY CXX_MODULE_STD ON)
+set_property(TARGET suffer-renderer PROPERTY CXX_MODULE_STD ON)
