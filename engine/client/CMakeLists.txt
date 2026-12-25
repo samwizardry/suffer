@@ -1,15 +1,27 @@
-add_library(suffer-client STATIC
-    "src/pch.h"
-    "src/Constants.h"
-    "include/suffer/client/ClientHost.h"
-    "src/ClientHost.cpp"
-    "include/suffer/client/IApplication.h"
-    "include/suffer/client/ClientContext.h"
- "src/Systems.h" "src/Systems.cpp")
+add_library(suffer-client STATIC)
+
+target_sources(suffer-client
+    PUBLIC
+        FILE_SET public_client_modules
+        TYPE CXX_MODULES
+        BASE_DIRS include
+        FILES
+            "include/suffer/client/ClientContext.cppm"
+            "include/suffer/client/ClientHost.cppm"
+            "include/suffer/client/IApplication.cppm"
+    PRIVATE
+        FILE_SET private_client_modules
+        TYPE CXX_MODULES
+        BASE_DIRS src
+        FILES
+            "src/Constants.cppm"
+            "src/Systems.cppm"
+    PRIVATE
+        "src/ClientHost.cpp"
+)
 
 suffer_configure_module(suffer-client
     ALIAS suffer::client
-    PCH "src/pch.h"
     PUBLIC_DEPS
         suffer::core
         suffer::simulation
@@ -17,3 +29,5 @@ suffer_configure_module(suffer-client
         suffer::rhi
         suffer::renderer
 )
+
+set_property(TARGET suffer-core PROPERTY CXX_MODULE_STD ON)

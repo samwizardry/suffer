@@ -1,17 +1,14 @@
-// declt
-#include "suffer/simulation/ServerHost.h"
+module;
 
-// std
-#include <chrono>
-#include <thread>
-#include <cstdint>
+#include <suffer/core/LogMacros.h>
 
-// deps
-#include <suffer/core/Log.h>
+module suffer.simulation.serverhost;
 
-// target
-#include "suffer/simulation/ISimulation.h"
-#include "Constants.h"
+import std;
+
+import suffer.core.log;
+
+import suffer.simulation.constants;
 
 namespace suffer::simulation {
 

@@ -1,19 +1,19 @@
-// decl
-#include "suffer/renderer/ShaderFactory.h"
+module;
 
-// std
-#include <filesystem>
-#include <utility>
-#include <string>
-#include <string_view>
+#include <nvrhi/nvrhi.h>
 
-// deps
-#include <suffer/core/Core.h>
-#include <suffer/core/Log.h>
-#include <suffer/rhi/RHI.h>
+#include <suffer/core/LogMacros.h>
 
-// target
-#include "Constants.h"
+module suffer.renderer.shaderfactory;
+
+import std;
+
+import suffer.core;
+import suffer.core.log;
+
+import suffer.rhi;
+
+import suffer.renderer.constants;
 
 namespace suffer::renderer {
 

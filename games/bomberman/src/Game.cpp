@@ -1,14 +1,13 @@
-// decl
-#include "games/bomberman/Game.h"
+module games.bomberman.game;
 
-// deps
-#include <suffer/core/Log.h>
-#include <suffer/simulation/Components.h>
-#include <suffer/client/ClientContext.h>
+import suffer.core.log;
 
-// target
-#include "Constants.h"
-#include "CameraController.h"
+import suffer.simulation.components;
+
+import suffer.client.clientContext;
+
+import games.bomberman.constants;
+import games.bomberman.cameracontroller;
 
 namespace games::bomberman {
 

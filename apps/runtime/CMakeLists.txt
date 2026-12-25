@@ -1,6 +1,14 @@
-add_executable(runtime
-    "src/Constants.h"
-    "src/Runtime.cpp"
+add_executable(runtime)
+
+target_sources(runtime
+    PRIVATE
+        FILE_SET private_client_modules
+        TYPE CXX_MODULES
+        BASE_DIRS src
+        FILES
+            "src/Constants.cppm"
+    PRIVATE
+        "src/Runtime.cpp"
 )
 
 suffer_configure_app(runtime

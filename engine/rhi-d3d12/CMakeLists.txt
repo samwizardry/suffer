@@ -3,17 +3,29 @@ find_package(directx-headers CONFIG REQUIRED)
 find_package(directx12-agility CONFIG REQUIRED)
 find_package(directx-dxc CONFIG REQUIRED)
 
-add_library(suffer-rhi-d3d12 STATIC
-    "src/pch.h" "src/Constants.h"
-    "include/suffer/rhi/d3d12/D3D12.h"
-    "src/D3D12RenderDevice.h" "src/D3D12RenderDevice.cpp"
-    "src/D3D12ShaderCompiler.h" "src/D3D12ShaderCompiler.cpp"
-    "src/Utils.h"
+add_library(suffer-rhi-d3d12 STATIC)
+
+target_sources(suffer-rhi-d3d12
+    PUBLIC
+        FILE_SET public_rhi_d3d12_modules
+        TYPE CXX_MODULES
+        BASE_DIRS include
+        FILES
+            "include/suffer/rhi/d3d12/D3D12.cppm"
+    PRIVATE
+        FILE_SET private_rhi_d3d12_modules
+        TYPE CXX_MODULES
+        BASE_DIRS src
+        FILES
+            "src/Constants.cppm"
+            "src/Utils.cppm"
+    PRIVATE
+        "src/D3D12RenderDevice.cpp"
+        "src/D3D12ShaderCompiler.cpp"
 )
 
 suffer_configure_module(suffer-rhi-d3d12
     ALIAS suffer::rhi-d3d12
-    PCH "src/pch.h"
     PUBLIC_DEPS
         suffer::rhi
     PRIVATE_DEPS
@@ -38,3 +50,5 @@ target_compile_definitions(suffer-rhi-d3d12 PUBLIC
 
 set_target_properties(Microsoft::DirectX12-Core PROPERTIES IMPORTED_GLOBAL TRUE)
 set_target_properties(Microsoft::DirectX12-Layers PROPERTIES IMPORTED_GLOBAL TRUE)
+
+set_property(TARGET suffer-core PROPERTY CXX_MODULE_STD ON)

@@ -1,14 +1,11 @@
-// decl
-#include "suffer/simulation/Systems.h"
+module suffer.simulation.systems;
 
-// deps
-#include <suffer/core/Math.h>
-#include <suffer/core/MathConvert.h>
-#include <suffer/core/MathMatrix.h>
+import suffer.core.math;
+import suffer.core.mathconvert;
+import suffer.core.mathmatrix;
 
-// target
-#include "suffer/simulation/World.h"
-#include "suffer/simulation/Components.h"
+import suffer.simulation.components;
+import suffer.simulation.world;
 
 namespace suffer::simulation {
 

@@ -1,0 +1,66 @@
+module;
+
+#include <nvrhi/nvrhi.h>
+
+export module suffer.renderer.shaderfactory;
+
+import std;
+
+export import suffer.core;
+export import suffer.rhi;
+
+export namespace suffer::renderer::detail {
+
+struct ShaderDefinition
+{
+    std::string name;
+    std::string entryPoint;
+    nvrhi::ShaderType shaderType;
+
+    bool operator==(const ShaderDefinition& other) const = default;
+};
+
+}
+
+namespace std {
+
+template <>
+struct hash<suffer::renderer::detail::ShaderDefinition>
+{
+    size_t operator()(const suffer::renderer::detail::ShaderDefinition& sd) const noexcept
+    {
+        return suffer::core::hashValues(sd.name, sd.entryPoint, sd.shaderType);
+    }
+};
+
+}
+
+namespace suffer::renderer {
+
+class ShaderFactory
+{
+private:
+    nvrhi::IDevice* m_device{ nullptr };
+    rhi::IShaderCompiler* m_shaderCompiler{ nullptr };
+    std::filesystem::path m_basePath;
+    bool m_debug{ false };
+
+    std::unordered_map<detail::ShaderDefinition, nvrhi::ShaderHandle> m_shaders;
+
+public:
+    [[nodiscard]] static core::Scope<ShaderFactory> create(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath, bool debug);
+
+    ~ShaderFactory() = default;
+
+    ShaderFactory(const ShaderFactory&) = delete;
+    ShaderFactory& operator=(const ShaderFactory&) = delete;
+    ShaderFactory(ShaderFactory&&) = delete;
+    ShaderFactory& operator=(ShaderFactory&&) = delete;
+
+    [[nodiscard]] nvrhi::ShaderHandle getOrLoad(std::string_view name, std::string_view entryPoint, nvrhi::ShaderType shaderType);
+
+private:
+    ShaderFactory(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath, bool debug);
+};
+
+}

@@ -1,24 +1,9 @@
-// decl
-#include "suffer/core/Log.h"
+module;
 
-// std
-#include <mutex>
-#include <string>
-#include <string_view>
-#include <vector>
-#include <map>
-#include <algorithm>
-#include <cstddef>
-#include <utility>
-#include <functional>
-#include <ctime>
-#include <memory>
+#include "suffer/core/CoreMacros.h"
 
-// core
-#include "suffer/core/Core.h"
-
-// deps
 #include <spdlog/spdlog.h>
+
 #include <spdlog/pattern_formatter.h>
 #include <spdlog/sinks/callback_sink.h>
 #include <spdlog/sinks/rotating_file_sink.h>
@@ -27,6 +12,12 @@
 #ifdef SUFFER_PLATFORM_WINDOWS
 #include <spdlog/sinks/msvc_sink.h>
 #endif
+
+module suffer.core.log;
+
+import std;
+
+import suffer.core;
 
 namespace suffer::core {
 

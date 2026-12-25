@@ -1,5 +1,5 @@
 function(suffer_apply_common_settings target_name)
-    target_compile_features(${target_name} PUBLIC cxx_std_20)
+    target_compile_features(${target_name} PUBLIC cxx_std_23)
     set_target_properties(${target_name} PROPERTIES
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS OFF
@@ -109,7 +109,7 @@ endfunction()
 
 function(suffer_configure_test target_name)
     cmake_parse_arguments(ARG "" "" "DEPS" ${ARGN})
-    target_compile_features(${target_name} PUBLIC cxx_std_20)
+    target_compile_features(${target_name} PUBLIC cxx_std_23)
     set_target_properties(${target_name} PROPERTIES
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS OFF

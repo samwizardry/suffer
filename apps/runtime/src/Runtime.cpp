@@ -1,23 +1,29 @@
-// deps
-#include <suffer/core/Core.h>
-#include <suffer/core/Log.h>
-#include <suffer/core/EventBus.h>
-#include <suffer/platform/IPlatform.h>
-#include <suffer/platform/IWindow.h>
-#include <suffer/rhi/RHI.h>
+#include <suffer/core/CoreMacros.h>
+#include <suffer/core/LogMacros.h>
+#include <suffer/rhi/d3d12/D3D12Macros.h>
+
+import suffer.core;
+import suffer.core.log;
+import suffer.core.eventbus;
+
+import suffer.platform;
+import suffer.platform.window;
+
+import suffer.rhi;
 #ifdef SUFFER_WITH_D3D12
-#include <suffer/rhi/d3d12/D3D12.h>
+import suffer.rhi.d3d12;
 #endif
-#include <suffer/client/IApplication.h>
-#include <suffer/client/ClientHost.h>
+
+import suffer.client.application;
+import suffer.client.clienthost;
+
 #ifdef SUFFER_GAME_BOMBERMAN
-#include <games/bomberman/Game.h>
+import games.bomberman.game;
 #else
 #error "No SUFFER_GAME_* macro defined!"
 #endif
 
-// target
-#include "Constants.h"
+import suffer.runtime.constants;
 
 #ifdef SUFFER_WITH_D3D12
 SUFFER_D3D12_AGILITY_EXPORTS;

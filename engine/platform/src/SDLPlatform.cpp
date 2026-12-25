@@ -1,25 +1,23 @@
-// decl
-#include "SDLPlatform.h"
+module;
 
-// std
-#include <algorithm>
-#include <cstdint>
-#include <cstddef>
-
-// deps
 #include <SDL3/SDL.h>
-#include <suffer/core/Core.h>
-#include <suffer/core/Log.h>
-#include <suffer/core/EventBus.h>
-#include <suffer/core/EventScope.h>
-#include <suffer/core/Events.h>
 
-// target
-#include "suffer/platform/IPlatform.h"
-#include "suffer/platform/IWindow.h"
-#include "suffer/platform/Input.h"
-#include "Constants.h"
-#include "SDLWindow.h"
+#include <suffer/core/LogMacros.h>
+
+module suffer.platform.sdlplatform;
+
+import std;
+
+import suffer.core;
+import suffer.core.events;
+import suffer.core.eventscope;
+
+import suffer.platform;
+import suffer.platform.input;
+import suffer.platform.window;
+
+import suffer.platform.constants;
+import suffer.platform.sdlwindow;
 
 namespace suffer::platform {
 
@@ -29,6 +27,47 @@ static_assert(static_cast<std::uint8_t>(MouseButtons::Middle) == SDL_BUTTON_MMAS
 static_assert(static_cast<std::uint8_t>(MouseButtons::Right) == SDL_BUTTON_RMASK);
 static_assert(static_cast<std::uint8_t>(MouseButtons::X1) == SDL_BUTTON_X1MASK);
 static_assert(static_cast<std::uint8_t>(MouseButtons::X2) == SDL_BUTTON_X2MASK);
+
+class SDLPlatform final : public IPlatform {
+private:
+    bool m_videoInitialized = false;
+    bool m_shouldClose = false;
+
+    KeyboardState m_keyboard{};
+    MouseState m_mouse{};
+
+    core::EventScope m_events;
+
+public:
+    [[nodiscard]] static core::Scope<SDLPlatform> create(core::EventBus& bus);
+
+    ~SDLPlatform() override;
+
+    SDLPlatform(const SDLPlatform&) = delete;
+    SDLPlatform& operator=(const SDLPlatform&) = delete;
+    SDLPlatform(SDLPlatform&&) = delete;
+    SDLPlatform& operator=(SDLPlatform&&) = delete;
+
+    [[nodiscard]] bool shouldClose() const noexcept override { return m_shouldClose; }
+
+    [[nodiscard]] core::Scope<IWindow> createWindow(const WindowDesc& desc) override;
+
+    void pollEvents() override;
+    void close() override;
+
+    [[nodiscard]] const KeyboardState& getKeyboard() const noexcept override { return m_keyboard; }
+    [[nodiscard]] const MouseState& getMouse() const noexcept override { return m_mouse; }
+
+    void setWindowRelativeMouseMode(IWindow& window, bool enabled) override;
+
+private:
+    explicit SDLPlatform(core::EventBus& bus);
+    [[nodiscard]] bool init();
+
+    void updateKeyboard();
+    void updateMouse();
+};
+
 
 core::Scope<IPlatform> createPlatform(core::EventBus& bus)
 {
@@ -207,5 +246,6 @@ void SDLPlatform::updateMouse()
 
     m_mouse.buttons = static_cast<MouseButtons>(buttonFlags);
 }
+
 
 }

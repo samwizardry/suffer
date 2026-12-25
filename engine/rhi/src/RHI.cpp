@@ -1,11 +1,12 @@
-// decl
-#include "suffer/rhi/RHI.h"
+module;
 
-// deps
-#include <suffer/core/Log.h>
+#include <suffer/core/LogMacros.h>
 
-// target
-#include "Constants.h"
+module suffer.rhi;
+
+import suffer.core.log;
+
+import suffer.rhi.constants;
 
 namespace suffer::rhi {
 

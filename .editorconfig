@@ -20,7 +20,7 @@ indent_size = 2
 indent_size = 2
 
 # C/C++ files
-[*.{c,cpp,h,hpp,cxx,hxx}]
+[*.{c,cpp,cppm,h,hpp,cxx,hxx,ixx}]
 indent_size = 4
 tab_width = 4
 
