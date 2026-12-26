@@ -2,9 +2,11 @@ module;
 
 #include <DirectXMath.h>
 
-export module suffer.mathvector;
+export module suffer.math:vector;
 
-export import suffer.math;
+import std;
+
+import :types;
 
 //NOLINTBEGIN(readability-identifier-naming)
 export namespace suffer::math {
@@ -44,7 +46,7 @@ inline vec XM_CALLCONV vecSet(float x, float y, float z, float w) noexcept
 
 //------------------------------------------------------------------------------
 // Initialize a vector with four integer values
-inline vec XM_CALLCONV vecSetInt(uint32_t x, uint32_t y, uint32_t z, uint32_t w) noexcept
+inline vec XM_CALLCONV vecSetInt(std::uint32_t x, std::uint32_t y, std::uint32_t z, std::uint32_t w) noexcept
 {
     return DirectX::XMVectorSetInt(x, y, z, w);
 }
@@ -65,14 +67,14 @@ inline vec XM_CALLCONV vecReplicatePtr(const float* pValue) noexcept
 
 //------------------------------------------------------------------------------
 // Initialize a vector with a replicated integer value
-inline vec XM_CALLCONV vecReplicateInt(uint32_t Value) noexcept
+inline vec XM_CALLCONV vecReplicateInt(std::uint32_t Value) noexcept
 {
     return DirectX::XMVectorReplicateInt(Value);
 }
 
 //------------------------------------------------------------------------------
 // Initialize a vector with a replicated integer value passed by pointer
-inline vec XM_CALLCONV vecReplicateIntPtr(const uint32_t* pValue) noexcept
+inline vec XM_CALLCONV vecReplicateIntPtr(const std::uint32_t* pValue) noexcept
 {
     return DirectX::XMVectorReplicateIntPtr(pValue);
 }
@@ -157,7 +159,7 @@ inline vec XM_CALLCONV vecSplatSignMask() noexcept
 //------------------------------------------------------------------------------
 // Return a floating point value via an index. This is not a recommended
 // function to use due to performance loss.
-inline float XM_CALLCONV vecGetByIndex(fvec V, size_t i) noexcept
+inline float XM_CALLCONV vecGetByIndex(fvec V, std::size_t i) noexcept
 {
     return DirectX::XMVectorGetByIndex(V, i);
 }
@@ -190,7 +192,7 @@ inline float XM_CALLCONV vecGetW(fvec V) noexcept
 //------------------------------------------------------------------------------
 
 // Store a component indexed by i into a 32 bit float location in memory.
-inline void XM_CALLCONV vecGetByIndexPtr(float* f, fvec V, size_t i) noexcept
+inline void XM_CALLCONV vecGetByIndexPtr(float* f, fvec V, std::size_t i) noexcept
 {
     DirectX::XMVectorGetByIndexPtr(f, V, i);
 }
@@ -225,7 +227,7 @@ inline void XM_CALLCONV vecGetWPtr(float* w, fvec V) noexcept
 
 // Return an integer value via an index. This is not a recommended
 // function to use due to performance loss.
-inline uint32_t XM_CALLCONV vecGetIntByIndex(fvec V, size_t i) noexcept
+inline std::uint32_t XM_CALLCONV vecGetIntByIndex(fvec V, std::size_t i) noexcept
 {
     return DirectX::XMVectorGetIntByIndex(V, i);
 }
@@ -233,25 +235,25 @@ inline uint32_t XM_CALLCONV vecGetIntByIndex(fvec V, size_t i) noexcept
 //------------------------------------------------------------------------------
 
 // Return the X component in an integer register.
-inline uint32_t XM_CALLCONV vecGetIntX(fvec V) noexcept
+inline std::uint32_t XM_CALLCONV vecGetIntX(fvec V) noexcept
 {
     return DirectX::XMVectorGetIntX(V);
 }
 
 // Return the Y component in an integer register.
-inline uint32_t XM_CALLCONV vecGetIntY(fvec V) noexcept
+inline std::uint32_t XM_CALLCONV vecGetIntY(fvec V) noexcept
 {
     return DirectX::XMVectorGetIntY(V);
 }
 
 // Return the Z component in an integer register.
-inline uint32_t XM_CALLCONV vecGetIntZ(fvec V) noexcept
+inline std::uint32_t XM_CALLCONV vecGetIntZ(fvec V) noexcept
 {
     return DirectX::XMVectorGetIntZ(V);
 }
 
 // Return the W component in an integer register.
-inline uint32_t XM_CALLCONV vecGetIntW(fvec V) noexcept
+inline std::uint32_t XM_CALLCONV vecGetIntW(fvec V) noexcept
 {
     return DirectX::XMVectorGetIntW(V);
 }
@@ -259,7 +261,7 @@ inline uint32_t XM_CALLCONV vecGetIntW(fvec V) noexcept
 //------------------------------------------------------------------------------
 
 // Store a component indexed by i into a 32 bit integer location in memory.
-inline void XM_CALLCONV vecGetIntByIndexPtr(uint32_t* x, fvec V, size_t i) noexcept
+inline void XM_CALLCONV vecGetIntByIndexPtr(std::uint32_t* x, fvec V, std::size_t i) noexcept
 {
     DirectX::XMVectorGetIntByIndexPtr(x, V, i);
 }
@@ -267,25 +269,25 @@ inline void XM_CALLCONV vecGetIntByIndexPtr(uint32_t* x, fvec V, size_t i) noexc
 //------------------------------------------------------------------------------
 
 // Store the X component into a 32 bit integer location in memory.
-inline void XM_CALLCONV vecGetIntXPtr(uint32_t* x, fvec V) noexcept
+inline void XM_CALLCONV vecGetIntXPtr(std::uint32_t* x, fvec V) noexcept
 {
     DirectX::XMVectorGetIntXPtr(x, V);
 }
 
 // Store the Y component into a 32 bit integer location in memory.
-inline void XM_CALLCONV vecGetIntYPtr(uint32_t* y, fvec V) noexcept
+inline void XM_CALLCONV vecGetIntYPtr(std::uint32_t* y, fvec V) noexcept
 {
     DirectX::XMVectorGetIntYPtr(y, V);
 }
 
 // Store the Z component into a 32 bit integer locaCantion in memory.
-inline void XM_CALLCONV vecGetIntZPtr(uint32_t* z, fvec V) noexcept
+inline void XM_CALLCONV vecGetIntZPtr(std::uint32_t* z, fvec V) noexcept
 {
     DirectX::XMVectorGetIntZPtr(z, V);
 }
 
 // Store the W component into a 32 bit integer location in memory.
-inline void XM_CALLCONV vecGetIntWPtr(uint32_t* w, fvec V) noexcept
+inline void XM_CALLCONV vecGetIntWPtr(std::uint32_t* w, fvec V) noexcept
 {
     DirectX::XMVectorGetIntWPtr(w, V);
 }
@@ -293,7 +295,7 @@ inline void XM_CALLCONV vecGetIntWPtr(uint32_t* w, fvec V) noexcept
 //------------------------------------------------------------------------------
 
 // Set a single indexed floating point component
-inline vec XM_CALLCONV vecSetByIndex(fvec V, float f, size_t i) noexcept
+inline vec XM_CALLCONV vecSetByIndex(fvec V, float f, std::size_t i) noexcept
 {
     return DirectX::XMVectorSetByIndex(V, f, i);
 }
@@ -326,7 +328,7 @@ inline vec XM_CALLCONV vecSetW(fvec V, float w) noexcept
 //------------------------------------------------------------------------------
 
 // Sets a component of a vector to a floating point value passed by pointer
-inline vec XM_CALLCONV vecSetByIndexPtr(fvec V, const float* f, size_t i) noexcept
+inline vec XM_CALLCONV vecSetByIndexPtr(fvec V, const float* f, std::size_t i) noexcept
 {
     return DirectX::XMVectorSetByIndexPtr(V, f, i);
 }
@@ -360,7 +362,7 @@ inline vec XM_CALLCONV vecSetWPtr(fvec V, const float* w) noexcept
 //------------------------------------------------------------------------------
 
 // Sets a component of a vector to an integer passed by value
-inline vec XM_CALLCONV vecSetIntByIndex(fvec V, uint32_t x, size_t i) noexcept
+inline vec XM_CALLCONV vecSetIntByIndex(fvec V, std::uint32_t x, std::size_t i) noexcept
 {
     return DirectX::XMVectorSetIntByIndex(V, x, i);
 }
@@ -368,25 +370,25 @@ inline vec XM_CALLCONV vecSetIntByIndex(fvec V, uint32_t x, size_t i) noexcept
 //------------------------------------------------------------------------------
 
 // Sets the X component of a vector to an integer passed by value
-inline vec XM_CALLCONV vecSetIntX(fvec V, uint32_t x) noexcept
+inline vec XM_CALLCONV vecSetIntX(fvec V, std::uint32_t x) noexcept
 {
     return DirectX::XMVectorSetIntX(V, x);
 }
 
 // Sets the Y component of a vector to an integer passed by value
-inline vec XM_CALLCONV vecSetIntY(fvec V, uint32_t y) noexcept
+inline vec XM_CALLCONV vecSetIntY(fvec V, std::uint32_t y) noexcept
 {
     return DirectX::XMVectorSetIntY(V, y);
 }
 
 // Sets the Z component of a vector to an integer passed by value
-inline vec XM_CALLCONV vecSetIntZ(fvec V, uint32_t z) noexcept
+inline vec XM_CALLCONV vecSetIntZ(fvec V, std::uint32_t z) noexcept
 {
     return DirectX::XMVectorSetIntZ(V, z);
 }
 
 // Sets the W component of a vector to an integer passed by value
-inline vec XM_CALLCONV vecSetIntW(fvec V, uint32_t w) noexcept
+inline vec XM_CALLCONV vecSetIntW(fvec V, std::uint32_t w) noexcept
 {
     return DirectX::XMVectorSetIntW(V, w);
 }
@@ -394,7 +396,7 @@ inline vec XM_CALLCONV vecSetIntW(fvec V, uint32_t w) noexcept
 //------------------------------------------------------------------------------
 
 // Sets a component of a vector to an integer value passed by pointer
-inline vec XM_CALLCONV vecSetIntByIndexPtr(fvec V, const uint32_t* x, size_t i) noexcept
+inline vec XM_CALLCONV vecSetIntByIndexPtr(fvec V, const std::uint32_t* x, std::size_t i) noexcept
 {
     return DirectX::XMVectorSetIntByIndexPtr(V, x, i);
 }
@@ -402,38 +404,38 @@ inline vec XM_CALLCONV vecSetIntByIndexPtr(fvec V, const uint32_t* x, size_t i) 
 //------------------------------------------------------------------------------
 
 // Sets the X component of a vector to an integer value passed by pointer
-inline vec XM_CALLCONV vecSetIntXPtr(fvec V, const uint32_t* x) noexcept
+inline vec XM_CALLCONV vecSetIntXPtr(fvec V, const std::uint32_t* x) noexcept
 {
     return DirectX::XMVectorSetIntXPtr(V, x);
 }
 
 // Sets the Y component of a vector to an integer value passed by pointer
-inline vec XM_CALLCONV vecSetIntYPtr(fvec V, const uint32_t* y) noexcept
+inline vec XM_CALLCONV vecSetIntYPtr(fvec V, const std::uint32_t* y) noexcept
 {
     return DirectX::XMVectorSetIntYPtr(V, y);
 }
 
 // Sets the Z component of a vector to an integer value passed by pointer
-inline vec XM_CALLCONV vecSetIntZPtr(fvec V, const uint32_t* z) noexcept
+inline vec XM_CALLCONV vecSetIntZPtr(fvec V, const std::uint32_t* z) noexcept
 {
     return DirectX::XMVectorSetIntZPtr(V, z);
 }
 
 // Sets the W component of a vector to an integer value passed by pointer
-inline vec XM_CALLCONV vecSetIntWPtr(fvec V, const uint32_t* w) noexcept
+inline vec XM_CALLCONV vecSetIntWPtr(fvec V, const std::uint32_t* w) noexcept
 {
     return DirectX::XMVectorSetIntWPtr(V, w);
 }
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV vecSwizzle(fvec V, uint32_t E0, uint32_t E1, uint32_t E2, uint32_t E3) noexcept
+inline vec XM_CALLCONV vecSwizzle(fvec V, std::uint32_t E0, std::uint32_t E1, std::uint32_t E2, std::uint32_t E3) noexcept
 {
     return DirectX::XMVectorSwizzle(V, E0, E1, E2, E3);
 }
 
 //------------------------------------------------------------------------------
-inline vec XM_CALLCONV vecPermute(fvec V1, fvec V2, uint32_t PermuteX, uint32_t PermuteY, uint32_t PermuteZ, uint32_t PermuteW) noexcept
+inline vec XM_CALLCONV vecPermute(fvec V1, fvec V2, std::uint32_t PermuteX, std::uint32_t PermuteY, std::uint32_t PermuteZ, std::uint32_t PermuteW) noexcept
 {
     return DirectX::XMVectorPermute(V1, V2, PermuteX, PermuteY, PermuteZ, PermuteW);
 }
@@ -449,7 +451,7 @@ inline vec XM_CALLCONV vecPermute(fvec V1, fvec V2, uint32_t PermuteX, uint32_t 
 // vector to be selected whereas a one causes the component from the
 // second vector to be selected instead.
 
-inline vec XM_CALLCONV vecSelectControl(uint32_t VectorIndex0, uint32_t VectorIndex1, uint32_t VectorIndex2, uint32_t VectorIndex3) noexcept
+inline vec XM_CALLCONV vecSelectControl(std::uint32_t VectorIndex0, std::uint32_t VectorIndex1, std::uint32_t VectorIndex2, std::uint32_t VectorIndex3) noexcept
 {
     return DirectX::XMVectorSelectControl(VectorIndex0, VectorIndex1, VectorIndex2, VectorIndex3);
 }
@@ -477,28 +479,28 @@ inline vec XM_CALLCONV vecMergeZW(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV vecShiftLeft(fvec V1, fvec V2, uint32_t Elements) noexcept
+inline vec XM_CALLCONV vecShiftLeft(fvec V1, fvec V2, std::uint32_t Elements) noexcept
 {
     return DirectX::XMVectorShiftLeft(V1, V2, Elements);
 }
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV vecRotateLeft(fvec V, uint32_t Elements) noexcept
+inline vec XM_CALLCONV vecRotateLeft(fvec V, std::uint32_t Elements) noexcept
 {
     return DirectX::XMVectorRotateLeft(V, Elements);
 }
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV vecRotateRight(fvec V, uint32_t Elements) noexcept
+inline vec XM_CALLCONV vecRotateRight(fvec V, std::uint32_t Elements) noexcept
 {
     return DirectX::XMVectorRotateRight(V, Elements);
 }
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV vecInsert(fvec VD, fvec VS, uint32_t VSLeftRotateElements, uint32_t Select0, uint32_t Select1, uint32_t Select2, uint32_t Select3) noexcept
+inline vec XM_CALLCONV vecInsert(fvec VD, fvec VS, std::uint32_t VSLeftRotateElements, std::uint32_t Select0, std::uint32_t Select1, std::uint32_t Select2, std::uint32_t Select3) noexcept
 {
     return DirectX::XMVectorInsert(VD, VS, VSLeftRotateElements, Select0, Select1, Select2, Select3);
 }
@@ -516,7 +518,7 @@ inline vec XM_CALLCONV vecEqual(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV vecEqualR(uint32_t* pCR, fvec V1, fvec V2) noexcept
+inline vec XM_CALLCONV vecEqualR(std::uint32_t* pCR, fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVectorEqualR(pCR, V1, V2);
 }
@@ -534,7 +536,7 @@ inline vec XM_CALLCONV vecEqualInt(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV vecEqualIntR(uint32_t* pCR, fvec V1, fvec V2) noexcept
+inline vec XM_CALLCONV vecEqualIntR(std::uint32_t* pCR, fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVectorEqualIntR(pCR, V1, V2);
 }
@@ -569,7 +571,7 @@ inline vec XM_CALLCONV vecGreater(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV vecGreaterR(uint32_t* pCR, fvec V1, fvec V2) noexcept
+inline vec XM_CALLCONV vecGreaterR(std::uint32_t* pCR, fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVectorGreaterR(pCR, V1, V2);
 }
@@ -583,7 +585,7 @@ inline vec XM_CALLCONV vecGreaterOrEqual(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV vecGreaterOrEqualR(uint32_t* pCR, fvec V1, fvec V2) noexcept
+inline vec XM_CALLCONV vecGreaterOrEqualR(std::uint32_t* pCR, fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVectorGreaterOrEqualR(pCR, V1, V2);
 }
@@ -611,7 +613,7 @@ inline vec XM_CALLCONV vecInBounds(fvec V, fvec Bounds) noexcept
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV vecInBoundsR(uint32_t* pCR, fvec V, fvec Bounds) noexcept
+inline vec XM_CALLCONV vecInBoundsR(std::uint32_t* pCR, fvec V, fvec Bounds) noexcept
 {
     return DirectX::XMVectorInBoundsR(pCR, V, Bounds);
 }
@@ -1142,7 +1144,7 @@ inline bool XM_CALLCONV vec2Equal(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec2EqualR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec2EqualR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector2EqualR(V1, V2);
 }
@@ -1156,7 +1158,7 @@ inline bool XM_CALLCONV vec2EqualInt(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec2EqualIntR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec2EqualIntR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector2EqualIntR(V1, V2);
 }
@@ -1191,7 +1193,7 @@ inline bool XM_CALLCONV vec2Greater(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec2GreaterR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec2GreaterR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector2GreaterR(V1, V2);
 }
@@ -1205,7 +1207,7 @@ inline bool XM_CALLCONV vec2GreaterOrEqual(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec2GreaterOrEqualR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec2GreaterOrEqualR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector2GreaterOrEqualR(V1, V2);
 }
@@ -1401,7 +1403,7 @@ inline vec XM_CALLCONV vec2Transform(fvec V, fmat M) noexcept
 
 //------------------------------------------------------------------------------
 
-inline float4* XM_CALLCONV vec2TransformStream(float4* pOutputStream, size_t OutputStride, const float2* pInputStream, size_t InputStride, size_t VectorCount, fmat M) noexcept
+inline float4* XM_CALLCONV vec2TransformStream(float4* pOutputStream, std::size_t OutputStride, const float2* pInputStream, std::size_t InputStride, std::size_t VectorCount, fmat M) noexcept
 {
     return DirectX::XMVector2TransformStream(pOutputStream, OutputStride, pInputStream, InputStride, VectorCount, M);
 }
@@ -1415,7 +1417,7 @@ inline vec XM_CALLCONV vec2TransformCoord(fvec V, fmat M) noexcept
 
 //------------------------------------------------------------------------------
 
-inline float2* XM_CALLCONV vec2TransformCoordStream(float2* pOutputStream, size_t OutputStride, const float2* pInputStream, size_t InputStride, size_t VectorCount, fmat M) noexcept
+inline float2* XM_CALLCONV vec2TransformCoordStream(float2* pOutputStream, std::size_t OutputStride, const float2* pInputStream, std::size_t InputStride, std::size_t VectorCount, fmat M) noexcept
 {
     return DirectX::XMVector2TransformCoordStream(pOutputStream, OutputStride, pInputStream, InputStride, VectorCount, M);
 }
@@ -1429,7 +1431,7 @@ inline vec XM_CALLCONV vec2TransformNormal(fvec V, fmat M) noexcept
 
 //------------------------------------------------------------------------------
 
-inline float2* XM_CALLCONV vec2TransformNormalStream(float2* pOutputStream, size_t OutputStride, const float2* pInputStream, size_t InputStride, size_t VectorCount, fmat M) noexcept
+inline float2* XM_CALLCONV vec2TransformNormalStream(float2* pOutputStream, std::size_t OutputStride, const float2* pInputStream, std::size_t InputStride, std::size_t VectorCount, fmat M) noexcept
 {
     return DirectX::XMVector2TransformNormalStream(pOutputStream, OutputStride, pInputStream, InputStride, VectorCount, M);
 }
@@ -1453,7 +1455,7 @@ inline bool XM_CALLCONV vec3Equal(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec3EqualR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec3EqualR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector3EqualR(V1, V2);
 }
@@ -1467,7 +1469,7 @@ inline bool XM_CALLCONV vec3EqualInt(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec3EqualIntR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec3EqualIntR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector3EqualIntR(V1, V2);
 }
@@ -1502,7 +1504,7 @@ inline bool XM_CALLCONV vec3Greater(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec3GreaterR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec3GreaterR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector3GreaterR(V1, V2);
 }
@@ -1516,7 +1518,7 @@ inline bool XM_CALLCONV vec3GreaterOrEqual(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec3GreaterOrEqualR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec3GreaterOrEqualR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector3GreaterOrEqualR(V1, V2);
 }
@@ -1727,7 +1729,7 @@ inline vec XM_CALLCONV vec3Transform(fvec V, fmat M) noexcept
 
 //------------------------------------------------------------------------------
 
-inline float4* XM_CALLCONV vec3TransformStream(float4* pOutputStream, size_t OutputStride, const float3* pInputStream, size_t InputStride, size_t VectorCount, fmat M) noexcept
+inline float4* XM_CALLCONV vec3TransformStream(float4* pOutputStream, std::size_t OutputStride, const float3* pInputStream, std::size_t InputStride, std::size_t VectorCount, fmat M) noexcept
 {
     return DirectX::XMVector3TransformStream(pOutputStream, OutputStride, pInputStream, InputStride, VectorCount, M);
 }
@@ -1741,7 +1743,7 @@ inline vec XM_CALLCONV vec3TransformCoord(fvec V, fmat M) noexcept
 
 //------------------------------------------------------------------------------
 
-inline float3* XM_CALLCONV vec3TransformCoordStream(float3* pOutputStream, size_t OutputStride, const float3* pInputStream, size_t InputStride, size_t VectorCount, fmat M) noexcept
+inline float3* XM_CALLCONV vec3TransformCoordStream(float3* pOutputStream, std::size_t OutputStride, const float3* pInputStream, std::size_t InputStride, std::size_t VectorCount, fmat M) noexcept
 {
     return DirectX::XMVector3TransformCoordStream(pOutputStream, OutputStride, pInputStream, InputStride, VectorCount, M);
 }
@@ -1755,7 +1757,7 @@ inline vec XM_CALLCONV vec3TransformNormal(fvec V, fmat M) noexcept
 
 //------------------------------------------------------------------------------
 
-inline float3* XM_CALLCONV vec3TransformNormalStream(float3* pOutputStream, size_t OutputStride, const float3* pInputStream, size_t InputStride, size_t VectorCount, fmat M) noexcept
+inline float3* XM_CALLCONV vec3TransformNormalStream(float3* pOutputStream, std::size_t OutputStride, const float3* pInputStream, std::size_t InputStride, std::size_t VectorCount, fmat M) noexcept
 {
     return DirectX::XMVector3TransformNormalStream(pOutputStream, OutputStride, pInputStream, InputStride, VectorCount, M);
 }
@@ -1769,7 +1771,7 @@ inline vec XM_CALLCONV vec3Project(fvec V, float ViewportX, float ViewportY, flo
 
 //------------------------------------------------------------------------------
 
-inline float3* XM_CALLCONV vec3ProjectStream(float3* pOutputStream, size_t OutputStride, const float3* pInputStream, size_t InputStride, size_t VectorCount, float ViewportX, float ViewportY, float ViewportWidth, float ViewportHeight, float ViewportMinZ, float ViewportMaxZ, fmat Projection, cmat View, cmat World) noexcept
+inline float3* XM_CALLCONV vec3ProjectStream(float3* pOutputStream, std::size_t OutputStride, const float3* pInputStream, std::size_t InputStride, std::size_t VectorCount, float ViewportX, float ViewportY, float ViewportWidth, float ViewportHeight, float ViewportMinZ, float ViewportMaxZ, fmat Projection, cmat View, cmat World) noexcept
 {
     return DirectX::XMVector3ProjectStream(pOutputStream, OutputStride, pInputStream, InputStride, VectorCount, ViewportX, ViewportY, ViewportWidth, ViewportHeight, ViewportMinZ, ViewportMaxZ, Projection, View, World);
 }
@@ -1783,7 +1785,7 @@ inline vec XM_CALLCONV vec3Unproject(fvec V, float ViewportX, float ViewportY, f
 
 //------------------------------------------------------------------------------
 
-inline float3* XM_CALLCONV vec3UnprojectStream(float3* pOutputStream, size_t OutputStride, const float3* pInputStream, size_t InputStride, size_t VectorCount, float ViewportX, float ViewportY, float ViewportWidth, float ViewportHeight, float ViewportMinZ, float ViewportMaxZ, fmat Projection, cmat View, cmat World) noexcept
+inline float3* XM_CALLCONV vec3UnprojectStream(float3* pOutputStream, std::size_t OutputStride, const float3* pInputStream, std::size_t InputStride, std::size_t VectorCount, float ViewportX, float ViewportY, float ViewportWidth, float ViewportHeight, float ViewportMinZ, float ViewportMaxZ, fmat Projection, cmat View, cmat World) noexcept
 {
     return DirectX::XMVector3UnprojectStream(pOutputStream, OutputStride, pInputStream, InputStride, VectorCount, ViewportX, ViewportY, ViewportWidth, ViewportHeight, ViewportMinZ, ViewportMaxZ, Projection, View, World);
 }
@@ -1807,7 +1809,7 @@ inline bool XM_CALLCONV vec4Equal(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec4EqualR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec4EqualR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector4EqualR(V1, V2);
 }
@@ -1821,7 +1823,7 @@ inline bool XM_CALLCONV vec4EqualInt(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec4EqualIntR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec4EqualIntR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector4EqualIntR(V1, V2);
 }
@@ -1854,7 +1856,7 @@ inline bool XM_CALLCONV vec4Greater(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec4GreaterR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec4GreaterR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector4GreaterR(V1, V2);
 }
@@ -1868,7 +1870,7 @@ inline bool XM_CALLCONV vec4GreaterOrEqual(fvec V1, fvec V2) noexcept
 
 //------------------------------------------------------------------------------
 
-inline uint32_t XM_CALLCONV vec4GreaterOrEqualR(fvec V1, fvec V2) noexcept
+inline std::uint32_t XM_CALLCONV vec4GreaterOrEqualR(fvec V1, fvec V2) noexcept
 {
     return DirectX::XMVector4GreaterOrEqualR(V1, V2);
 }
@@ -2048,7 +2050,7 @@ inline vec XM_CALLCONV vec4Transform(fvec V, fmat M) noexcept
 }
 
 //------------------------------------------------------------------------------
-inline float4* XM_CALLCONV vec4TransformStream(float4* pOutputStream, size_t OutputStride, const float4* pInputStream, size_t InputStride, size_t VectorCount, fmat M) noexcept
+inline float4* XM_CALLCONV vec4TransformStream(float4* pOutputStream, std::size_t OutputStride, const float4* pInputStream, std::size_t InputStride, std::size_t VectorCount, fmat M) noexcept
 {
     return DirectX::XMVector4TransformStream(pOutputStream, OutputStride, pInputStream, InputStride, VectorCount, M);
 }

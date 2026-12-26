@@ -2,7 +2,7 @@ module;
 
 #include <DirectXMath.h>
 
-export module suffer.math;
+export module suffer.math:types;
 
 export namespace suffer::math {
 
@@ -82,36 +82,5 @@ inline constexpr vecf32 Forward = { { { 0.0f, 0.0f, -1.0f, 0.0f } } };
 
 constexpr float toRadians(float degrees) noexcept { return degrees * (Pi / 180.0f); }
 constexpr float toDegrees(float radians) noexcept { return radians * (180.0f / Pi); }
-
-//------------------------------------------------------------------------------
-// Matrix
-//------------------------------------------------------------------------------
-
-inline mat XM_CALLCONV matPerspectiveReversedZForRH(float fovAngleY, float aspectRatio, float nearZ, float farZ) noexcept
-{
-    return DirectX::XMMatrixPerspectiveFovRH(fovAngleY, aspectRatio, farZ, nearZ); // NOLINT(readability-suspicious-call-argument)
-}
-
-inline mat XM_CALLCONV matPerspectiveInfiniteReversedZForRH(float fovY, float aspectRatio, float nearZ) noexcept
-{
-    float sinFov = 0.0f;
-    float cosFov = 0.0f;
-    DirectX::XMScalarSinCos(&sinFov, &cosFov, 0.5f * fovY);
-
-    const float height = cosFov / sinFov;
-    const float width = height / aspectRatio;
-
-    return DirectX::XMMatrixSet(
-        width, 0.0f, 0.0f, 0.0f,
-        0.0f, height, 0.0f, 0.0f,
-        0.0f, 0.0f, 0.0f, -1.0f,
-        0.0f, 0.0f, nearZ, 0.0f
-    );
-}
-
-inline mat XM_CALLCONV matOrthographicReversedZRH(float viewWidth, float viewHeight, float nearZ, float farZ) noexcept
-{
-    return DirectX::XMMatrixOrthographicRH(viewWidth, viewHeight, farZ, nearZ); // NOLINT(readability-suspicious-call-argument)
-}
 
 }

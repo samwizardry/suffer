@@ -2,9 +2,11 @@ module;
 
 #include <DirectXMath.h>
 
-export module suffer.mathmisc;
+export module suffer.math:misc;
 
-export import suffer.math;
+import std;
+
+import :types;
 
 export namespace suffer::math {
 
@@ -354,7 +356,7 @@ inline vec XM_CALLCONV planeTransform(fvec P, fmat ITM) noexcept
 }
 
 //------------------------------------------------------------------------------
-inline float4* XM_CALLCONV planeTransformStream(float4* pOutputStream, size_t OutputStride, const float4* pInputStream, size_t InputStride, size_t PlaneCount, fmat ITM) noexcept
+inline float4* XM_CALLCONV planeTransformStream(float4* pOutputStream, std::size_t OutputStride, const float4* pInputStream, std::size_t InputStride, std::size_t PlaneCount, fmat ITM) noexcept
 {
     return DirectX::XMPlaneTransformStream(pOutputStream, OutputStride, pInputStream, InputStride, PlaneCount, ITM);
 }

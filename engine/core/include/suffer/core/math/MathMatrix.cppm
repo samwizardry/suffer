@@ -2,9 +2,9 @@ module;
 
 #include <DirectXMath.h>
 
-export module suffer.mathmatrix;
+export module suffer.math:matrix;
 
-export import suffer.math;
+import :types;
 
 //NOLINTBEGIN(readability-identifier-naming)
 export namespace suffer::math {
@@ -345,6 +345,37 @@ inline mat XM_CALLCONV matOrthographicOffCenterLH(float ViewLeft, float ViewRigh
 inline mat XM_CALLCONV matOrthographicOffCenterRH(float ViewLeft, float ViewRight, float ViewBottom, float ViewTop, float NearZ, float FarZ) noexcept
 {
     return DirectX::XMMatrixOrthographicOffCenterRH(ViewLeft, ViewRight, ViewBottom, ViewTop, NearZ, FarZ);
+}
+
+//------------------------------------------------------------------------------
+// Reversed-Z helpers
+//------------------------------------------------------------------------------
+
+inline mat XM_CALLCONV matPerspectiveReversedZForRH(float fovAngleY, float aspectRatio, float nearZ, float farZ) noexcept
+{
+    return DirectX::XMMatrixPerspectiveFovRH(fovAngleY, aspectRatio, farZ, nearZ); // NOLINT(readability-suspicious-call-argument)
+}
+
+inline mat XM_CALLCONV matPerspectiveInfiniteReversedZForRH(float fovY, float aspectRatio, float nearZ) noexcept
+{
+    float sinFov = 0.0f;
+    float cosFov = 0.0f;
+    DirectX::XMScalarSinCos(&sinFov, &cosFov, 0.5f * fovY);
+
+    const float height = cosFov / sinFov;
+    const float width = height / aspectRatio;
+
+    return DirectX::XMMatrixSet(
+        width, 0.0f, 0.0f, 0.0f,
+        0.0f, height, 0.0f, 0.0f,
+        0.0f, 0.0f, 0.0f, -1.0f,
+        0.0f, 0.0f, nearZ, 0.0f
+    );
+}
+
+inline mat XM_CALLCONV matOrthographicReversedZRH(float viewWidth, float viewHeight, float nearZ, float farZ) noexcept
+{
+    return DirectX::XMMatrixOrthographicRH(viewWidth, viewHeight, farZ, nearZ); // NOLINT(readability-suspicious-call-argument)
 }
 
 }

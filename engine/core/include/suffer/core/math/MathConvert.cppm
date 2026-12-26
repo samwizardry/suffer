@@ -2,9 +2,11 @@ module;
 
 #include <DirectXMath.h>
 
-export module suffer.mathconvert;
+export module suffer.math:convert;
 
-export import suffer.math;
+import std;
+
+import :types;
 
 //NOLINTBEGIN(readability-identifier-naming)
 export namespace suffer::math {
@@ -28,28 +30,28 @@ export namespace suffer::math {
 
 // C4701: false positives
 
-inline vec XM_CALLCONV convertVectorIntToFloat(fvec VInt, uint32_t DivExponent) noexcept
+inline vec XM_CALLCONV convertVectorIntToFloat(fvec VInt, std::uint32_t DivExponent) noexcept
 {
     return DirectX::XMConvertVectorIntToFloat(VInt, DivExponent);
 }
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV convertVectorFloatToInt(fvec VFloat, uint32_t MulExponent) noexcept
+inline vec XM_CALLCONV convertVectorFloatToInt(fvec VFloat, std::uint32_t MulExponent) noexcept
 {
     return DirectX::XMConvertVectorFloatToInt(VFloat, MulExponent);
 }
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV convertVectorUIntToFloat(fvec VUInt, uint32_t DivExponent) noexcept
+inline vec XM_CALLCONV convertVectorUIntToFloat(fvec VUInt, std::uint32_t DivExponent) noexcept
 {
     return DirectX::XMConvertVectorUIntToFloat(VUInt, DivExponent);
 }
 
 //------------------------------------------------------------------------------
 
-inline vec XM_CALLCONV convertVectorFloatToUInt(fvec VFloat, uint32_t MulExponent) noexcept
+inline vec XM_CALLCONV convertVectorFloatToUInt(fvec VFloat, std::uint32_t MulExponent) noexcept
 {
     return DirectX::XMConvertVectorFloatToUInt(VFloat, MulExponent);
 }
@@ -61,7 +63,7 @@ inline vec XM_CALLCONV convertVectorFloatToUInt(fvec VFloat, uint32_t MulExponen
  ****************************************************************************/
 
 //------------------------------------------------------------------------------
-inline vec XM_CALLCONV loadInt(const uint32_t* pSource) noexcept
+inline vec XM_CALLCONV loadInt(const std::uint32_t* pSource) noexcept
 {
     return DirectX::XMLoadInt(pSource);
 }
@@ -73,13 +75,13 @@ inline vec XM_CALLCONV loadFloat(const float* pSource) noexcept
 }
 
 //------------------------------------------------------------------------------
-inline vec XM_CALLCONV loadInt2(const uint32_t* pSource) noexcept
+inline vec XM_CALLCONV loadInt2(const std::uint32_t* pSource) noexcept
 {
     return DirectX::XMLoadInt2(pSource);
 }
 
 //------------------------------------------------------------------------------
-inline vec XM_CALLCONV loadInt2A(const uint32_t* pSource) noexcept
+inline vec XM_CALLCONV loadInt2A(const std::uint32_t* pSource) noexcept
 {
     return DirectX::XMLoadInt2A(pSource);
 }
@@ -109,13 +111,13 @@ inline vec XM_CALLCONV loadUInt2(const uint2* pSource) noexcept
 }
 
 //------------------------------------------------------------------------------
-inline vec XM_CALLCONV loadInt3(const uint32_t* pSource) noexcept
+inline vec XM_CALLCONV loadInt3(const std::uint32_t* pSource) noexcept
 {
     return DirectX::XMLoadInt3(pSource);
 }
 
 //------------------------------------------------------------------------------
-inline vec XM_CALLCONV loadInt3A(const uint32_t* pSource) noexcept
+inline vec XM_CALLCONV loadInt3A(const std::uint32_t* pSource) noexcept
 {
     return DirectX::XMLoadInt3A(pSource);
 }
@@ -145,13 +147,13 @@ inline vec XM_CALLCONV loadUInt3(const uint3* pSource) noexcept
 }
 
 //------------------------------------------------------------------------------
-inline vec XM_CALLCONV loadInt4(const uint32_t* pSource) noexcept
+inline vec XM_CALLCONV loadInt4(const std::uint32_t* pSource) noexcept
 {
     return DirectX::XMLoadInt4(pSource);
 }
 
 //------------------------------------------------------------------------------
-inline vec XM_CALLCONV loadInt4A(const uint32_t* pSource) noexcept
+inline vec XM_CALLCONV loadInt4A(const std::uint32_t* pSource) noexcept
 {
     return DirectX::XMLoadInt4A(pSource);
 }
@@ -229,7 +231,7 @@ inline mat XM_CALLCONV loadFloat4x4A(const float4x4a* pSource) noexcept
  ****************************************************************************/
 
 //------------------------------------------------------------------------------
-inline void XM_CALLCONV storeInt(uint32_t* pDestination, fvec V) noexcept
+inline void XM_CALLCONV storeInt(std::uint32_t* pDestination, fvec V) noexcept
 {
     DirectX::XMStoreInt(pDestination, V);
 }
@@ -241,13 +243,13 @@ inline void XM_CALLCONV storeFloat(float* pDestination, fvec V) noexcept
 }
 
 //------------------------------------------------------------------------------
-inline void XM_CALLCONV storeInt2(uint32_t* pDestination, fvec V) noexcept
+inline void XM_CALLCONV storeInt2(std::uint32_t* pDestination, fvec V) noexcept
 {
     DirectX::XMStoreInt2(pDestination, V);
 }
 
 //------------------------------------------------------------------------------
-inline void XM_CALLCONV storeInt2A(uint32_t* pDestination, fvec V) noexcept
+inline void XM_CALLCONV storeInt2A(std::uint32_t* pDestination, fvec V) noexcept
 {
     DirectX::XMStoreInt2A(pDestination, V);
 }
@@ -277,13 +279,13 @@ inline void XM_CALLCONV storeUInt2(uint2* pDestination, fvec V) noexcept
 }
 
 //------------------------------------------------------------------------------
-inline void XM_CALLCONV storeInt3(uint32_t* pDestination, fvec V) noexcept
+inline void XM_CALLCONV storeInt3(std::uint32_t* pDestination, fvec V) noexcept
 {
     DirectX::XMStoreInt3(pDestination, V);
 }
 
 //------------------------------------------------------------------------------
-inline void XM_CALLCONV storeInt3A(uint32_t* pDestination, fvec V) noexcept
+inline void XM_CALLCONV storeInt3A(std::uint32_t* pDestination, fvec V) noexcept
 {
     DirectX::XMStoreInt3A(pDestination, V);
 }
@@ -313,13 +315,13 @@ inline void XM_CALLCONV storeUInt3(uint3* pDestination, fvec V) noexcept
 }
 
 //------------------------------------------------------------------------------
-inline void XM_CALLCONV storeInt4(uint32_t* pDestination, fvec V) noexcept
+inline void XM_CALLCONV storeInt4(std::uint32_t* pDestination, fvec V) noexcept
 {
     DirectX::XMStoreInt4(pDestination, V);
 }
 
 //------------------------------------------------------------------------------
-inline void XM_CALLCONV storeInt4A(uint32_t* pDestination, fvec V) noexcept
+inline void XM_CALLCONV storeInt4A(std::uint32_t* pDestination, fvec V) noexcept
 {
     DirectX::XMStoreInt4A(pDestination, V);
 }

@@ -7,9 +7,6 @@ export module suffer.client.systems;
 import std;
 
 export import suffer.math;
-export import suffer.mathconvert;
-export import suffer.mathvector;
-export import suffer.mathmatrix;
 
 export import suffer.renderer.renderview;
 

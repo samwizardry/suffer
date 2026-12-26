@@ -1,4 +1,3 @@
-find_package(fmt CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 find_package(directxmath CONFIG REQUIRED)
 
@@ -9,6 +8,7 @@ target_sources(suffer-core
         "include/suffer/core/CoreMacros.h"
         "include/suffer/core/LogMacros.h"
         "include/suffer/core/AssertMacros.h"
+        "include/suffer/core/math/MathMacros.h"
     PUBLIC
         FILE_SET public_core_modules
         TYPE CXX_MODULES
@@ -19,11 +19,12 @@ target_sources(suffer-core
             "include/suffer/core/EventBus.cppm"
             "include/suffer/core/Events.cppm"
             "include/suffer/core/Log.cppm"
-            "include/suffer/core/Math.cppm"
-            "include/suffer/core/MathConvert.cppm"
-            "include/suffer/core/MathMatrix.cppm"
-            "include/suffer/core/MathMisc.cppm"
-            "include/suffer/core/MathVector.cppm"
+            "include/suffer/core/math/Math.cppm"
+            "include/suffer/core/math/MathConvert.cppm"
+            "include/suffer/core/math/MathMatrix.cppm"
+            "include/suffer/core/math/MathMisc.cppm"
+            "include/suffer/core/math/MathTypes.cppm"
+            "include/suffer/core/math/MathVector.cppm"
             "include/suffer/core/SlotMap.cppm"
             "include/suffer/core/Timer.cppm"
             "include/suffer/core/Utils.cppm"
@@ -32,10 +33,8 @@ target_sources(suffer-core
 
 suffer_configure_module(suffer-core
     ALIAS suffer::core
-    PUBLIC_DEPS
-        fmt::fmt
-        Microsoft::DirectXMath
     PRIVATE_DEPS
+        Microsoft::DirectXMath
         spdlog::spdlog
 )
 

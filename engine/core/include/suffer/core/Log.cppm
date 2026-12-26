@@ -1,7 +1,3 @@
-module;
-
-#include <fmt/format.h>
-
 export module suffer.core.log;
 
 import std;
@@ -53,9 +49,9 @@ public:
     static void write(const LogCategory& category, LogLevel level, std::string_view message);
 
     template <typename... Args> requires (sizeof...(Args) > 0)
-        static void write(const LogCategory& category, LogLevel level, fmt::format_string<Args...> formatStr, const Args&... args)
+    static void write(const LogCategory& category, LogLevel level, std::format_string<Args...> formatStr, Args&&... args)
     {
-        write(category, level, fmt::vformat(formatStr.get(), fmt::make_format_args(args...)));
+        write(category, level, std::format(formatStr, std::forward<Args>(args)...));
     }
 };
 

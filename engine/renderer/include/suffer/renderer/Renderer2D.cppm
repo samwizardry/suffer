@@ -1,7 +1,7 @@
 module;
 
 #include <nvrhi/nvrhi.h>
-#include <DirectXMath.h>
+#include <suffer/core/math/MathMacros.h>
 
 export module suffer.renderer.renderer2d;
 
@@ -80,7 +80,7 @@ public:
     void beginScene(const RenderView& view);
     void endScene(nvrhi::ITexture* backBuffer);
 
-    void XM_CALLCONV drawQuad(math::fvec color, math::fmat transform);
+    void SUFFER_MATH_CALLCONV drawQuad(math::fvec color, math::fmat transform);
 
 private:
     explicit Renderer2D(nvrhi::IDevice& device);

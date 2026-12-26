@@ -1,7 +1,7 @@
 module;
 
 #include <nvrhi/utils.h>
-#include <DirectXMath.h>
+#include <suffer/core/math/MathMacros.h>
 #include <suffer/core/LogMacros.h>
 
 module suffer.renderer.renderer2d;
@@ -11,7 +11,6 @@ import std;
 import suffer.core;
 import suffer.core.log;
 import suffer.math;
-import suffer.mathconvert;
 
 import suffer.renderer.constants;
 import suffer.renderer.renderview;
@@ -354,7 +353,7 @@ void Renderer2D::endScene(nvrhi::ITexture* backBuffer)
     m_device->executeCommandList(m_commandList);
 }
 
-void XM_CALLCONV Renderer2D::drawQuad(math::fvec color, math::fmat transform)
+void SUFFER_MATH_CALLCONV Renderer2D::drawQuad(math::fvec color, math::fmat transform)
 {
     PerObjectData perObjData;
     math::storeFloat4x4(&perObjData.model, transform);
