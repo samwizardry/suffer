@@ -1,13 +1,14 @@
+// decl
 #include <suffer/core/os/OS.h>
 
+// std
+#include <time.h>
+#include <unistd.h>
 #include <cerrno>
 #include <cmath>
 #include <cstddef>
 #include <filesystem>
 #include <string>
-
-#include <time.h>
-#include <unistd.h>
 
 namespace suffer::core::os {
 
