@@ -10,8 +10,8 @@ import std;
 
 import suffer.core;
 import suffer.core.log;
-import suffer.core.math;
-import suffer.core.mathconvert;
+import suffer.math;
+import suffer.mathconvert;
 
 import suffer.renderer.constants;
 import suffer.renderer.renderview;

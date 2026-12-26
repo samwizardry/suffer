@@ -2,9 +2,9 @@ module;
 
 #include <DirectXMath.h>
 
-export module suffer.core.mathconvert;
+export module suffer.mathconvert;
 
-export import suffer.core.math;
+export import suffer.math;
 
 //NOLINTBEGIN(readability-identifier-naming)
 export namespace suffer::math {

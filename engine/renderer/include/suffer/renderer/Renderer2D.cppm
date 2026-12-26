@@ -8,7 +8,7 @@ export module suffer.renderer.renderer2D;
 import std;
 
 export import suffer.core;
-export import suffer.core.math;
+export import suffer.math;
 
 export import suffer.renderer.renderview;
 export import suffer.renderer.shaderfactory;

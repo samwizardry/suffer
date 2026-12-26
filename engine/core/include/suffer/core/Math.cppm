@@ -2,7 +2,7 @@ module;
 
 #include <DirectXMath.h>
 
-export module suffer.core.math;
+export module suffer.math;
 
 export namespace suffer::math {
 

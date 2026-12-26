@@ -11,7 +11,7 @@ import suffer.core.log;
 import suffer.core.timer;
 import suffer.core.eventbus;
 import suffer.core.events;
-import suffer.core.mathmatrix;
+import suffer.mathmatrix;
 
 import suffer.simulation.world;
 import suffer.simulation.components;

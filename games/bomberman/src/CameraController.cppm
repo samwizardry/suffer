@@ -5,9 +5,9 @@ module;
 
 export module games.bomberman.cameracontroller;
 
-import suffer.core.math;
-import suffer.core.mathconvert;
-import suffer.core.mathvector;
+import suffer.math;
+import suffer.mathconvert;
+import suffer.mathvector;
 
 import suffer.simulation.components;
 

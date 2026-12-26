@@ -4,9 +4,9 @@ module;
 
 module suffer.simulation.systems;
 
-import suffer.core.math;
-import suffer.core.mathconvert;
-import suffer.core.mathmatrix;
+import suffer.math;
+import suffer.mathconvert;
+import suffer.mathmatrix;
 
 import suffer.simulation.components;
 import suffer.simulation.world;

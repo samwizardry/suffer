@@ -6,10 +6,10 @@ export module suffer.client.systems;
 
 import std;
 
-export import suffer.core.math;
-export import suffer.core.mathconvert;
-export import suffer.core.mathvector;
-export import suffer.core.mathmatrix;
+export import suffer.math;
+export import suffer.mathconvert;
+export import suffer.mathvector;
+export import suffer.mathmatrix;
 
 export import suffer.renderer.renderview;
 

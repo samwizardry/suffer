@@ -1,6 +1,6 @@
 export module suffer.simulation.components;
 
-export import suffer.core.math;
+export import suffer.math;
 
 export namespace suffer::simulation {
 
