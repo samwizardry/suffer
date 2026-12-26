@@ -5,7 +5,6 @@
 
 #include <suffer/core/math/MathTypes.h>
 
-//NOLINTBEGIN(readability-identifier-naming)
 namespace suffer::math {
 
 //-------------------------------------------------------------------------------------
@@ -2053,4 +2052,3 @@ inline float4* XM_CALLCONV vec4TransformStream(float4* pOutputStream, std::size_
 }
 
 }
-//NOLINTEND(readability-identifier-naming)

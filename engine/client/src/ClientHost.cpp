@@ -4,8 +4,9 @@
 
 #include <suffer/client/ClientContext.h>
 #include <suffer/client/IApplication.h>
-#include <suffer/core/EventBus.h>
-#include <suffer/core/Events.h>
+#include <suffer/core/events/EventBus.h>
+#include <suffer/core/events/Events.h>
+#include <suffer/core/events/EventScope.h>
 #include <suffer/core/Log.h>
 #include <suffer/core/Timer.h>
 #include <suffer/core/math/Math.h>

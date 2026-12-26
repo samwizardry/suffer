@@ -2,9 +2,12 @@ add_library(suffer-renderer STATIC)
 
 target_sources(suffer-renderer
     PUBLIC
-        "include/suffer/renderer/Renderer2D.h"
-        "include/suffer/renderer/RenderView.h"
-        "include/suffer/renderer/ShaderFactory.h"
+        FILE_SET HEADERS
+        BASE_DIRS include
+        FILES
+            "include/suffer/renderer/Renderer2D.h"
+            "include/suffer/renderer/RenderView.h"
+            "include/suffer/renderer/ShaderFactory.h"
     PRIVATE
         "src/Constants.h"
         "src/Renderer2D.cpp"

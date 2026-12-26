@@ -7,8 +7,6 @@
 #include <type_traits>
 #include <utility>
 
-// NOLINTBEGIN(cppcoreguidelines-macro-usage, cppcoreguidelines-macro-to-enum, modernize-macro-to-enum)
-
 #ifdef SUFFER_CONFIG_DEBUG
 #define SUFFER_ENABLE_ASSERTS 1
 #define SUFFER_ENABLE_GPU_VALIDATION 1
@@ -54,8 +52,6 @@
 #else
 #error "Unsupported compiler!"
 #endif
-
-// NOLINTEND(cppcoreguidelines-macro-usage, cppcoreguidelines-macro-to-enum, modernize-macro-to-enum)
 
 namespace suffer::core {
 

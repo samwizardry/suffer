@@ -4,7 +4,6 @@
 
 #include <suffer/core/math/MathTypes.h>
 
-//NOLINTBEGIN(readability-identifier-naming)
 namespace suffer::math {
 
 //-------------------------------------------------------------------------------------
@@ -389,4 +388,3 @@ inline void XM_CALLCONV storeFloat4x4A(float4x4a* pDestination, fmat M) noexcept
 }
 
 }
-//NOLINTEND(readability-identifier-naming)

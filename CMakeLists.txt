@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.5)
+cmake_minimum_required(VERSION 3.28)
 
 if(POLICY CMP0141)
     cmake_policy(SET CMP0141 NEW)
@@ -8,10 +8,7 @@ endif()
 
 project(suffer VERSION 0.1.0 LANGUAGES C CXX)
 
-if(MSVC)
-    string(APPEND CMAKE_C_FLAGS " /utf-8")
-    string(APPEND CMAKE_CXX_FLAGS " /utf-8")
-endif()
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
 
@@ -22,7 +19,6 @@ include(SufferHelpers)
 option(SUFFER_BUILD_TESTS "Build unit tests" ON)
 option(SUFFER_BUILD_CLIENT "Build client-only engine modules and runtime" ON)
 option(SUFFER_BUILD_EDITOR "Build editor application (Windows only)" OFF)
-option(SUFFER_ENABLE_CLANG_TIDY "Run clang-tidy during build" OFF)
 
 if(SUFFER_BUILD_EDITOR AND NOT WIN32)
     message(FATAL_ERROR "SUFFER_BUILD_EDITOR=ON is only supported on Windows")

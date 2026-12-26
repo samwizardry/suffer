@@ -2,7 +2,6 @@
 
 #include <suffer/core/math/MathTypes.h>
 
-//NOLINTBEGIN(readability-identifier-naming)
 namespace suffer::math {
 
 //-------------------------------------------------------------------------------------
@@ -349,7 +348,7 @@ inline mat XM_CALLCONV matOrthographicOffCenterRH(float ViewLeft, float ViewRigh
 
 inline mat XM_CALLCONV matPerspectiveReversedZForRH(float fovAngleY, float aspectRatio, float nearZ, float farZ) noexcept
 {
-    return DirectX::XMMatrixPerspectiveFovRH(fovAngleY, aspectRatio, farZ, nearZ); // NOLINT(readability-suspicious-call-argument)
+    return DirectX::XMMatrixPerspectiveFovRH(fovAngleY, aspectRatio, farZ, nearZ);
 }
 
 inline mat XM_CALLCONV matPerspectiveInfiniteReversedZForRH(float fovY, float aspectRatio, float nearZ) noexcept
@@ -371,8 +370,7 @@ inline mat XM_CALLCONV matPerspectiveInfiniteReversedZForRH(float fovY, float as
 
 inline mat XM_CALLCONV matOrthographicReversedZRH(float viewWidth, float viewHeight, float nearZ, float farZ) noexcept
 {
-    return DirectX::XMMatrixOrthographicRH(viewWidth, viewHeight, farZ, nearZ); // NOLINT(readability-suspicious-call-argument)
+    return DirectX::XMMatrixOrthographicRH(viewWidth, viewHeight, farZ, nearZ);
 }
 
 }
-//NOLINTEND(readability-identifier-naming)

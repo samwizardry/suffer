@@ -32,8 +32,6 @@ struct AssertReporter
 
 } // namespace suffer::core::detail
 
-// NOLINTBEGIN(cppcoreguidelines-macro-usage)
-
 #if SUFFER_ENABLE_ASSERTS
 
 #define SUFFER_ASSERT(condition, ...)                                                                           \
@@ -81,5 +79,3 @@ struct AssertReporter
 #define SUFFER_UNREACHABLE(...) SUFFER_COMPILER_UNREACHABLE()
 
 #endif
-
-// NOLINTEND(cppcoreguidelines-macro-usage)

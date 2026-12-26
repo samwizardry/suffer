@@ -2,7 +2,10 @@ add_library(suffer-game-bomberman STATIC)
 
 target_sources(suffer-game-bomberman
     PUBLIC
-        "include/games/bomberman/Game.h"
+        FILE_SET HEADERS
+        BASE_DIRS include
+        FILES
+            "include/games/bomberman/Game.h"
     PRIVATE
         "src/Constants.h"
         "src/CameraController.h"

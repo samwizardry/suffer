@@ -1,5 +1,5 @@
 #include <suffer/core/Core.h>
-#include <suffer/core/EventBus.h>
+#include <suffer/core/events/EventBus.h>
 #include <suffer/core/Log.h>
 
 #include <suffer/platform/IPlatform.h>
@@ -72,7 +72,7 @@ suffer::core::Scope<suffer::client::IApplication> createApplication()
 
 }
 
-int main() // NOLINT(bugprone-exception-escape)
+int main()
 {
     suffer::core::Log::init();
 

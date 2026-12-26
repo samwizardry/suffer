@@ -5,20 +5,24 @@ add_library(suffer-core STATIC)
 
 target_sources(suffer-core
     PUBLIC
-        "include/suffer/core/Assert.h"
-        "include/suffer/core/Core.h"
-        "include/suffer/core/EventBus.h"
-        "include/suffer/core/Events.h"
-        "include/suffer/core/Log.h"
-        "include/suffer/core/SlotMap.h"
-        "include/suffer/core/Timer.h"
-        "include/suffer/core/Utils.h"
-        "include/suffer/core/math/Math.h"
-        "include/suffer/core/math/MathConvert.h"
-        "include/suffer/core/math/MathMatrix.h"
-        "include/suffer/core/math/MathMisc.h"
-        "include/suffer/core/math/MathTypes.h"
-        "include/suffer/core/math/MathVector.h"
+        FILE_SET HEADERS
+        BASE_DIRS include
+        FILES
+            "include/suffer/core/Assert.h"
+            "include/suffer/core/Core.h"
+            "include/suffer/core/Log.h"
+            "include/suffer/core/SlotMap.h"
+            "include/suffer/core/Timer.h"
+            "include/suffer/core/Utils.h"
+            "include/suffer/core/events/EventBus.h"
+            "include/suffer/core/events/Events.h"
+            "include/suffer/core/events/EventScope.h"
+            "include/suffer/core/math/Math.h"
+            "include/suffer/core/math/MathConvert.h"
+            "include/suffer/core/math/MathMatrix.h"
+            "include/suffer/core/math/MathMisc.h"
+            "include/suffer/core/math/MathTypes.h"
+            "include/suffer/core/math/MathVector.h"
     PRIVATE
         "src/Log.cpp"
 )

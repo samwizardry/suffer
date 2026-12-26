@@ -7,7 +7,10 @@ add_library(suffer-rhi-d3d12 STATIC)
 
 target_sources(suffer-rhi-d3d12
     PUBLIC
-        "include/suffer/rhi/d3d12/D3D12.h"
+        FILE_SET HEADERS
+        BASE_DIRS include
+        FILES
+            "include/suffer/rhi/d3d12/D3D12.h"
     PRIVATE
         "src/Constants.h"
         "src/Utils.h"

@@ -4,9 +4,12 @@ add_library(suffer-platform STATIC)
 
 target_sources(suffer-platform
     PUBLIC
-        "include/suffer/platform/Input.h"
-        "include/suffer/platform/IWindow.h"
-        "include/suffer/platform/IPlatform.h"
+        FILE_SET HEADERS
+        BASE_DIRS include
+        FILES
+            "include/suffer/platform/Input.h"
+            "include/suffer/platform/IWindow.h"
+            "include/suffer/platform/IPlatform.h"
     PRIVATE
         "src/Constants.h"
         "src/SDLWindow.h"

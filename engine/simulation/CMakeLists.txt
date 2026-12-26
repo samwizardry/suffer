@@ -4,16 +4,18 @@ add_library(suffer-simulation STATIC)
 
 target_sources(suffer-simulation
     PUBLIC
-        "include/suffer/simulation/Components.h"
-        "include/suffer/simulation/ISimulation.h"
-        "include/suffer/simulation/ServerHost.h"
-        "include/suffer/simulation/Systems.h"
-        "include/suffer/simulation/World.h"
+        FILE_SET HEADERS
+        BASE_DIRS include
+        FILES
+            "include/suffer/simulation/Components.h"
+            "include/suffer/simulation/ISimulation.h"
+            "include/suffer/simulation/ServerHost.h"
+            "include/suffer/simulation/Systems.h"
+            "include/suffer/simulation/World.h"
     PRIVATE
         "src/Constants.h"
         "src/ServerHost.cpp"
         "src/Systems.cpp"
-        "src/World.cpp"
 )
 
 suffer_configure_module(suffer-simulation

@@ -8,7 +8,7 @@ function(suffer_apply_common_settings target_name)
     )
 
     if(MSVC)
-        target_compile_options(${target_name} PRIVATE /W4 /permissive-)
+        target_compile_options(${target_name} PRIVATE /W4 /permissive- /utf-8)
     else()
         target_compile_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic)
     endif()
@@ -17,16 +17,6 @@ function(suffer_apply_common_settings target_name)
         target_compile_definitions(${target_name} PRIVATE
             WIN32_LEAN_AND_MEAN
             NOMINMAX
-        )
-    endif()
-
-    if(SUFFER_ENABLE_CLANG_TIDY)
-        find_program(SUFFER_CLANG_TIDY_EXE NAMES clang-tidy)
-        if(NOT SUFFER_CLANG_TIDY_EXE)
-            message(FATAL_ERROR "SUFFER_ENABLE_CLANG_TIDY=ON, but clang-tidy was not found")
-        endif()
-        set_target_properties(${target_name} PROPERTIES
-            CXX_CLANG_TIDY "${SUFFER_CLANG_TIDY_EXE}"
         )
     endif()
 endfunction()

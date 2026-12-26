@@ -2,9 +2,12 @@ add_library(suffer-client STATIC)
 
 target_sources(suffer-client
     PUBLIC
-        "include/suffer/client/ClientContext.h"
-        "include/suffer/client/ClientHost.h"
-        "include/suffer/client/IApplication.h"
+        FILE_SET HEADERS
+        BASE_DIRS include
+        FILES
+            "include/suffer/client/ClientContext.h"
+            "include/suffer/client/ClientHost.h"
+            "include/suffer/client/IApplication.h"
     PRIVATE
         "src/Constants.h"
         "src/Systems.h"

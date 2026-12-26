@@ -64,7 +64,6 @@ public:
 
 } // namespace suffer::core
 
-// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define SUFFER_LOG_LEVEL_VERBOSE  0
 #define SUFFER_LOG_LEVEL_DEBUG    1
 #define SUFFER_LOG_LEVEL_INFO     2
@@ -120,4 +119,3 @@ public:
 #else
 #define SUFFER_LOG_FATAL(category, ...) ((void)0)
 #endif
-// NOLINTEND(cppcoreguidelines-macro-usage)

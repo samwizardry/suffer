@@ -1,7 +1,7 @@
 #pragma once
 
 #include <suffer/core/Core.h>
-#include <suffer/core/EventBus.h>
+#include <suffer/core/events/EventBus.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/Input.h>
 

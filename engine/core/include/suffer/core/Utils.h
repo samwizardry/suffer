@@ -25,7 +25,7 @@ namespace suffer::core {
     bytes.resize(static_cast<std::size_t>(size));
 
     fs.seekg(0);
-    if (!fs.read(reinterpret_cast<char*>(bytes.data()), size)) //NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
+    if (!fs.read(reinterpret_cast<char*>(bytes.data()), size))
     {
         return {};
     }

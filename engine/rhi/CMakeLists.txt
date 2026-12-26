@@ -4,7 +4,10 @@ add_library(suffer-rhi STATIC)
 
 target_sources(suffer-rhi
     PUBLIC
-        "include/suffer/rhi/RHI.h"
+        FILE_SET HEADERS
+        BASE_DIRS include
+        FILES
+            "include/suffer/rhi/RHI.h"
     PRIVATE
         "src/Constants.h"
         "src/RHI.cpp"

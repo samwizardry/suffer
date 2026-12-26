@@ -4,7 +4,6 @@
 
 #include <suffer/core/math/MathTypes.h>
 
-//NOLINTBEGIN(readability-identifier-naming)
 namespace suffer::math {
 
 //-------------------------------------------------------------------------------------
@@ -689,4 +688,3 @@ inline float scalarACosEst(float Value) noexcept
 }
 
 }
-//NOLINTEND(readability-identifier-naming)

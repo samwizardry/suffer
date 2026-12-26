@@ -7,8 +7,9 @@
 #include <SDL3/SDL.h>
 
 #include <suffer/core/Core.h>
-#include <suffer/core/EventBus.h>
-#include <suffer/core/Events.h>
+#include <suffer/core/events/EventBus.h>
+#include <suffer/core/events/Events.h>
+#include <suffer/core/events/EventScope.h>
 #include <suffer/core/Log.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/Input.h>

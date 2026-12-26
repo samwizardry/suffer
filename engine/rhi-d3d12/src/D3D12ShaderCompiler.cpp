@@ -144,7 +144,6 @@ bool D3D12ShaderCompiler::compileShader(
     return compileShader(path, args, out);
 }
 
-//NOLINTBEGIN(readability-function-cognitive-complexity)
 bool D3D12ShaderCompiler::compileShader(
     const std::filesystem::path& path,
     const std::vector<std::string>& args,
@@ -312,6 +311,5 @@ bool D3D12ShaderCompiler::compileShader(
 
     return true;
 }
-//NOLINTEND(readability-function-cognitive-complexity)
 
 }
