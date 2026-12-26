@@ -1,5 +1,11 @@
+// std
+#include <cstdint>
+#include <type_traits>
+
+// deps
 #include <catch2/catch_test_macros.hpp>
 
+// sut
 #include <suffer/core/SlotMap.h>
 
 namespace {
@@ -8,7 +14,7 @@ using TextureHandle = suffer::core::SlotHandle<struct TextureTag>;
 using MeshHandle = suffer::core::SlotHandle<struct MeshTag>;
 using Body2DHandle = suffer::core::SlotHandle64<struct Body2DTag>;
 
-} // namespace
+}
 
 TEST_CASE("SlotMap handles double erase, stale handles and type safety", "[core][SlotMap]")
 {
@@ -35,4 +41,19 @@ TEST_CASE("SlotMap handles double erase, stale handles and type safety", "[core]
     REQUIRE(textures.isValid(h3));
     REQUIRE(textures.get(h3) == 123);
     REQUIRE(textures.get(h2) == 99);
+}
+
+TEST_CASE("SlotMap works with 64-bit handles", "[core][SlotMap]")
+{
+    static_assert(sizeof(Body2DHandle) == sizeof(std::uint64_t));
+
+    suffer::core::SlotMap<Body2DHandle, int> bodies;
+    const Body2DHandle h = bodies.emplaceBack(777);
+
+    REQUIRE(h.isValid());
+    REQUIRE(bodies.isValid(h));
+    REQUIRE(bodies.get(h) == 777);
+    REQUIRE(bodies.erase(h));
+    REQUIRE_FALSE(bodies.erase(h));
+    REQUIRE(bodies.empty());
 }

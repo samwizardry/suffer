@@ -23,9 +23,16 @@ target_sources(suffer-core
             "include/suffer/core/math/MathMisc.h"
             "include/suffer/core/math/MathTypes.h"
             "include/suffer/core/math/MathVector.h"
+            "include/suffer/core/os/OS.h"
     PRIVATE
         "src/Log.cpp"
 )
+
+if(WIN32)
+    target_sources(suffer-core PRIVATE "src/os/win32/Win32OS.cpp")
+else()
+    target_sources(suffer-core PRIVATE "src/os/posix/PosixOS.cpp")
+endif()
 
 suffer_configure_module(suffer-core
     ALIAS suffer::core

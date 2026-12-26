@@ -5,6 +5,8 @@ add_executable(suffer-core-tests)
 
 target_sources(suffer-core-tests
     PRIVATE
+        "core/EventBusTests.cpp"
+        "core/OSTests.cpp"
         "core/SlotMapTests.cpp"
 )
 

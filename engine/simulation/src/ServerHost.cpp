@@ -1,11 +1,16 @@
+// decl
 #include <suffer/simulation/ServerHost.h>
 
+// std
 #include <chrono>
 #include <cstdint>
 #include <thread>
 
+// deps
 #include <suffer/core/Log.h>
+#include <suffer/simulation/ISimulation.h>
 
+// target
 #include "Constants.h"
 
 namespace suffer::simulation {

@@ -1,13 +1,17 @@
+// decl
 #include <games/bomberman/Game.h>
 
-#include <entt/entt.hpp>
-
-#include <suffer/client/ClientContext.h>
+// deps
+#include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
+#include <suffer/simulation/World.h>
 #include <suffer/simulation/Components.h>
+#include <suffer/platform/Input.h>
+#include <suffer/client/ClientContext.h>
 
-#include "CameraController.h"
+// target
 #include "Constants.h"
+#include "CameraController.h"
 
 namespace games::bomberman {
 

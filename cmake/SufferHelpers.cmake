@@ -19,6 +19,22 @@ function(suffer_apply_common_settings target_name)
             NOMINMAX
         )
     endif()
+
+    if(SUFFER_ENABLE_CLANG_TIDY AND SUFFER_CLANG_TIDY_EXE)
+        set(clang_tidy_cmd
+            "${SUFFER_CLANG_TIDY_EXE}"
+            "--config-file=${CMAKE_SOURCE_DIR}/.clang-tidy"
+        )
+        if(MSVC)
+            list(APPEND clang_tidy_cmd
+                "--extra-arg=/std:c++latest"
+                "--extra-arg=-Wno-unused-command-line-argument"
+            )
+        endif()
+        set_target_properties(${target_name} PROPERTIES
+            CXX_CLANG_TIDY "${clang_tidy_cmd}"
+        )
+    endif()
 endfunction()
 
 function(suffer_configure_module target_name)

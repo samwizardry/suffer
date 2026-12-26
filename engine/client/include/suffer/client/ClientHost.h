@@ -46,7 +46,7 @@ private:
     bool m_warnedNoPrimaryCamera{ false };
 
 public:
-    ClientHost(ClientHostDesc desc,
+    ClientHost(const ClientHostDesc& desc,
         core::EventBus& eventBus,
         platform::IPlatform& platform,
         platform::IWindow& window,

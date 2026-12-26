@@ -1,0 +1,22 @@
+---
+Checks:
+    - '-*'
+    - 'clang-analyzer-*'
+    - 'bugprone-*'
+    - 'concurrency-*'
+    - 'performance-*'
+    - 'portability-*'
+
+    - 'misc-include-cleaner'
+
+    - '-bugprone-easily-swappable-parameters'
+    - '-portability-avoid-pragma-once'
+
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*[/\\](engine|games|apps|tests)[/\\].*'
+
+FormatStyle: none
+
+CheckOptions:
+    misc-include-cleaner.IgnoreHeaders: 'DirectXMath.*;spdlog[/\\].*;entt[/\\].*;SDL3[/\\].*;nvrhi[/\\].*;directx[/\\].*;directx-dxc[/\\].*;catch2[/\\].*;imgui.*;windows\.h;wrl[/\\].*;dxgi.*;(um|shared|winrt)[/\\].*'
+...

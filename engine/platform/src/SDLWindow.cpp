@@ -1,12 +1,13 @@
+// decl
 #include "SDLWindow.h"
 
-#include <cstdint>
-
+// deps
 #include <SDL3/SDL.h>
-
 #include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
+#include <suffer/platform/IWindow.h>
 
+// target
 #include "Constants.h"
 
 namespace {

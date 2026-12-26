@@ -15,6 +15,16 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 include(SufferHelpers)
 
+option(SUFFER_ENABLE_CLANG_TIDY "Run clang-tidy during build" ON)
+
+if(SUFFER_ENABLE_CLANG_TIDY)
+    find_program(SUFFER_CLANG_TIDY_EXE NAMES clang-tidy)
+    if(NOT SUFFER_CLANG_TIDY_EXE)
+        message(FATAL_ERROR "SUFFER_ENABLE_CLANG_TIDY=ON, but clang-tidy was not found in PATH")
+    endif()
+    message(STATUS "Clang-Tidy enabled: ${SUFFER_CLANG_TIDY_EXE}")
+endif()
+
 option(SUFFER_BUILD_TESTS "Build unit tests" ON)
 option(SUFFER_BUILD_CLIENT "Build client-only engine modules and runtime" ON)
 option(SUFFER_BUILD_EDITOR "Build editor application (Windows only)" OFF)

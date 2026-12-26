@@ -1,13 +1,16 @@
+// decl
 #include "CameraController.h"
 
+// std
 #include <algorithm>
 
-#include <entt/entt.hpp>
-
+// deps
 #include <suffer/core/math/Math.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/Input.h>
+#include <suffer/simulation/World.h>
 #include <suffer/simulation/Components.h>
+#include <suffer/client/ClientContext.h>
 
 namespace games::bomberman {
 

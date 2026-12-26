@@ -1,7 +1,10 @@
+// decl
 #include <suffer/client/ClientHost.h>
 
+// std
 #include <filesystem>
 
+// deps
 #include <suffer/client/ClientContext.h>
 #include <suffer/client/IApplication.h>
 #include <suffer/core/events/EventBus.h>
@@ -12,27 +15,25 @@
 #include <suffer/core/math/Math.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
-#include <suffer/renderer/RenderView.h>
 #include <suffer/renderer/Renderer2D.h>
 #include <suffer/renderer/ShaderFactory.h>
 #include <suffer/rhi/RHI.h>
-#include <suffer/simulation/Components.h>
 #include <suffer/simulation/Systems.h>
-#include <suffer/simulation/World.h>
 
+// target
 #include "Constants.h"
 #include "Systems.h"
 
 namespace suffer::client {
 
-ClientHost::ClientHost(ClientHostDesc desc,
+ClientHost::ClientHost(const ClientHostDesc& desc,
     core::EventBus& eventBus,
     platform::IPlatform& platform,
     platform::IWindow& window,
     rhi::RenderDevice& renderDevice,
     rhi::IShaderCompiler& shaderCompiler,
     IApplication& app)
-    : m_desc{ std::move(desc) }
+    : m_desc{ desc }
     , m_eventBus{ &eventBus }
     , m_platform{ &platform }
     , m_window{ &window }
