@@ -7,6 +7,8 @@ export module games.bomberman.cameracontroller;
 
 import suffer.math;
 import suffer.mathconvert;
+import suffer.mathmatrix;
+import suffer.mathmisc;
 import suffer.mathvector;
 
 import suffer.simulation.components;
@@ -68,11 +70,11 @@ void CameraController::update(suffer::client::ClientContext& context, float delt
         const float pitch = suffer::math::toRadians(m_pitch);
         const float yaw = suffer::math::toRadians(m_yaw);
 
-        rotation = DirectX::XMQuaternionRotationRollPitchYaw(pitch, yaw, 0.0f);
+        rotation = suffer::math::quatRotationRollPitchYaw(pitch, yaw, 0.0f);
         suffer::math::storeFloat4(&transform.rotation, rotation);
     }
 
-    const auto rotationMat = DirectX::XMMatrixRotationQuaternion(rotation);
+    const auto rotationMat = suffer::math::matRotationQuaternion(rotation);
 
     const suffer::math::vec forward = suffer::math::vec3Normalize(suffer::math::vec3TransformNormal(suffer::math::Forward, rotationMat));
     const suffer::math::vec right = suffer::math::vec3Normalize(suffer::math::vec3TransformNormal(suffer::math::Right, rotationMat));

@@ -49,6 +49,12 @@ $1store$2($3)$4\n{\n    return DirectX::XMStore$2($3);\n}
 ^(inline [^\n]*?)XMConvert(\w+)\(([^\n]*)\)([ \t]*noexcept)?[ \t]*;?$
 $1convert$2($3)$4\n{\n    return DirectX::XMConvert$2($3);\n}
 
+^(inline [^\n]*?)XMColor(\w+)\(([^\n]*)\)([ \t]*noexcept)?[ \t]*;?$
+$1color$2($3)$4\n{\n    return DirectX::XMColor$2($3);\n}
+
+^(inline [^\n]*?)XMScalar(\w+)\(([^\n]*)\)([ \t]*noexcept)?[ \t]*;?$
+$1scalar$2($3)$4\n{\n    return DirectX::XMScalar$2($3);\n}
+
 
 (?<=return DirectX::XM[^;\n]*[(,])[^,)\n]*?\b(\w+)\s*(?=[,)])
 $1

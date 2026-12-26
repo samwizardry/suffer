@@ -18,18 +18,17 @@ target_sources(suffer-core
             "include/suffer/core/Core.cppm"
             "include/suffer/core/EventBus.cppm"
             "include/suffer/core/Events.cppm"
-            
             "include/suffer/core/Log.cppm"
             "include/suffer/core/Math.cppm"
             "include/suffer/core/MathConvert.cppm"
             "include/suffer/core/MathMatrix.cppm"
+            "include/suffer/core/MathMisc.cppm"
             "include/suffer/core/MathVector.cppm"
             "include/suffer/core/SlotMap.cppm"
             "include/suffer/core/Timer.cppm"
             "include/suffer/core/Utils.cppm"
     PRIVATE
-        "src/Log.cpp"
-)
+        "src/Log.cpp")
 
 suffer_configure_module(suffer-core
     ALIAS suffer::core
