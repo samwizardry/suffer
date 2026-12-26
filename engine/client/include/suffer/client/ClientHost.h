@@ -1,0 +1,71 @@
+#pragma once
+
+#include <filesystem>
+
+#include <suffer/client/IApplication.h>
+#include <suffer/core/Core.h>
+#include <suffer/core/EventBus.h>
+#include <suffer/core/Events.h>
+#include <suffer/platform/IPlatform.h>
+#include <suffer/platform/IWindow.h>
+#include <suffer/renderer/Renderer2D.h>
+#include <suffer/renderer/ShaderFactory.h>
+#include <suffer/rhi/RHI.h>
+#include <suffer/simulation/World.h>
+
+namespace suffer::client {
+
+struct ClientHostDesc
+{
+    std::filesystem::path shaderDirectory;
+    bool enableShaderDebug = false;
+};
+
+class ClientHost
+{
+private:
+    // Получаемые platform specific поля
+    ClientHostDesc m_desc;
+    core::EventBus* m_eventBus;
+    platform::IPlatform* m_platform;
+    platform::IWindow* m_window;
+    rhi::RenderDevice* m_renderDevice;
+    rhi::IShaderCompiler* m_shaderCompiler;
+    IApplication* m_app;
+
+    // Эти поля создает сам ClientHost и владеет ими
+    core::Scope<renderer::ShaderFactory> m_shaderFactory;
+    core::Scope<renderer::Renderer2D> m_renderer2D;
+
+    // Fields
+    simulation::World m_world{};
+    core::EventScope m_events;
+
+    float m_aspectRatio{ 16.0f / 9.0f };
+    bool m_warnedNoPrimaryCamera{ false };
+
+public:
+    ClientHost(ClientHostDesc desc,
+        core::EventBus& eventBus,
+        platform::IPlatform& platform,
+        platform::IWindow& window,
+        rhi::RenderDevice& renderDevice,
+        rhi::IShaderCompiler& shaderCompiler,
+        IApplication& app);
+
+    ~ClientHost();
+
+    ClientHost(const ClientHost&) = delete;
+    ClientHost& operator=(const ClientHost&) = delete;
+    ClientHost(ClientHost&&) = delete;
+    ClientHost& operator=(ClientHost&&) = delete;
+
+    [[nodiscard]] int run();
+
+private:
+    [[nodiscard]] bool init();
+
+    void onResize(const core::SwapChainResizeEvent& event);
+};
+
+} // namespace suffer::client

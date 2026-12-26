@@ -2,19 +2,11 @@ add_library(suffer-game-bomberman STATIC)
 
 target_sources(suffer-game-bomberman
     PUBLIC
-        FILE_SET public_bomberman_modules
-        TYPE CXX_MODULES
-        BASE_DIRS include
-        FILES
-            "include/games/bomberman/Game.cppm"
+        "include/games/bomberman/Game.h"
     PRIVATE
-        FILE_SET private_bomberman_modules
-        TYPE CXX_MODULES
-        BASE_DIRS src
-        FILES
-            "src/Constants.cppm"
-            "src/CameraController.cppm"
-    PRIVATE
+        "src/Constants.h"
+        "src/CameraController.h"
+        "src/CameraController.cpp"
         "src/Game.cpp"
 )
 

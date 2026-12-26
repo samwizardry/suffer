@@ -1,34 +1,26 @@
-module;
+#include <suffer/client/ClientHost.h>
 
-#include <suffer/core/LogMacros.h>
+#include <filesystem>
 
-module suffer.client.clienthost;
+#include <suffer/client/ClientContext.h>
+#include <suffer/client/IApplication.h>
+#include <suffer/core/EventBus.h>
+#include <suffer/core/Events.h>
+#include <suffer/core/Log.h>
+#include <suffer/core/Timer.h>
+#include <suffer/core/math/Math.h>
+#include <suffer/platform/IPlatform.h>
+#include <suffer/platform/IWindow.h>
+#include <suffer/renderer/RenderView.h>
+#include <suffer/renderer/Renderer2D.h>
+#include <suffer/renderer/ShaderFactory.h>
+#include <suffer/rhi/RHI.h>
+#include <suffer/simulation/Components.h>
+#include <suffer/simulation/Systems.h>
+#include <suffer/simulation/World.h>
 
-import std;
-
-import suffer.core.log;
-import suffer.core.timer;
-import suffer.core.eventbus;
-import suffer.core.events;
-import suffer.math;
-
-import suffer.simulation.world;
-import suffer.simulation.components;
-import suffer.simulation.systems;
-
-import suffer.platform;
-import suffer.platform.window;
-
-import suffer.rhi;
-
-import suffer.renderer.renderview;
-import suffer.renderer.renderer2d;
-import suffer.renderer.shaderfactory;
-
-import suffer.client.clientcontext;
-import suffer.client.application;
-import suffer.client.constants;
-import suffer.client.systems;
+#include "Constants.h"
+#include "Systems.h"
 
 namespace suffer::client {
 

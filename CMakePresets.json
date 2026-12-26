@@ -108,20 +108,6 @@
       }
     },
     {
-      "name": "win-x64-client-clang-debug",
-      "displayName": "Win x64 Client Clang (Debug / Lint)",
-      "inherits": [
-        "windows-base",
-        "client-base"
-      ],
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang-cl.exe",
-        "CMAKE_CXX_COMPILER": "clang-cl.exe",
-        "CMAKE_BUILD_TYPE": "Debug",
-        "SUFFER_WITH_D3D12": "ON"
-      }
-    },
-    {
       "name": "win-x64-client-development",
       "displayName": "Win x64 Client (Development)",
       "inherits": [
@@ -233,10 +219,6 @@
     {
       "name": "win-x64-client-debug",
       "configurePreset": "win-x64-client-debug"
-    },
-    {
-      "name": "win-x64-client-clang-debug",
-      "configurePreset": "win-x64-client-clang-debug"
     },
     {
       "name": "win-x64-client-development",

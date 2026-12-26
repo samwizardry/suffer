@@ -1,13 +1,9 @@
-module;
+#include <suffer/simulation/Systems.h>
 
 #include <entt/entt.hpp>
 
-module suffer.simulation.systems;
-
-import suffer.math;
-
-import suffer.simulation.components;
-import suffer.simulation.world;
+#include <suffer/core/math/Math.h>
+#include <suffer/simulation/Components.h>
 
 namespace suffer::simulation {
 
@@ -27,4 +23,4 @@ void updateWorldTransforms(World& world)
     }
 }
 
-}
+} // namespace suffer::simulation

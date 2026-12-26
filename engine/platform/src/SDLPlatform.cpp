@@ -1,22 +1,20 @@
-module;
+#include <suffer/platform/IPlatform.h>
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 
 #include <SDL3/SDL.h>
 
-#include <suffer/core/LogMacros.h>
+#include <suffer/core/Core.h>
+#include <suffer/core/EventBus.h>
+#include <suffer/core/Events.h>
+#include <suffer/core/Log.h>
+#include <suffer/platform/IWindow.h>
+#include <suffer/platform/Input.h>
 
-module suffer.platform;
-
-import std;
-
-import suffer.core;
-import suffer.core.eventbus;
-import suffer.core.events;
-
-import suffer.platform.input;
-import suffer.platform.window;
-
-import suffer.platform.constants;
-import suffer.platform.sdlwindow;
+#include "Constants.h"
+#include "SDLWindow.h"
 
 namespace suffer::platform {
 
@@ -27,7 +25,8 @@ static_assert(static_cast<std::uint8_t>(MouseButtons::Right) == SDL_BUTTON_RMASK
 static_assert(static_cast<std::uint8_t>(MouseButtons::X1) == SDL_BUTTON_X1MASK);
 static_assert(static_cast<std::uint8_t>(MouseButtons::X2) == SDL_BUTTON_X2MASK);
 
-class SDLPlatform final : public IPlatform {
+class SDLPlatform final : public IPlatform
+{
 private:
     bool m_videoInitialized = false;
     bool m_shouldClose = false;
@@ -67,14 +66,13 @@ private:
     void updateMouse();
 };
 
-
 core::Scope<IPlatform> createPlatform(core::EventBus& bus)
 {
     return SDLPlatform::create(bus);
 }
 
 SDLPlatform::SDLPlatform(core::EventBus& bus)
-    : m_events{ core::EventScope{ bus } }
+    : m_events{ bus }
 {
 }
 
@@ -246,5 +244,4 @@ void SDLPlatform::updateMouse()
     m_mouse.buttons = static_cast<MouseButtons>(buttonFlags);
 }
 
-
-}
+} // namespace suffer::platform

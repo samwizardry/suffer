@@ -1,19 +1,17 @@
-module;
+#include <suffer/renderer/ShaderFactory.h>
+
+#include <filesystem>
+#include <string>
+#include <string_view>
+#include <utility>
 
 #include <nvrhi/nvrhi.h>
 
-#include <suffer/core/LogMacros.h>
+#include <suffer/core/Core.h>
+#include <suffer/core/Log.h>
+#include <suffer/rhi/RHI.h>
 
-module suffer.renderer.shaderfactory;
-
-import std;
-
-import suffer.core;
-import suffer.core.log;
-
-import suffer.rhi;
-
-import suffer.renderer.constants;
+#include "Constants.h"
 
 namespace suffer::renderer {
 

@@ -1,14 +1,12 @@
-module;
+#include <suffer/simulation/ServerHost.h>
 
-#include <suffer/core/LogMacros.h>
+#include <chrono>
+#include <cstdint>
+#include <thread>
 
-module suffer.simulation.serverhost;
+#include <suffer/core/Log.h>
 
-import std;
-
-import suffer.core.log;
-
-import suffer.simulation.constants;
+#include "Constants.h"
 
 namespace suffer::simulation {
 
@@ -27,7 +25,8 @@ void ServerHost::run(std::uint64_t maxTicks, double fixedDt)
     SUFFER_LOG_INFO(SimulationLogCategory, "ServerHost started (headless simulation loop).");
 
     const auto sleepDuration = std::chrono::duration<double>(fixedDt);
-    for (std::uint64_t tick = 1; maxTicks == 0 || tick <= maxTicks; ++tick) {
+    for (std::uint64_t tick = 1; maxTicks == 0 || tick <= maxTicks; ++tick)
+    {
         m_simulation->fixedUpdate(tick, fixedDt);
         std::this_thread::sleep_for(sleepDuration);
     }
@@ -35,4 +34,4 @@ void ServerHost::run(std::uint64_t maxTicks, double fixedDt)
     SUFFER_LOG_INFO(SimulationLogCategory, "ServerHost stopped cleanly.");
 }
 
-}
+} // namespace suffer::simulation

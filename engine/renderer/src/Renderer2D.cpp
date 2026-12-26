@@ -1,20 +1,19 @@
-module;
+#include <suffer/renderer/Renderer2D.h>
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 #include <nvrhi/utils.h>
-#include <suffer/core/math/MathMacros.h>
-#include <suffer/core/LogMacros.h>
 
-module suffer.renderer.renderer2d;
+#include <suffer/core/Core.h>
+#include <suffer/core/Log.h>
+#include <suffer/core/math/Math.h>
+#include <suffer/renderer/RenderView.h>
+#include <suffer/renderer/ShaderFactory.h>
 
-import std;
-
-import suffer.core;
-import suffer.core.log;
-import suffer.math;
-
-import suffer.renderer.constants;
-import suffer.renderer.renderview;
-import suffer.renderer.shaderfactory;
+#include "Constants.h"
 
 namespace suffer::renderer {
 

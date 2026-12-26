@@ -1,4 +1,10 @@
-module;
+#include <suffer/rhi/d3d12/D3D12.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <vector>
 
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/d3d12.h>
@@ -9,23 +15,16 @@ module;
 #include <directx/d3dx12.h>
 #include <dxgi1_6.h>
 #include <directx-dxc/dxcapi.h>
-#include <suffer/core/LogMacros.h>
 
-module suffer.rhi.d3d12;
+#include <suffer/core/Core.h>
+#include <suffer/core/EventBus.h>
+#include <suffer/core/Events.h>
+#include <suffer/core/Log.h>
+#include <suffer/platform/IWindow.h>
+#include <suffer/rhi/RHI.h>
 
-import std;
-
-import suffer.core;
-import suffer.core.log;
-import suffer.core.eventbus;
-import suffer.core.events;
-
-import suffer.platform.window;
-
-import suffer.rhi;
-
-import suffer.rhi.d3d12.constants;
-import suffer.rhi.d3d12.utils;
+#include "Constants.h"
+#include "Utils.h"
 
 namespace suffer::rhi::d3d12 {
 

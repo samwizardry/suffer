@@ -1,18 +1,13 @@
-module;
+#include <games/bomberman/Game.h>
 
-#include <suffer/core/LogMacros.h>
 #include <entt/entt.hpp>
 
-module games.bomberman.game;
+#include <suffer/client/ClientContext.h>
+#include <suffer/core/Log.h>
+#include <suffer/simulation/Components.h>
 
-import suffer.core.log;
-
-import suffer.simulation.components;
-
-import suffer.client.clientcontext;
-
-import games.bomberman.constants;
-import :cameracontroller;
+#include "CameraController.h"
+#include "Constants.h"
 
 namespace games::bomberman {
 
@@ -66,4 +61,4 @@ void Game::onShutdown([[maybe_unused]] suffer::client::ClientContext& context)
     m_camera = suffer::simulation::NullEntity;
 }
 
-}
+} // namespace games::bomberman

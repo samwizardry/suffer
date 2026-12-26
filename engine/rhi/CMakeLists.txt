@@ -4,18 +4,9 @@ add_library(suffer-rhi STATIC)
 
 target_sources(suffer-rhi
     PUBLIC
-        FILE_SET public_rhi_modules
-        TYPE CXX_MODULES
-        BASE_DIRS include
-        FILES
-            "include/suffer/rhi/RHI.cppm"
+        "include/suffer/rhi/RHI.h"
     PRIVATE
-        FILE_SET private_rhi_modules
-        TYPE CXX_MODULES
-        BASE_DIRS src
-        FILES
-            "src/Constants.cppm"
-    PRIVATE
+        "src/Constants.h"
         "src/RHI.cpp"
 )
 

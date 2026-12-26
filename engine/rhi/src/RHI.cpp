@@ -1,13 +1,8 @@
-module;
+#include <suffer/rhi/RHI.h>
 
-#include <nvrhi/nvrhi.h>
-#include <suffer/core/LogMacros.h>
+#include <suffer/core/Log.h>
 
-module suffer.rhi;
-
-import suffer.core.log;
-
-import suffer.rhi.constants;
+#include "Constants.h"
 
 namespace suffer::rhi {
 
@@ -41,4 +36,4 @@ void DefaultMessageCallback::message(nvrhi::MessageSeverity severity, const char
     }
 }
 
-}
+} // namespace suffer::rhi

@@ -2,21 +2,13 @@ add_library(suffer-client STATIC)
 
 target_sources(suffer-client
     PUBLIC
-        FILE_SET public_client_modules
-        TYPE CXX_MODULES
-        BASE_DIRS include
-        FILES
-            "include/suffer/client/ClientContext.cppm"
-            "include/suffer/client/ClientHost.cppm"
-            "include/suffer/client/IApplication.cppm"
+        "include/suffer/client/ClientContext.h"
+        "include/suffer/client/ClientHost.h"
+        "include/suffer/client/IApplication.h"
     PRIVATE
-        FILE_SET private_client_modules
-        TYPE CXX_MODULES
-        BASE_DIRS src
-        FILES
-            "src/Constants.cppm"
-            "src/Systems.cppm"
-    PRIVATE
+        "src/Constants.h"
+        "src/Systems.h"
+        "src/Systems.cpp"
         "src/ClientHost.cpp"
 )
 

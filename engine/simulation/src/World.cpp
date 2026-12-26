@@ -1,10 +1,8 @@
-module;
+#include <suffer/simulation/World.h>
 
 #include <entt/entt.hpp>
 
-module suffer.simulation.world;
-
-import suffer.core;
+#include <suffer/core/Core.h>
 
 namespace suffer::simulation {
 
@@ -27,4 +25,4 @@ const entt::registry& World::getRegistry() const noexcept
     return *m_registry;
 }
 
-}
+} // namespace suffer::simulation

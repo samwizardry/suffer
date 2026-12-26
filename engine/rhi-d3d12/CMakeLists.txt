@@ -7,21 +7,10 @@ add_library(suffer-rhi-d3d12 STATIC)
 
 target_sources(suffer-rhi-d3d12
     PUBLIC
-        "include/suffer/rhi/d3d12/D3D12Macros.h"
-    PUBLIC
-        FILE_SET public_rhi_d3d12_modules
-        TYPE CXX_MODULES
-        BASE_DIRS include
-        FILES
-            "include/suffer/rhi/d3d12/D3D12.cppm"
+        "include/suffer/rhi/d3d12/D3D12.h"
     PRIVATE
-        FILE_SET private_rhi_d3d12_modules
-        TYPE CXX_MODULES
-        BASE_DIRS src
-        FILES
-            "src/Constants.cppm"
-            "src/Utils.cppm"
-    PRIVATE
+        "src/Constants.h"
+        "src/Utils.h"
         "src/D3D12RenderDevice.cpp"
         "src/D3D12ShaderCompiler.cpp"
 )

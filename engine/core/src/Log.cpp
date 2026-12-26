@@ -1,9 +1,20 @@
-module;
+#include <suffer/core/Log.h>
 
-#include "suffer/core/CoreMacros.h"
+#include <algorithm>
+#include <cstddef>
+#include <ctime>
+#include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include <suffer/core/Core.h>
 
 #include <spdlog/spdlog.h>
-
 #include <spdlog/pattern_formatter.h>
 #include <spdlog/sinks/callback_sink.h>
 #include <spdlog/sinks/rotating_file_sink.h>
@@ -12,12 +23,6 @@ module;
 #ifdef SUFFER_PLATFORM_WINDOWS
 #include <spdlog/sinks/msvc_sink.h>
 #endif
-
-module suffer.core.log;
-
-import std;
-
-import suffer.core;
 
 namespace suffer::core {
 
@@ -200,7 +205,7 @@ core::Ref<spdlog::logger> getOrCreateLogger(const LogCategory& category)
     return logger;
 }
 
-}
+} // namespace
 
 void Log::init(const LogConfig& config)
 {
@@ -276,4 +281,4 @@ void Log::write(const LogCategory& category, LogLevel level, std::string_view me
     logger->log(toSpdlogLevel(level), message);
 }
 
-}
+} // namespace suffer::core

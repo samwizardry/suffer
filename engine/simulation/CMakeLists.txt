@@ -4,22 +4,13 @@ add_library(suffer-simulation STATIC)
 
 target_sources(suffer-simulation
     PUBLIC
-        FILE_SET public_simulation_modules
-        TYPE CXX_MODULES
-        BASE_DIRS include
-        FILES
-            "include/suffer/simulation/Components.cppm"
-            "include/suffer/simulation/ISimulation.cppm"
-            "include/suffer/simulation/ServerHost.cppm"
-            "include/suffer/simulation/Systems.cppm"
-            "include/suffer/simulation/World.cppm"
+        "include/suffer/simulation/Components.h"
+        "include/suffer/simulation/ISimulation.h"
+        "include/suffer/simulation/ServerHost.h"
+        "include/suffer/simulation/Systems.h"
+        "include/suffer/simulation/World.h"
     PRIVATE
-        FILE_SET private_simulation_modules
-        TYPE CXX_MODULES
-        BASE_DIRS src
-        FILES
-            "src/Constants.cppm"
-    PRIVATE
+        "src/Constants.h"
         "src/ServerHost.cpp"
         "src/Systems.cpp"
         "src/World.cpp"

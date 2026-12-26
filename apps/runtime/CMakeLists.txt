@@ -2,12 +2,7 @@ add_executable(runtime)
 
 target_sources(runtime
     PRIVATE
-        FILE_SET private_runtime_modules
-        TYPE CXX_MODULES
-        BASE_DIRS src
-        FILES
-            "src/Constants.cppm"
-    PRIVATE
+        "src/Constants.h"
         "src/Runtime.cpp"
 )
 

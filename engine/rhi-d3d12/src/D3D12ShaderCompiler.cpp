@@ -1,21 +1,24 @@
-module;
+#include <suffer/rhi/d3d12/D3D12.h>
+
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <filesystem>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 #include <windows.h>
 #include <wrl/client.h>
 #include <directx-dxc/dxcapi.h>
-#include <suffer/core/LogMacros.h>
 
-module suffer.rhi.d3d12;
+#include <suffer/core/Core.h>
+#include <suffer/core/Log.h>
+#include <suffer/rhi/RHI.h>
 
-import std;
-
-import suffer.core;
-import suffer.core.log;
-
-import suffer.rhi;
-
-import suffer.rhi.d3d12.constants;
-import suffer.rhi.d3d12.utils;
+#include "Constants.h"
+#include "Utils.h"
 
 namespace suffer::rhi::d3d12 {
 
