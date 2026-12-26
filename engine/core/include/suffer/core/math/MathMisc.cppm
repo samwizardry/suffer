@@ -8,6 +8,7 @@ import std;
 
 import :types;
 
+//NOLINTBEGIN(readability-identifier-naming)
 export namespace suffer::math {
 
 //-------------------------------------------------------------------------------------
@@ -692,3 +693,4 @@ inline float scalarACosEst(float Value) noexcept
 }
 
 }
+//NOLINTEND(readability-identifier-naming)

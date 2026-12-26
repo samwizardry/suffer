@@ -5,7 +5,7 @@ Checks:
   - 'cert-*' # Правила безопасности SEI CERT C++ (UB, небезопасные касты/инициализация)
   - 'concurrency-*' # Ошибки многопоточности (потоконебезопасные функции стандартной библиотеки)
   - 'cppcoreguidelines-*' # C++ Core Guidelines (Rule of Five, std::forward, безопасность типов)
-  - 'modernize-*' # Идиомы современного C++20 (nullptr, override, using, std::array)
+  - 'modernize-*' # Идиомы современного C++23 (nullptr, override, using, std::array)
   - 'performance-*' # Лишние копии, пропущенный std::move, неоптимальная работа с памятью
   - 'portability-*' # Проблемы переносимости между Windows (MSVC) и Linux (GCC/Clang)
   - 'misc-*' # Разное полезное (неиспользуемые параметры, const-корректность, include-cleaner)
@@ -25,6 +25,8 @@ Checks:
   - '-cppcoreguidelines-pro-bounds-array-to-pointer-decay' # Разрешить передачу строковых литералов и C-массивов в Win32/DX/assert без gsl::span
   - '-readability-redundant-access-specifiers' # Разрешить дублировать модификаторы доступа (public ,private, protected)
   - '-misc-confusable-identifiers' # Отключить проверку визуально похожих Unicode-идентификаторов
+  - '-misc-include-cleaner' # Ложные срабатывания с import std; и #include в GMF C++23 модулей
+  - '-misc-use-internal-linkage' # Неэкспортируемые сущности в именованных модулях уже имеют module linkage
 
 WarningsAsErrors: '' # Предупреждения не валят сборку (для CI можно поставить '*')
 HeaderFilterRegex: '(engine|apps|games)[\\/]' # Проверять только заголовки в engine/ и apps/, игнорируя внешние
@@ -59,8 +61,3 @@ CheckOptions:
   misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
   cppcoreguidelines-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
   cppcoreguidelines-avoid-do-while.IgnoreMacros: true # Разрешить идиому do { ... } while (false) внутри макросов
-
-  misc-include-cleaner.UnusedIncludes: true
-  misc-include-cleaner.MissingIncludes: true
-  misc-include-cleaner.DeduplicateFindings: true
-  misc-include-cleaner.IgnoreHeaders: 'SDL3[/\\].*;spdlog[/\\].*;fmt[/\\].*;nvrhi[/\\].*;imgui.*\.h;directx[/\\].*;directxmath[/\\].*;DirectXMath.*\.h;d3d12.*\.h;dxgi.*\.h;dxcapi\.h;wrl[/\\].*;Windows Kits[/\\].*;entt[/\\].*;'
