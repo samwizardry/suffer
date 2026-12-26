@@ -22,6 +22,7 @@ target_sources(suffer-simulation
     PRIVATE
         "src/ServerHost.cpp"
         "src/Systems.cpp"
+        "src/World.cpp"
 )
 
 suffer_configure_module(suffer-simulation
@@ -30,5 +31,3 @@ suffer_configure_module(suffer-simulation
         suffer::core
         EnTT::EnTT
 )
-
-set_property(TARGET suffer-simulation PROPERTY CXX_MODULE_STD ON)

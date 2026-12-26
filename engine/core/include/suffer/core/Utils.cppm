@@ -19,7 +19,7 @@ export namespace suffer::core {
     }
 
     std::vector<std::byte> bytes{};
-    bytes.resize(static_cast<size_t>(size));
+    bytes.resize(static_cast<std::size_t>(size));
 
     fs.seekg(0);
     if (!fs.read(reinterpret_cast<char*>(bytes.data()), size)) //NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)

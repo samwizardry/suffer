@@ -4,7 +4,7 @@ module;
 #include <DirectXMath.h>
 #include <suffer/core/LogMacros.h>
 
-module suffer.renderer.renderer2D;
+module suffer.renderer.renderer2d;
 
 import std;
 
@@ -46,7 +46,7 @@ Renderer2D::~Renderer2D()
 }
 
 core::Scope<Renderer2D> Renderer2D::create(nvrhi::IDevice& device,
-    ShaderFactory& shaderFactory, uint32_t width, uint32_t height, nvrhi::Format colorFormat)
+    ShaderFactory& shaderFactory, std::uint32_t width, std::uint32_t height, nvrhi::Format colorFormat)
 {
     core::Scope<Renderer2D> renderer2D{ new Renderer2D{ device } };
     if (!renderer2D->init(shaderFactory, width, height, colorFormat))
@@ -56,7 +56,7 @@ core::Scope<Renderer2D> Renderer2D::create(nvrhi::IDevice& device,
     return renderer2D;
 }
 
-bool Renderer2D::init(ShaderFactory& shaderFactory, uint32_t width, uint32_t height, nvrhi::Format colorFormat)
+bool Renderer2D::init(ShaderFactory& shaderFactory, std::uint32_t width, std::uint32_t height, nvrhi::Format colorFormat)
 {
     m_commandList = m_device->createCommandList();
     if (!m_commandList)
@@ -88,7 +88,7 @@ bool Renderer2D::init(ShaderFactory& shaderFactory, uint32_t width, uint32_t hei
         .setElementStride(sizeof(Vertex))
     );
 
-    m_il = m_device->createInputLayout(ilDesc.data(), static_cast<uint32_t>(ilDesc.size()), nullptr);
+    m_il = m_device->createInputLayout(ilDesc.data(), static_cast<std::uint32_t>(ilDesc.size()), nullptr);
     if (!m_il)
     {
         SUFFER_LOG_ERROR(Renderer2DLogCategory, "Input layout creation failed.");
@@ -221,13 +221,13 @@ bool Renderer2D::init(ShaderFactory& shaderFactory, uint32_t width, uint32_t hei
     m_vbBinding = nvrhi::VertexBufferBinding{}.setBuffer(m_vb);
 
     // Create index buffer
-    constexpr std::array<uint16_t, 6> indexData{
+    constexpr std::array<std::uint16_t, 6> indexData{
         0, 3, 2,
         0, 2, 1
     };
 
     const nvrhi::BufferDesc ibDesc{ nvrhi::BufferDesc{}
-        .setByteSize(sizeof(uint16_t) * indexData.size())
+        .setByteSize(sizeof(std::uint16_t) * indexData.size())
         .setIsIndexBuffer(true)
         .enableAutomaticStateTracking(nvrhi::ResourceStates::IndexBuffer)
         .setDebugName("Index Buffer")
@@ -245,13 +245,13 @@ bool Renderer2D::init(ShaderFactory& shaderFactory, uint32_t width, uint32_t hei
         .setFormat(nvrhi::Format::R16_UINT);
 
     m_drawArguments = {
-        nvrhi::DrawArguments{}.setVertexCount(static_cast<uint32_t>(indexData.size()))
+        nvrhi::DrawArguments{}.setVertexCount(static_cast<std::uint32_t>(indexData.size()))
     };
 
     // Fill in resources
     m_commandList->open();
     m_commandList->writeBuffer(m_vb, vertexData.data(), sizeof(Vertex) * vertexData.size());
-    m_commandList->writeBuffer(m_ib, indexData.data(), sizeof(uint16_t) * indexData.size());
+    m_commandList->writeBuffer(m_ib, indexData.data(), sizeof(std::uint16_t) * indexData.size());
     m_commandList->close();
 
     m_device->executeCommandList(m_commandList);
@@ -259,7 +259,7 @@ bool Renderer2D::init(ShaderFactory& shaderFactory, uint32_t width, uint32_t hei
     return true;
 }
 
-bool Renderer2D::createRenderTargets(uint32_t width, uint32_t height, nvrhi::Format colorFormat)
+bool Renderer2D::createRenderTargets(std::uint32_t width, std::uint32_t height, nvrhi::Format colorFormat)
 {
     if (width == 0 || height == 0)
     {

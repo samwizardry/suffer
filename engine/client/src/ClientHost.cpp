@@ -1,7 +1,6 @@
 module;
 
 #include <suffer/core/LogMacros.h>
-#include <entt/entt.hpp>
 
 module suffer.client.clienthost;
 
@@ -16,7 +15,6 @@ import suffer.mathmatrix;
 import suffer.simulation.world;
 import suffer.simulation.components;
 import suffer.simulation.systems;
-import suffer.simulation.world;
 
 import suffer.platform;
 import suffer.platform.window;
@@ -24,7 +22,7 @@ import suffer.platform.window;
 import suffer.rhi;
 
 import suffer.renderer.renderview;
-import suffer.renderer.renderer2D;
+import suffer.renderer.renderer2d;
 import suffer.renderer.shaderfactory;
 
 import suffer.client.clientcontext;
@@ -48,6 +46,7 @@ ClientHost::ClientHost(const ClientHostDesc& desc,
     , m_renderDevice{ &renderDevice }
     , m_shaderCompiler{ &shaderCompiler }
     , m_app{ &app }
+    , m_events{ eventBus }
 {
 }
 

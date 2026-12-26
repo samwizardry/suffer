@@ -3,7 +3,7 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <DirectXMath.h>
 
-export module suffer.renderer.renderer2D;
+export module suffer.renderer.renderer2d;
 
 import std;
 
@@ -66,7 +66,7 @@ private:
 public:
     [[nodiscard]] static core::Scope<Renderer2D> create(nvrhi::IDevice& device,
         ShaderFactory& shaderFactory,
-        uint32_t width, uint32_t height, nvrhi::Format colorFormat);
+        std::uint32_t width, std::uint32_t height, nvrhi::Format colorFormat);
 
     ~Renderer2D();
 
@@ -75,7 +75,7 @@ public:
     Renderer2D(Renderer2D&&) = delete;
     Renderer2D& operator=(Renderer2D&&) = delete;
 
-    [[nodiscard]] bool createRenderTargets(uint32_t width, uint32_t height, nvrhi::Format colorFormat);
+    [[nodiscard]] bool createRenderTargets(std::uint32_t width, std::uint32_t height, nvrhi::Format colorFormat);
 
     void beginScene(const RenderView& view);
     void endScene(nvrhi::ITexture* backBuffer);
@@ -86,7 +86,7 @@ private:
     explicit Renderer2D(nvrhi::IDevice& device);
 
     [[nodiscard]] bool init(ShaderFactory& shaderFactory,
-        uint32_t width, uint32_t height, nvrhi::Format colorFormat);
+        std::uint32_t width, std::uint32_t height, nvrhi::Format colorFormat);
 };
 
 }

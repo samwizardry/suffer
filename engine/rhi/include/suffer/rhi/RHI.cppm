@@ -45,13 +45,13 @@ struct RenderDeviceDesc
 
 struct AdapterInfo
 {
-    using UUID = std::array<uint8_t, 16>;
-    using LUID = std::array<uint8_t, 8>;
+    using UUID = std::array<std::uint8_t, 16>;
+    using LUID = std::array<std::uint8_t, 8>;
 
     std::string name;
     std::uint32_t vendorId = 0;
     std::uint32_t deviceId = 0;
-    uint64_t dedicatedVideoMemory = 0;
+    std::uint64_t dedicatedVideoMemory = 0;
 
     std::optional<UUID> uuid;
     std::optional<LUID> luid;

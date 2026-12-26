@@ -89,7 +89,7 @@ export namespace suffer::rhi::d3d12 {
         return false;
     }
 
-    dest.resize(static_cast<size_t>(sizeInChars));
+    dest.resize(static_cast<std::size_t>(sizeInChars));
     const int written = MultiByteToWideChar(
         CP_UTF8,                        // CodePage
         MB_ERR_INVALID_CHARS,           // dwFlags

@@ -54,11 +54,11 @@ void Game::onUpdate(suffer::client::ClientContext& context, float deltaTime)
     m_cameraController->update(context, deltaTime);
 }
 
-void Game::onFixedUpdate(suffer::client::ClientContext& context)
+void Game::onFixedUpdate([[maybe_unused]] suffer::client::ClientContext& context)
 {
 }
 
-void Game::onShutdown(suffer::client::ClientContext& context)
+void Game::onShutdown([[maybe_unused]] suffer::client::ClientContext& context)
 {
     SUFFER_LOG_INFO(BombermanLogCategory, "Shutting down Bomberman...");
 

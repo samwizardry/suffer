@@ -23,6 +23,11 @@ endif()
 
 project(suffer VERSION 0.1.0 LANGUAGES C CXX)
 
+if(MSVC)
+    string(APPEND CMAKE_C_FLAGS " /utf-8")
+    string(APPEND CMAKE_CXX_FLAGS " /utf-8")
+endif()
+
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")

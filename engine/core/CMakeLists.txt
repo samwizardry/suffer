@@ -45,5 +45,3 @@ target_compile_definitions(suffer-core PUBLIC
     $<$<CONFIG:RelWithDebInfo>:SUFFER_CONFIG_DEVELOPMENT=1>
     $<$<CONFIG:Release,MinSizeRel>:SUFFER_CONFIG_SHIPPING=1>
 )
-
-set_property(TARGET suffer-core PROPERTY CXX_MODULE_STD ON)

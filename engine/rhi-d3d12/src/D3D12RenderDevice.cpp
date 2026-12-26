@@ -24,7 +24,6 @@ import suffer.platform.window;
 
 import suffer.rhi;
 
-import suffer.rhi.d3d12;
 import suffer.rhi.d3d12.constants;
 import suffer.rhi.d3d12.utils;
 
@@ -47,7 +46,7 @@ private:
 
     // Swap Chain
     nvrhi::RefCountPtr<IDXGISwapChain3> m_swapChain{ nullptr };
-    uint32_t m_windowId{ 0 };
+    std::uint32_t m_windowId{ 0 };
     HWND m_hwnd{ nullptr };
     DXGI_SWAP_CHAIN_DESC1 m_swapChainDesc{};
     DXGI_SWAP_CHAIN_FULLSCREEN_DESC m_fullScreenDesc{};
@@ -73,8 +72,8 @@ private:
     UINT64 m_frameCount{ 1 };
 
     bool m_resizePending{ false };
-    uint32_t m_pendingWidth{ 0 };
-    uint32_t m_pendingHeight{ 0 };
+    std::uint32_t m_pendingWidth{ 0 };
+    std::uint32_t m_pendingHeight{ 0 };
     bool m_windowVisible{ true };
     bool m_minimized{ false };
 
@@ -560,8 +559,8 @@ bool D3D12RenderDevice::createRenderTargets()
         }
 
         nvrhi::TextureDesc textureDesc{};
-        textureDesc.width = static_cast<uint32_t>(m_swapChainDesc.Width);
-        textureDesc.height = static_cast<uint32_t>(m_swapChainDesc.Height);
+        textureDesc.width = static_cast<std::uint32_t>(m_swapChainDesc.Width);
+        textureDesc.height = static_cast<std::uint32_t>(m_swapChainDesc.Height);
         textureDesc.sampleCount = m_swapChainDesc.SampleDesc.Count;
         textureDesc.sampleQuality = m_swapChainDesc.SampleDesc.Quality;
         textureDesc.format = m_desc.swapChainFormat;

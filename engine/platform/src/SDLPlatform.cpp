@@ -135,8 +135,8 @@ void SDLPlatform::pollEvents()
             m_events.enqueue(
                 core::WindowResizeEvent{
                     .windowId = event.window.windowID,
-                    .width = static_cast<uint32_t>(event.window.data1),
-                    .height = static_cast<uint32_t>(event.window.data2)
+                    .width = static_cast<std::uint32_t>(event.window.data1),
+                    .height = static_cast<std::uint32_t>(event.window.data2)
                 });
             break;
 
@@ -214,7 +214,7 @@ void SDLPlatform::updateKeyboard()
     m_keyboard.prevKeys = m_keyboard.keys;
     int numkeys = 0;
     const bool* keys = SDL_GetKeyboardState(&numkeys);
-    const size_t count = std::min(static_cast<size_t>(numkeys), KeyboardState::ScancodeCount);
+    const std::size_t count = std::min(static_cast<std::size_t>(numkeys), KeyboardState::ScancodeCount);
     std::copy_n(keys, count, m_keyboard.keys.begin());
 }
 

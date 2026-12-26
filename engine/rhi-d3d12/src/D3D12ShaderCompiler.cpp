@@ -14,13 +14,10 @@ import suffer.core.log;
 
 import suffer.rhi;
 
-import suffer.rhi.d3d12;
 import suffer.rhi.d3d12.constants;
 import suffer.rhi.d3d12.utils;
 
 namespace suffer::rhi::d3d12 {
-
-using std::uint32_t;
 
 class D3D12ShaderCompiler final : public IShaderCompiler
 {
@@ -77,7 +74,7 @@ bool D3D12ShaderCompiler::init()
     if (FAILED(hr))
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "Cannot create IDxcUtils. DxcCreateInstance failed with error code: {:#010x}",
-            static_cast<uint32_t>(hr));
+            static_cast<std::uint32_t>(hr));
         return false;
     }
 
@@ -85,7 +82,7 @@ bool D3D12ShaderCompiler::init()
     if (FAILED(hr))
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "Cannot create IDxcCompiler3. DxcCreateInstance failed with error code: {:#010x}",
-            static_cast<uint32_t>(hr));
+            static_cast<std::uint32_t>(hr));
         return false;
     }
 
@@ -93,7 +90,7 @@ bool D3D12ShaderCompiler::init()
     if (FAILED(hr))
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "Cannot create IDxcIncludeHandler. CreateDefaultIncludeHandler failed with error code: {:#010x}",
-            static_cast<uint32_t>(hr));
+            static_cast<std::uint32_t>(hr));
         return false;
     }
 
@@ -154,14 +151,14 @@ bool D3D12ShaderCompiler::compileShader(
     HRESULT hr = E_FAIL;
 
     // Получение текста исходника
-    uint32_t codePage = CP_UTF8;
+    std::uint32_t codePage = CP_UTF8;
     Microsoft::WRL::ComPtr<IDxcBlobEncoding> sourceBlob = nullptr;
 
     hr = m_utils->LoadFile(path.c_str(), &codePage, &sourceBlob);
     if (FAILED(hr))
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "LoadFile failed with error code: {:#010x}",
-            static_cast<uint32_t>(hr));
+            static_cast<std::uint32_t>(hr));
         return false;
     }
 
@@ -172,7 +169,7 @@ bool D3D12ShaderCompiler::compileShader(
     if (FAILED(hr))
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "GetEncoding failed with error code: {:#010x}",
-            static_cast<uint32_t>(hr));
+            static_cast<std::uint32_t>(hr));
         return false;
     }
 
@@ -217,7 +214,7 @@ bool D3D12ShaderCompiler::compileShader(
     if (FAILED(hr) || !result)
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "Compile failed with error code: {:#010x}",
-            static_cast<uint32_t>(hr));
+            static_cast<std::uint32_t>(hr));
         return false;
     }
 
@@ -243,8 +240,8 @@ bool D3D12ShaderCompiler::compileShader(
     if (failed)
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "Shader compilation failed. GetStatus={:#010x}, status={:#010x}",
-            static_cast<uint32_t>(hr),
-            static_cast<uint32_t>(compileStatus));
+            static_cast<std::uint32_t>(hr),
+            static_cast<std::uint32_t>(compileStatus));
         return false;
     }
 
@@ -260,7 +257,7 @@ bool D3D12ShaderCompiler::compileShader(
     else
     {
         SUFFER_LOG_ERROR(D3D12LogCategory, "GetOutput for DXC_OUT_OBJECT failed with error code: {:#010x}",
-            static_cast<uint32_t>(hr));
+            static_cast<std::uint32_t>(hr));
         return false;
     }
 
@@ -286,7 +283,7 @@ bool D3D12ShaderCompiler::compileShader(
         else
         {
             SUFFER_LOG_WARN(D3D12LogCategory, "GetOutput for DXC_OUT_PDB failed with error code: {:#010x}",
-                static_cast<uint32_t>(hr));
+                static_cast<std::uint32_t>(hr));
         }
     }
 
@@ -306,7 +303,7 @@ bool D3D12ShaderCompiler::compileShader(
         else
         {
             SUFFER_LOG_WARN(D3D12LogCategory, "GetOutput for DXC_OUT_SHADER_HASH failed with error code: {:#010x}",
-                static_cast<uint32_t>(hr));
+                static_cast<std::uint32_t>(hr));
         }
     }
 

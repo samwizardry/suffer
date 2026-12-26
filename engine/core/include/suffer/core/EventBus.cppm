@@ -102,8 +102,8 @@ private:
     struct QueuedEventHeader
     {
         EventTypeId eventTypeId;
-        uint32_t payloadOffset;
-        uint32_t nextOffset;
+        std::uint32_t payloadOffset;
+        std::uint32_t nextOffset;
     };
 
     class TriggerGuard
@@ -199,11 +199,11 @@ public:
     template<QueueableEvent TEvent>
     void enqueue(const TEvent& event)
     {
-        const size_t headerOffset = m_writeQueue.size();
+        const std::size_t headerOffset = m_writeQueue.size();
         QueuedEventHeader header{};
         header.eventTypeId = EventTypeIndex::id<TEvent>();
-        header.payloadOffset = static_cast<uint32_t>(alignUp(headerOffset + sizeof(QueuedEventHeader), alignof(TEvent)));
-        header.nextOffset = static_cast<uint32_t>(alignUp(header.payloadOffset + sizeof(TEvent), alignof(QueuedEventHeader)));
+        header.payloadOffset = static_cast<std::uint32_t>(alignUp(headerOffset + sizeof(QueuedEventHeader), alignof(TEvent)));
+        header.nextOffset = static_cast<std::uint32_t>(alignUp(header.payloadOffset + sizeof(TEvent), alignof(QueuedEventHeader)));
 
         m_writeQueue.resize(header.nextOffset);
         std::memcpy(&m_writeQueue[headerOffset], &header, sizeof(QueuedEventHeader));
@@ -226,7 +226,7 @@ public:
         const DispatchGuard guard{ *this };
         std::swap(m_writeQueue, m_readQueue);
 
-        size_t nextOffset = 0;
+        std::size_t nextOffset = 0;
         while (nextOffset < m_readQueue.size())
         {
             QueuedEventHeader header{};

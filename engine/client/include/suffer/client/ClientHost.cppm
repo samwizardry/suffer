@@ -1,7 +1,3 @@
-module;
-
-#include <entt/entt.hpp>
-
 export module suffer.client.clienthost;
 
 import std;
@@ -13,9 +9,11 @@ export import suffer.core.events;
 export import suffer.platform;
 export import suffer.platform.window;
 
+export import suffer.simulation.world;
+
 export import suffer.rhi;
 export import suffer.renderer.shaderfactory;
-export import suffer.renderer.renderer2D;
+export import suffer.renderer.renderer2d;
 
 export import suffer.client.application;
 
@@ -45,7 +43,7 @@ private:
 
     // Fields
     simulation::World m_world{};
-    core::EventScope m_events{ *m_eventBus };
+    core::EventScope m_events;
 
     float m_aspectRatio{ 16.0f / 9.0f };
     bool m_warnedNoPrimaryCamera{ false };

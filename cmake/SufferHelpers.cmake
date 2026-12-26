@@ -3,12 +3,13 @@ function(suffer_apply_common_settings target_name)
     set_target_properties(${target_name} PROPERTIES
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS OFF
+        CXX_MODULE_STD ON
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
     )
 
     if(MSVC)
-        target_compile_options(${target_name} PRIVATE /W4 /permissive- /utf-8)
+        target_compile_options(${target_name} PRIVATE /W4 /permissive-)
     else()
         target_compile_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic)
     endif()
@@ -80,31 +81,15 @@ function(suffer_configure_app target_name)
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
                 "$<TARGET_PROPERTY:Microsoft::DirectX12-Core,IMPORTED_LOCATION_RELEASE>"
                 "$<TARGET_FILE_DIR:${target_name}>/D3D12/"
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "$<TARGET_PROPERTY:Microsoft::DirectX12-Layers,IMPORTED_LOCATION_DEBUG>"
-                "$<TARGET_FILE_DIR:${target_name}>/D3D12/"
+            COMMAND "$<$<CONFIG:Debug,RelWithDebInfo>:${CMAKE_COMMAND};-E;copy_if_different;$<TARGET_PROPERTY:Microsoft::DirectX12-Layers,IMPORTED_LOCATION_DEBUG>;$<TARGET_FILE_DIR:${target_name}>/D3D12/>"
+            COMMAND_EXPAND_LISTS
         )
     endif()
 endfunction()
 
 function(suffer_configure_test target_name)
     cmake_parse_arguments(ARG "" "" "DEPS" ${ARGN})
-    target_compile_features(${target_name} PUBLIC cxx_std_23)
-    set_target_properties(${target_name} PROPERTIES
-        CXX_STANDARD_REQUIRED ON
-        CXX_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(${target_name} PRIVATE /W4 /permissive- /utf-8)
-    else()
-        target_compile_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-    if(WIN32)
-        target_compile_definitions(${target_name} PRIVATE
-            WIN32_LEAN_AND_MEAN
-            NOMINMAX
-        )
-    endif()
+    suffer_apply_common_settings(${target_name})
     target_link_libraries(${target_name} PRIVATE
         Catch2::Catch2WithMain
         ${ARG_DEPS}

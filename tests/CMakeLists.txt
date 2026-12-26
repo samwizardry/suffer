@@ -7,8 +7,6 @@ if(NOT test_sources)
     return()
 endif()
 
-# DELETE ABOSE
-
 find_package(Catch2 3 CONFIG REQUIRED)
 include(Catch)
 

@@ -36,7 +36,7 @@ template <BitmaskEnum T>
     return (static_cast<U>(value) & static_cast<U>(flag)) == static_cast<U>(flag);
 }
 
-[[nodiscard]] constexpr size_t alignUp(size_t offset, size_t alignment) noexcept
+[[nodiscard]] constexpr std::size_t alignUp(std::size_t offset, std::size_t alignment) noexcept
 {
     return (offset + alignment - 1) & ~(alignment - 1);
 }

@@ -1,5 +1,3 @@
-module;
-
 export module suffer.core.events;
 
 import std;

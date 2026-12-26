@@ -142,8 +142,8 @@ void initUnlocked(const LogConfig& config)
 
     if (!config.logFilePath.empty())
     {
-        constexpr auto maxFileSize = static_cast<size_t>(5 * 1024 * 1024); // 5 MB
-        constexpr size_t maxFiles = 3;
+        constexpr auto maxFileSize = static_cast<std::size_t>(5 * 1024 * 1024); // 5 MB
+        constexpr std::size_t maxFiles = 3;
         auto fileSink = core::createRef<spdlog::sinks::rotating_file_sink_mt>(
             std::string{ config.logFilePath }, maxFileSize, maxFiles);
         fileSink->set_formatter(makeFormatter("[%Y-%m-%d %H:%M:%S.%e] [%n] [%*] %v"));

@@ -29,5 +29,3 @@ suffer_configure_module(suffer-platform
     PRIVATE_DEPS
         SDL3::SDL3
 )
-
-set_property(TARGET suffer-platform PROPERTY CXX_MODULE_STD ON)

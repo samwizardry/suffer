@@ -20,14 +20,9 @@ struct ShaderDefinition
     bool operator==(const ShaderDefinition& other) const = default;
 };
 
-}
-
-namespace std {
-
-template <>
-struct hash<suffer::renderer::detail::ShaderDefinition>
+struct ShaderDefinitionHash
 {
-    size_t operator()(const suffer::renderer::detail::ShaderDefinition& sd) const noexcept
+    std::size_t operator()(const ShaderDefinition& sd) const noexcept
     {
         return suffer::core::hashValues(sd.name, sd.entryPoint, sd.shaderType);
     }
@@ -45,7 +40,7 @@ private:
     std::filesystem::path m_basePath;
     bool m_debug{ false };
 
-    std::unordered_map<detail::ShaderDefinition, nvrhi::ShaderHandle> m_shaders;
+    std::unordered_map<detail::ShaderDefinition, nvrhi::ShaderHandle, detail::ShaderDefinitionHash> m_shaders;
 
 public:
     [[nodiscard]] static core::Scope<ShaderFactory> create(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath, bool debug);

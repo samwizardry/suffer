@@ -7,7 +7,7 @@
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define SUFFER_D3D12_AGILITY_EXPORTS                                                                 \
     extern "C" {                                                                                     \
-        __declspec(dllexport) extern const std::uint32_t D3D12SDKVersion = SUFFER_D3D12_SDK_VERSION; \
+        __declspec(dllexport) extern const unsigned int D3D12SDKVersion = SUFFER_D3D12_SDK_VERSION; \
         __declspec(dllexport) extern const char* const D3D12SDKPath = ".\\D3D12\\";                  \
     }                                                                                                \
     static_assert(true)

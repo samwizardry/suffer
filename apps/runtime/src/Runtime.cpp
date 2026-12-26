@@ -1,7 +1,6 @@
 #include <suffer/core/CoreMacros.h>
 #include <suffer/core/LogMacros.h>
 #include <suffer/rhi/d3d12/D3D12Macros.h>
-#include <entt/entt.hpp>
 
 import std;
 
@@ -143,7 +142,7 @@ int main() // NOLINT(bugprone-exception-escape)
     }
 
     suffer::client::ClientHostDesc hostDesc{};
-    hostDesc.shaderDirectory = "K:/source/suffer/shaders";
+    hostDesc.shaderDirectory = "K:/samwizardry/suffer/shaders";
     hostDesc.enableShaderDebug = SUFFER_ENABLE_SHADER_DEBUG;
 
     suffer::core::Scope<suffer::client::ClientHost> host = suffer::core::createScope<suffer::client::ClientHost>(

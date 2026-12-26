@@ -1,5 +1,7 @@
 #pragma once
 
+#include "suffer/core/CoreMacros.h"
+
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 
 #if SUFFER_ENABLE_ASSERTS

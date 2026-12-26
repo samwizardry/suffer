@@ -1,5 +1,7 @@
 #pragma once
 
+#include "suffer/core/CoreMacros.h"
+
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define SUFFER_LOG_LEVEL_VERBOSE  0
 #define SUFFER_LOG_LEVEL_DEBUG    1
@@ -16,6 +18,8 @@
 #define SUFFER_LOG_ACTIVE_LEVEL SUFFER_LOG_LEVEL_INFO
 #elif defined(SUFFER_CONFIG_SHIPPING)
 #define SUFFER_LOG_ACTIVE_LEVEL SUFFER_LOG_LEVEL_INFO
+#else
+#error "Unknown build configuration!"
 #endif
 #endif
 
