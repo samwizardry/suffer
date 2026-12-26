@@ -2,7 +2,7 @@ module;
 
 #include <entt/entt.hpp>
 
-export module games.bomberman.cameracontroller;
+module games.bomberman.game:cameracontroller;
 
 import std;
 
@@ -15,7 +15,7 @@ import suffer.platform.input;
 
 import suffer.client.clientcontext;
 
-export namespace games::bomberman {
+namespace games::bomberman {
 
 class CameraController
 {

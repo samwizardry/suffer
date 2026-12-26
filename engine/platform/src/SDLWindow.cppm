@@ -133,7 +133,7 @@ bool SDLWindow::init(const WindowDesc& desc)
 
 #ifdef SUFFER_PLATFORM_WINDOWS
     m_nativeWindowHandle = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
-#elif defined(SUFFER_PLATFORM_LINUX)
+#elifdef SUFFER_PLATFORM_LINUX
     m_nativeDisplayHandle = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
     m_nativeWindowHandle = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
     if (!m_nativeWindowHandle)

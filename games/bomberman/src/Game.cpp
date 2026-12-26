@@ -12,7 +12,7 @@ import suffer.simulation.components;
 import suffer.client.clientcontext;
 
 import games.bomberman.constants;
-import games.bomberman.cameracontroller;
+import :cameracontroller;
 
 namespace games::bomberman {
 

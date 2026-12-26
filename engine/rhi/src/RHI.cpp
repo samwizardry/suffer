@@ -1,5 +1,6 @@
 module;
 
+#include <nvrhi/nvrhi.h>
 #include <suffer/core/LogMacros.h>
 
 module suffer.rhi;

@@ -177,7 +177,7 @@ inline vec XM_CALLCONV quatSquadV(fvec Q0, fvec Q1, fvec Q2, gvec Q3, hvec T) no
 //------------------------------------------------------------------------------
 inline void XM_CALLCONV quatSquadSetup(vec* pA, vec* pB, vec* pC, fvec Q0, fvec Q1, fvec Q2, gvec Q3) noexcept
 {
-    return DirectX::XMQuaternionSquadSetup(pA, pB, pC, Q0, Q1, Q2, Q3);
+    DirectX::XMQuaternionSquadSetup(pA, pB, pC, Q0, Q1, Q2, Q3);
 }
 
 //------------------------------------------------------------------------------
@@ -247,7 +247,7 @@ inline vec XM_CALLCONV quatRotationMatrix(fmat M) noexcept
 //------------------------------------------------------------------------------
 inline void XM_CALLCONV quatToAxisAngle(vec* pAxis, float* pAngle, fvec Q) noexcept
 {
-    return DirectX::XMQuaternionToAxisAngle(pAxis, pAngle, Q);
+    DirectX::XMQuaternionToAxisAngle(pAxis, pAngle, Q);
 }
 
 /****************************************************************************
@@ -346,7 +346,7 @@ inline vec XM_CALLCONV planeIntersectLine(fvec P, fvec LinePoint1, fvec LinePoin
 //------------------------------------------------------------------------------
 inline void XM_CALLCONV planeIntersectPlane(vec* pLinePoint1, vec* pLinePoint2, fvec P1, fvec P2) noexcept
 {
-    return DirectX::XMPlaneIntersectPlane(pLinePoint1, pLinePoint2, P1, P2);
+    DirectX::XMPlaneIntersectPlane(pLinePoint1, pLinePoint2, P1, P2);
 }
 
 //------------------------------------------------------------------------------
@@ -654,14 +654,14 @@ inline float scalarCosEst(float Value) noexcept
 
 inline void scalarSinCos(float* pSin, float* pCos, float Value) noexcept
 {
-    return DirectX::XMScalarSinCos(pSin, pCos, Value);
+    DirectX::XMScalarSinCos(pSin, pCos, Value);
 }
 
 //------------------------------------------------------------------------------
 
 inline void scalarSinCosEst(float* pSin, float* pCos, float Value) noexcept
 {
-    return DirectX::XMScalarSinCosEst(pSin, pCos, Value);
+    DirectX::XMScalarSinCosEst(pSin, pCos, Value);
 }
 
 //------------------------------------------------------------------------------

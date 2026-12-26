@@ -1,35 +1,39 @@
 Checks:
   - '-*' # Сброс чеков по умолчанию
+
+  # Высокий сигнал: реальные баги, производительность, многопоточность, переносимость
   - 'clang-analyzer-*' # Глубокий анализ путей (nullptr, утечки, use-after-free, деление на 0)
   - 'bugprone-*' # Опасные паттерны (use-after-move, narrowing, ошибки в условиях)
-  - 'cert-*' # Правила безопасности SEI CERT C++ (UB, небезопасные касты/инициализация)
-  - 'concurrency-*' # Ошибки многопоточности (потоконебезопасные функции стандартной библиотеки)
-  - 'cppcoreguidelines-*' # C++ Core Guidelines (Rule of Five, std::forward, безопасность типов)
-  - 'modernize-*' # Идиомы современного C++23 (nullptr, override, using, std::array)
   - 'performance-*' # Лишние копии, пропущенный std::move, неоптимальная работа с памятью
+  - 'concurrency-*' # Ошибки многопоточности (потоконебезопасные функции стандартной библиотеки)
   - 'portability-*' # Проблемы переносимости между Windows (MSVC) и Linux (GCC/Clang)
-  - 'misc-*' # Разное полезное (неиспользуемые параметры, const-корректность, include-cleaner)
-  - 'readability-*' # Читаемость кода и правила именования
 
-  - '-modernize-use-trailing-return-type' # Не заставлять писать auto foo() -> int вместо int foo()
-  - '-cppcoreguidelines-owning-memory' # Не требовать gsl::owner<T*> (из Microsoft GSL) для new и C-API
-  - '-readability-identifier-length' # Разрешить короткие имена (x, y, z, i, hr, rd, pl)
-  - '-readability-uppercase-literal-suffix' # Разрешить нижний регистр суффиксов (1.0f, 0u вместо 1.0F, 0U)
-  - '-portability-avoid-pragma-once' # Разрешить #pragma once вместо #ifndef include guards
+  # Точечные проверки безопасности типов и ООП
+  - 'cppcoreguidelines-init-variables' # Неинициализированные локальные переменные
+  - 'cppcoreguidelines-slicing' # Срезка объектов при копировании по значению
+  - 'cppcoreguidelines-virtual-class-destructor' # Виртуальный/protected деструктор базового класса
+
+  # Точечные проверки читаемости и ловушек + нейминг проекта
+  - 'readability-identifier-naming' # Единый стиль именования проекта
+  - 'readability-suspicious-call-argument' # Перепутанные аргументы (напр. nearZ / farZ)
+  - 'readability-misleading-indentation' # Вводящие в заблуждение отступы
+  - 'readability-avoid-return-with-void-value' # return foo() внутри void-функции
+  - 'readability-delete-null-pointer' # Лишняя проверка if (p) перед delete p
+
+  # Точечные идиомы современного C++23 и чистота сигнатур
+  - 'modernize-use-override' # Явный override
+  - 'modernize-use-nullptr' # nullptr вместо NULL / 0
+  - 'modernize-use-nodiscard' # [[nodiscard]] там, где потерю результата легко не заметить
+  - 'modernize-pass-by-value' # Передача sink-параметров по значению + std::move
+  - 'misc-unused-parameters' # Неиспользуемые параметры
+  - 'misc-unused-using-decls' # Неиспользуемые using-объявления
+
+  # Минимальные исключения
   - '-bugprone-easily-swappable-parameters' # Разрешить соседние параметры одного типа (width, height; r, g, b, a)
-  - '-cppcoreguidelines-avoid-magic-numbers' # Не требовать констант для очевидных чисел (1280, 720, 180.0f)
-  - '-readability-magic-numbers' # Дублирующий алиас проверки магических чисел
-  - '-readability-implicit-bool-conversion' # Разрешить if (ptr) и if (!window) вместо if (ptr != nullptr)
-  - '-cppcoreguidelines-pro-bounds-avoid-unchecked-container-access' # Разрешить vec[i] вместо .at(i) (hot-path и noexcept; в Debug проверяет STL)
-  - '-cppcoreguidelines-pro-bounds-constant-array-index' # Разрешить arr[i] на std::array без std::get<> / gsl::at
-  - '-cppcoreguidelines-pro-bounds-array-to-pointer-decay' # Разрешить передачу строковых литералов и C-массивов в Win32/DX/assert без gsl::span
-  - '-readability-redundant-access-specifiers' # Разрешить дублировать модификаторы доступа (public ,private, protected)
-  - '-misc-confusable-identifiers' # Отключить проверку визуально похожих Unicode-идентификаторов
-  - '-misc-include-cleaner' # Ложные срабатывания с import std; и #include в GMF C++23 модулей
-  - '-misc-use-internal-linkage' # Неэкспортируемые сущности в именованных модулях уже имеют module linkage
+  - '-portability-avoid-pragma-once' # Разрешить #pragma once вместо #ifndef include guards
 
 WarningsAsErrors: '' # Предупреждения не валят сборку (для CI можно поставить '*')
-HeaderFilterRegex: '(engine|apps|games)[\\/]' # Проверять только заголовки в engine/ и apps/, игнорируя внешние
+HeaderFilterRegex: '(engine|apps|games)[\\/]' # Проверять только заголовки в engine/, apps/ и games/, игнорируя внешние
 
 CheckOptions:
   modernize-use-nodiscard.ReplacementString: '[[nodiscard]]'
@@ -57,7 +61,3 @@ CheckOptions:
   readability-identifier-naming.StaticVariablePrefix: 's_' # s_instance
   readability-identifier-naming.StaticVariableCase: camelBack # s_instance
   readability-identifier-naming.MacroDefinitionCase: UPPER_CASE # SUFFER_LOG_INFO
-
-  misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
-  cppcoreguidelines-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
-  cppcoreguidelines-avoid-do-while.IgnoreMacros: true # Разрешить идиому do { ... } while (false) внутри макросов

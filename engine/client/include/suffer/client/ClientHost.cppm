@@ -42,15 +42,14 @@ private:
     core::Scope<renderer::Renderer2D> m_renderer2D;
 
     // Fields
-    simulation::World m_world{};
+    simulation::World m_world;
     core::EventScope m_events;
 
     float m_aspectRatio{ 16.0f / 9.0f };
     bool m_warnedNoPrimaryCamera{ false };
 
-
 public:
-    ClientHost(const ClientHostDesc& desc,
+    ClientHost(ClientHostDesc desc,
         core::EventBus& eventBus,
         platform::IPlatform& platform,
         platform::IWindow& window,

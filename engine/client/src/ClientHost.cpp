@@ -32,14 +32,14 @@ import suffer.client.systems;
 
 namespace suffer::client {
 
-ClientHost::ClientHost(const ClientHostDesc& desc,
+ClientHost::ClientHost(ClientHostDesc desc,
     core::EventBus& eventBus,
     platform::IPlatform& platform,
     platform::IWindow& window,
     rhi::RenderDevice& renderDevice,
     rhi::IShaderCompiler& shaderCompiler,
     IApplication& app)
-    : m_desc{ desc }
+    : m_desc{ std::move(desc) }
     , m_eventBus{ &eventBus }
     , m_platform{ &platform }
     , m_window{ &window }

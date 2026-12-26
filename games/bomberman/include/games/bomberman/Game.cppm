@@ -7,9 +7,11 @@ import suffer.simulation.world;
 import suffer.client.clientcontext;
 import suffer.client.application;
 
-export namespace games::bomberman {
-
+namespace games::bomberman {
 class CameraController;
+}
+
+export namespace games::bomberman {
 
 class Game final : public suffer::client::IApplication
 {

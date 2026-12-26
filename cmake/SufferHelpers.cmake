@@ -3,7 +3,7 @@ function(suffer_apply_common_settings target_name)
     set_target_properties(${target_name} PROPERTIES
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS OFF
-        CXX_MODULE_STD ON
+        CXX_SCAN_FOR_MODULES ON
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
     )
