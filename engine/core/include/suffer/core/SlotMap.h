@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <limits>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -9,6 +10,7 @@
 
 namespace suffer::core {
 
+template<typename TTag>
 struct SlotHandle
 {
     static constexpr std::uint32_t IndexBits = 20;
@@ -16,6 +18,13 @@ struct SlotHandle
     static constexpr std::uint32_t MaxSlots = (1u << IndexBits) - 1u;
 
     static_assert(IndexBits + GenerationBits == sizeof(std::uint32_t) * 8);
+
+    struct Slot
+    {
+        std::uint32_t dataIndex : IndexBits{ 0 };
+        std::uint32_t generation : GenerationBits{ 0 };
+    };
+    static_assert(sizeof(Slot) == sizeof(std::uint32_t));
 
     std::uint32_t index : IndexBits{ 0 };
     std::uint32_t generation : GenerationBits{ 0 };
@@ -25,22 +34,55 @@ struct SlotHandle
     constexpr explicit operator bool() const noexcept { return isValid(); }
 };
 
-static_assert(sizeof(SlotHandle) == sizeof(std::uint32_t));
+static_assert(sizeof(SlotHandle<void>) == sizeof(std::uint32_t));
+
+template<typename TTag>
+struct SlotHandle64
+{
+    static constexpr std::uint32_t IndexBits = 32;
+    static constexpr std::uint32_t GenerationBits = 32;
+    static constexpr std::uint32_t MaxSlots = std::numeric_limits<std::uint32_t>::max();
+
+    struct Slot
+    {
+        std::uint32_t dataIndex{ 0 };
+        std::uint32_t generation{ 0 };
+    };
+    static_assert(sizeof(Slot) == sizeof(std::uint64_t));
+
+    std::uint32_t index{ 0 };
+    std::uint32_t generation{ 0 };
+
+    constexpr bool operator==(const SlotHandle64&) const noexcept = default;
+    [[nodiscard]] constexpr bool isValid() const noexcept { return generation > 0; }
+    constexpr explicit operator bool() const noexcept { return isValid(); }
+};
+
+static_assert(sizeof(SlotHandle64<void>) == sizeof(std::uint64_t));
+
+namespace detail {
 
 template<typename T>
+struct IsSlotHandle : std::false_type {};
+
+template<typename TTag>
+struct IsSlotHandle<SlotHandle<TTag>> : std::true_type {};
+
+template<typename TTag>
+struct IsSlotHandle<SlotHandle64<TTag>> : std::true_type {};
+
+} // namespace detail
+
+template<typename T>
+concept SlotHandleType = detail::IsSlotHandle<T>::value;
+
+template<SlotHandleType THandle, typename T>
 class SlotMap
 {
 private:
-    struct Slot
-    {
-        std::uint32_t dataIndex : SlotHandle::IndexBits{ 0 };
-        std::uint32_t generation : SlotHandle::GenerationBits{ 1 };
-    };
+    using Slot = typename THandle::Slot;
 
-    static_assert(sizeof(Slot) == sizeof(std::uint32_t));
-
-private:
-    static constexpr std::uint32_t InvalidIndex = SlotHandle::MaxSlots;
+    static constexpr std::uint32_t InvalidIndex = THandle::MaxSlots;
 
     std::vector<Slot> m_slots;
     std::uint32_t m_freeHead{ InvalidIndex };
@@ -70,7 +112,7 @@ public:
     [[nodiscard]] std::uint32_t count() const noexcept { return static_cast<std::uint32_t>(m_data.size()); }
     [[nodiscard]] bool empty() const noexcept { return m_data.empty(); }
 
-    [[nodiscard]] bool isValid(SlotHandle handle) const noexcept
+    [[nodiscard]] bool isValid(THandle handle) const noexcept
     {
         return handle.generation > 0
             && handle.index < m_slots.size()
@@ -78,7 +120,7 @@ public:
     }
 
     template<typename... Args>
-    [[nodiscard]] SlotHandle emplaceBack(Args&&... args)
+    [[nodiscard]] THandle emplaceBack(Args&&... args)
     {
         SUFFER_ASSERT(m_freeHead != InvalidIndex || m_slots.size() < InvalidIndex);
         const auto dataIndex = static_cast<std::uint32_t>(m_data.size());
@@ -95,37 +137,37 @@ public:
         else
         {
             slotIndex = static_cast<std::uint32_t>(m_slots.size());
-            m_slots.emplace_back(dataIndex, 1);
+            m_slots.push_back(Slot{ .dataIndex = dataIndex, .generation = 1u });
         }
 
-        m_erase.emplace_back(slotIndex);
+        m_erase.push_back(slotIndex);
 
-        return SlotHandle{ .index = slotIndex, .generation = m_slots[slotIndex].generation };
+        return THandle{ .index = slotIndex, .generation = m_slots[slotIndex].generation };
     }
 
-    [[nodiscard]] SlotHandle pushBack(const T& value)
+    [[nodiscard]] THandle pushBack(const T& value)
     {
         return emplaceBack(value);
     }
 
-    [[nodiscard]] SlotHandle pushBack(T&& value)
+    [[nodiscard]] THandle pushBack(T&& value)
     {
         return emplaceBack(std::move(value));
     }
 
-    [[nodiscard]] T& get(SlotHandle handle) noexcept
+    [[nodiscard]] T& get(THandle handle) noexcept
     {
         SUFFER_ASSERT(isValid(handle));
         return m_data[m_slots[handle.index].dataIndex];
     }
 
-    [[nodiscard]] const T& get(SlotHandle handle) const noexcept
+    [[nodiscard]] const T& get(THandle handle) const noexcept
     {
         SUFFER_ASSERT(isValid(handle));
         return m_data[m_slots[handle.index].dataIndex];
     }
 
-    [[nodiscard]] T* tryGet(SlotHandle handle) noexcept
+    [[nodiscard]] T* tryGet(THandle handle) noexcept
     {
         if (isValid(handle))
         {
@@ -135,7 +177,7 @@ public:
         return nullptr;
     }
 
-    [[nodiscard]] const T* tryGet(SlotHandle handle) const noexcept
+    [[nodiscard]] const T* tryGet(THandle handle) const noexcept
     {
         if (isValid(handle))
         {
@@ -154,7 +196,7 @@ public:
     [[nodiscard]] std::vector<T>::const_reverse_iterator rbegin() const noexcept { return m_data.rbegin(); }
     [[nodiscard]] std::vector<T>::const_reverse_iterator rend() const noexcept { return m_data.rend(); }
 
-    bool erase(SlotHandle handle) noexcept(std::is_nothrow_move_assignable_v<T>)
+    bool erase(THandle handle) noexcept(std::is_nothrow_move_assignable_v<T>)
     {
         if (!isValid(handle))
         {
@@ -164,7 +206,7 @@ public:
         Slot& slotToErase = m_slots[handle.index];
 
         const std::uint32_t dataIndex = slotToErase.dataIndex;
-        const auto lastDataIndex = static_cast<std::uint32_t>(m_data.size() - 1);
+        const auto lastDataIndex = static_cast<std::uint32_t>(m_data.size() - 1u);
 
         if (dataIndex != lastDataIndex)
         {
@@ -180,7 +222,7 @@ public:
         ++slotToErase.generation;
         if (slotToErase.generation == 0)
         {
-            slotToErase.generation = 1;
+            slotToErase.generation = 1u;
         }
 
         slotToErase.dataIndex = m_freeHead;
@@ -198,7 +240,7 @@ public:
             ++slot.generation;
             if (slot.generation == 0)
             {
-                slot.generation = 1;
+                slot.generation = 1u;
             }
 
             slot.dataIndex = m_freeHead;

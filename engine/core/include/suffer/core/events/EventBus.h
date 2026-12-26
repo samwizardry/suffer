@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -11,6 +12,10 @@
 
 #include <suffer/core/Assert.h>
 #include <suffer/core/Core.h>
+
+#if SUFFER_ENABLE_ASSERTS
+#include <thread>
+#endif
 
 namespace suffer::core {
 
@@ -31,7 +36,7 @@ concept QueueableEvent = std::is_trivially_copyable_v<std::remove_cvref_t<TEvent
 class EventTypeIndex
 {
 private:
-    static inline EventTypeId s_counter = 0;
+    static inline std::atomic<EventTypeId> s_counter{ 0 };
 
 public:
     EventTypeIndex() = delete;
@@ -44,7 +49,7 @@ public:
 private:
     template<typename TEvent>
     static EventTypeId idImpl() noexcept {
-        static const EventTypeId value = s_counter++;
+        static const EventTypeId value = s_counter.fetch_add(1, std::memory_order_relaxed);
         return value;
     }
 };
@@ -172,10 +177,16 @@ private:
 
     bool m_isQueueDispatching = false;
 
+#if SUFFER_ENABLE_ASSERTS
+    std::thread::id m_ownerThreadId{ std::this_thread::get_id() };
+#endif
+
 public:
     EventBus() = default;
     ~EventBus()
     {
+        assertOwnerThread();
+
         for (const auto& subs : m_subs)
         {
             SUFFER_ASSERT(subs.empty());
@@ -196,12 +207,16 @@ public:
     template<typename TEvent>
     void trigger(const TEvent& event)
     {
+        assertOwnerThread();
+
         triggerRaw(EventTypeIndex::id<TEvent>(), &event);
     }
 
     template<QueueableEvent TEvent>
     void enqueue(const TEvent& event)
     {
+        assertOwnerThread();
+
         const std::size_t headerOffset = m_writeQueue.size();
         QueuedEventHeader header{};
         header.eventTypeId = EventTypeIndex::id<TEvent>();
@@ -215,6 +230,8 @@ public:
 
     void dispatch()
     {
+        assertOwnerThread();
+
         if (m_isQueueDispatching)
         {
             SUFFER_ASSERT(false);
@@ -308,6 +325,8 @@ private:
     template<typename TEvent, typename TFunc>
     [[nodiscard]] SubscriptionHandle subscribeImpl(TFunc&& handler)
     {
+        assertOwnerThread();
+
         if constexpr (std::is_pointer_v<std::decay_t<TFunc>>)
         {
             SUFFER_ASSERT(handler != nullptr);
@@ -342,6 +361,8 @@ private:
 
     void unsubscribe(EventTypeId eventTypeId, SubscriptionId subId) noexcept
     {
+        assertOwnerThread();
+
         if (subId == 0)
         {
             return;
@@ -409,6 +430,14 @@ private:
 
             m_pendingSubs.clear();
         }
+    }
+
+    void assertOwnerThread() const noexcept
+    {
+#if SUFFER_ENABLE_ASSERTS
+        SUFFER_ASSERT(std::this_thread::get_id() == m_ownerThreadId,
+            "EventBus is single-threaded and must only be accessed from its owner thread.");
+#endif
     }
 };
 
