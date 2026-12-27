@@ -2,6 +2,7 @@
 #include "D3D12RenderDevice.h"
 
 // std
+#include <array>
 #include <algorithm>
 #include <cstdint>
 #include <string>
@@ -16,7 +17,6 @@
 #include <directx/d3d12.h>
 #include <directx/d3dx12.h>
 #include <dxgi1_6.h>
-#include <directx-dxc/dxcapi.h>
 #include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
 #include <suffer/core/events/EventBus.h>
@@ -101,19 +101,26 @@ D3D12RenderDevice::~D3D12RenderDevice()
     m_nvrhiDevice = nullptr;
     m_swapChain = nullptr;
 
-    for (HANDLE event : m_frameFenceEvents)
+    if (m_fenceEvent != nullptr)
     {
-        if (event != nullptr)
-        {
-            CloseHandle(event);
-        }
+        CloseHandle(m_fenceEvent);
+        m_fenceEvent = nullptr;
     }
-    m_frameFenceEvents.clear();
 
+    m_frameFenceValues.clear();
     m_frameFence = nullptr;
+
     m_copyQueue = nullptr;
     m_computeQueue = nullptr;
     m_graphicsQueue = nullptr;
+
+    if (m_infoQueue && m_infoQueueCallbackCookie != 0)
+    {
+        m_infoQueue->UnregisterMessageCallback(m_infoQueueCallbackCookie);
+        m_infoQueueCallbackCookie = 0;
+    }
+    m_infoQueue = nullptr;
+
     m_device = nullptr;
     m_dxgiAdapter = nullptr;
     m_dxgiFactory = nullptr;
@@ -153,16 +160,36 @@ bool D3D12RenderDevice::beginFrame()
         m_resizePending = false;
     }
 
-    auto bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
+    const UINT bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
+    const UINT64 targetFenceValue = m_frameFenceValues[bufferIndex];
 
-    WaitForSingleObject(m_frameFenceEvents[bufferIndex], INFINITE);
+    if (targetFenceValue != 0 && m_frameFence->GetCompletedValue() < targetFenceValue)
+    {
+        const HRESULT hr = m_frameFence->SetEventOnCompletion(targetFenceValue, m_fenceEvent);
+        if (FAILED(hr))
+        {
+            SUFFER_LOG_ERROR(D3D12LogCategory, "SetEventOnCompletion failed: {:#010x}", static_cast<std::uint32_t>(hr));
+            return false;
+        }
+
+        constexpr DWORD FenceTimeoutMs = 5000;
+        const DWORD waitResult = WaitForSingleObjectEx(m_fenceEvent, FenceTimeoutMs, FALSE);
+        if (waitResult != WAIT_OBJECT_0)
+        {
+            SUFFER_LOG_ERROR(D3D12LogCategory, "GPU fence wait timed out or failed with error code: {:#010x}",
+                static_cast<std::uint32_t>(waitResult));
+
+            logDeviceRemoved(m_device->GetDeviceRemovedReason());
+            return false;
+        }
+    }
 
     return true;
 }
 
 bool D3D12RenderDevice::endFrame()
 {
-    auto bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
+    const UINT bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
 
     UINT presentFlags = 0;
     if (!m_desc.vsyncEnabled && m_fullScreenDesc.Windowed && m_tearingSupported)
@@ -170,13 +197,30 @@ bool D3D12RenderDevice::endFrame()
         presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
     }
 
-    const HRESULT hr = m_swapChain->Present(m_desc.vsyncEnabled ? 1 : 0, presentFlags);
+    HRESULT hr = m_swapChain->Present(m_desc.vsyncEnabled ? 1 : 0, presentFlags);
+    if (FAILED(hr))
+    {
+        SUFFER_LOG_ERROR(D3D12LogCategory, "IDXGISwapChain::Present failed: {:#010x}",
+            static_cast<std::uint32_t>(hr));
+        if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET || hr == DXGI_ERROR_DEVICE_HUNG)
+        {
+            logDeviceRemoved(hr);
+        }
+        return false;
+    }
 
-    m_frameFence->SetEventOnCompletion(m_frameCount, m_frameFenceEvents[bufferIndex]);
-    m_graphicsQueue->Signal(m_frameFence, m_frameCount);
+    const UINT64 fenceValue = ++m_nextFenceValue;
+    hr = m_graphicsQueue->Signal(m_frameFence, fenceValue);
+    if (FAILED(hr))
+    {
+        SUFFER_LOG_ERROR(D3D12LogCategory, "ID3D12CommandQueue::Signal failed: {:#010x}",
+            static_cast<std::uint32_t>(hr));
+        return false;
+    }
+
+    m_frameFenceValues[bufferIndex] = fenceValue;
     m_nvrhiDevice->runGarbageCollection();
-    m_frameCount++;
-    return SUCCEEDED(hr);
+    return true;
 }
 
 //------------------------------------------------------------------------------
@@ -188,7 +232,7 @@ bool D3D12RenderDevice::init(platform::IWindow& window)
     HRESULT hr = E_FAIL;
     UINT factoryFlags = 0;
 
-    if (m_desc.enableDebugRuntime)
+    if (m_desc.enableDebugRuntime || m_desc.enableGPUValidation)
     {
         factoryFlags = DXGI_CREATE_FACTORY_DEBUG;
 
@@ -210,15 +254,24 @@ bool D3D12RenderDevice::init(platform::IWindow& window)
     {
         nvrhi::RefCountPtr<ID3D12Debug3> debugController3;
         hr = D3D12GetDebugInterface(IID_PPV_ARGS(&debugController3));
-
         if (SUCCEEDED(hr))
         {
-            debugController3->SetEnableGPUBasedValidation(true);
+            debugController3->SetEnableGPUBasedValidation(TRUE);
         }
         else
         {
             SUFFER_LOG_WARN(D3D12LogCategory, "Cannot enable GPU-based validation, ID3D12Debug3 is not available. Error code: {:#010x}",
                 static_cast<std::uint32_t>(hr));
+        }
+    }
+
+    if (m_desc.enableDred)
+    {
+        nvrhi::RefCountPtr<ID3D12DeviceRemovedExtendedDataSettings1> dredSettings;
+        if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&dredSettings))))
+        {
+            dredSettings->SetAutoBreadcrumbsEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
+            dredSettings->SetPageFaultEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
         }
     }
 
@@ -308,32 +361,68 @@ bool D3D12RenderDevice::createAdapter()
 
 bool D3D12RenderDevice::createDevice()
 {
-    HRESULT hr = E_FAIL;
+    constexpr std::array<D3D_FEATURE_LEVEL, 3> featureLevels{
+        D3D_FEATURE_LEVEL_12_2,
+        D3D_FEATURE_LEVEL_12_1,
+        D3D_FEATURE_LEVEL_12_0
+    };
 
-    hr = D3D12CreateDevice(m_dxgiAdapter, D3D_FEATURE_LEVEL_12_2, IID_PPV_ARGS(&m_device));
+    HRESULT hr = E_FAIL;
+    D3D_FEATURE_LEVEL selectedLevel = D3D_FEATURE_LEVEL_12_0;
+
+    for (const D3D_FEATURE_LEVEL level : featureLevels)
+    {
+        hr = D3D12CreateDevice(m_dxgiAdapter, level, IID_PPV_ARGS(&m_device));
+        if (SUCCEEDED(hr))
+        {
+            selectedLevel = level;
+            break;
+        }
+    }
 
     if (FAILED(hr))
     {
-        SUFFER_LOG_ERROR(D3D12LogCategory, "D3D12CreateDevice failed with error code: {:#010x}", static_cast<std::uint32_t>(hr));
+        SUFFER_LOG_ERROR(D3D12LogCategory, "D3D12CreateDevice failed for all feature levels (12_2..12_0). Error code: {:#010x}",
+            static_cast<std::uint32_t>(hr));
         return false;
     }
 
-    if (m_desc.enableDebugRuntime)
-    {
-        nvrhi::RefCountPtr<ID3D12InfoQueue> infoQueue;
-        m_device->QueryInterface(&infoQueue);
+    SUFFER_LOG_INFO(D3D12LogCategory, "Created D3D12 device with Feature Level {}.",
+        featureLevelToString(selectedLevel));
 
-        if (infoQueue)
+    if (m_desc.enableDebugRuntime || m_desc.enableGPUValidation)
+    {
+        if (SUCCEEDED(m_device->QueryInterface(IID_PPV_ARGS(&m_infoQueue))))
         {
-#ifdef _DEBUG
             if (m_desc.treatWarningsAsErrors)
             {
-                infoQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_WARNING, true);
+                m_infoQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_WARNING, TRUE);
             }
+            m_infoQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_CORRUPTION, TRUE);
+            m_infoQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_ERROR, TRUE);
 
-            infoQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_CORRUPTION, true);
-            infoQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_ERROR, true);
-#endif
+            if (FAILED(m_infoQueue->RegisterMessageCallback(
+                &d3d12MessageCallback,
+                D3D12_MESSAGE_CALLBACK_FLAG_NONE,
+                nullptr,
+                &m_infoQueueCallbackCookie)))
+            {
+                SUFFER_LOG_WARN(D3D12LogCategory, "Failed to RegisterMessageCallback.");
+                m_infoQueueCallbackCookie = 0;
+            }
+        }
+        else
+        {
+            nvrhi::RefCountPtr<ID3D12InfoQueue> fallbackQueue;
+            if (SUCCEEDED(m_device->QueryInterface(IID_PPV_ARGS(&fallbackQueue))))
+            {
+                if (m_desc.treatWarningsAsErrors)
+                {
+                    fallbackQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_WARNING, TRUE);
+                }
+                fallbackQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_CORRUPTION, TRUE);
+                fallbackQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_ERROR, TRUE);
+            }
         }
     }
 
@@ -437,10 +526,15 @@ bool D3D12RenderDevice::createFence()
         return false;
     }
 
-    for (UINT bufferIndex = 0; bufferIndex < m_desc.swapChainBufferCount; bufferIndex++)
+    m_fenceEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    if (m_fenceEvent == nullptr)
     {
-        m_frameFenceEvents.push_back(CreateEvent(nullptr, false, true, nullptr));
+        SUFFER_LOG_ERROR(D3D12LogCategory, "CreateEventW failed for frame fence.");
+        return false;
     }
+
+    m_frameFenceValues.assign(m_desc.swapChainBufferCount, 0);
+    m_nextFenceValue = 0;
 
     return true;
 }
@@ -596,11 +690,9 @@ void D3D12RenderDevice::releaseRenderTargets()
         m_nvrhiDevice->runGarbageCollection();
     }
 
-    // Set the events so that WaitForSingleObject in OneFrame will not hang later
-    for (HANDLE e : m_frameFenceEvents)
-    {
-        SetEvent(e);
-    }
+    std::fill(m_frameFenceValues.begin(), m_frameFenceValues.end(), 0);
+    // Reset fence values to 0 so the initial frame synchronization check passes immediately
+    std::fill(m_frameFenceValues.begin(), m_frameFenceValues.end(), 0);
 
     // Release the old buffers because ResizeBuffers requires that
     m_swapChainFramebuffers.clear();
@@ -646,6 +738,56 @@ bool D3D12RenderDevice::resizeSwapChain()
         .height = m_swapChainDesc.Height });
 
     return true;
+}
+
+void D3D12RenderDevice::logDeviceRemoved(HRESULT hr) const
+{
+    const HRESULT reason = m_device ? m_device->GetDeviceRemovedReason() : hr;
+    SUFFER_LOG_FATAL(D3D12LogCategory, "D3D12 Device Removed! Present/Wait HR={:#010x}, Reason={:#010x}",
+        static_cast<std::uint32_t>(hr),
+        static_cast<std::uint32_t>(reason));
+
+    if (!m_device)
+    {
+        return;
+    }
+
+    nvrhi::RefCountPtr<ID3D12DeviceRemovedExtendedData1> dred;
+    if (FAILED(m_device->QueryInterface(IID_PPV_ARGS(&dred))))
+    {
+        return;
+    }
+
+    D3D12_DRED_AUTO_BREADCRUMBS_OUTPUT1 breadcrumbs{};
+    if (SUCCEEDED(dred->GetAutoBreadcrumbsOutput1(&breadcrumbs)))
+    {
+        for (const D3D12_AUTO_BREADCRUMB_NODE1* node = breadcrumbs.pHeadAutoBreadcrumbNode;
+            node != nullptr;
+            node = node->pNext)
+        {
+            const UINT32 completed = (node->pLastBreadcrumbValue != nullptr) ? *node->pLastBreadcrumbValue : 0u;
+            if (completed == node->BreadcrumbCount)
+            {
+                continue; // этот command list полностью завершился
+            }
+
+            const char* listName = (node->pCommandListDebugNameA != nullptr) ? node->pCommandListDebugNameA : "<unnamed>";
+            SUFFER_LOG_ERROR(D3D12LogCategory, "DRED Breadcrumb [{}]: completed {}/{} ops",
+                listName, completed, node->BreadcrumbCount);
+
+            if (node->pCommandHistory != nullptr && completed < node->BreadcrumbCount)
+            {
+                SUFFER_LOG_ERROR(D3D12LogCategory, "  Next incomplete op enum value: {}",
+                    static_cast<std::uint32_t>(node->pCommandHistory[completed]));
+            }
+        }
+    }
+
+    D3D12_DRED_PAGE_FAULT_OUTPUT1 pageFault{};
+    if (SUCCEEDED(dred->GetPageFaultAllocationOutput1(&pageFault)) && pageFault.PageFaultVA != 0)
+    {
+        SUFFER_LOG_ERROR(D3D12LogCategory, "DRED Page Fault at GPU VA: {:#018x}", pageFault.PageFaultVA);
+    }
 }
 
 //------------------------------------------------------------------------------

@@ -14,9 +14,9 @@ target_sources(suffer-rhi-d3d12
     PRIVATE
         "src/Constants.h"
         "src/Utils.h"
-        "src/D3D12RenderDevice.cpp"
-        "src/D3D12ShaderCompiler.cpp"
- "src/D3D12RenderDevice.h" "src/D3D12ShaderCompiler.h")
+        "src/D3D12RenderDevice.h" "src/D3D12RenderDevice.cpp"
+        "src/D3D12ShaderCompiler.h" "src/D3D12ShaderCompiler.cpp"
+)
 
 suffer_configure_module(suffer-rhi-d3d12
     ALIAS suffer::rhi-d3d12

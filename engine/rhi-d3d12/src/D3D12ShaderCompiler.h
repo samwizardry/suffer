@@ -2,9 +2,12 @@
 
 // std
 #include <filesystem>
+#include <string>
 #include <string_view>
+#include <vector>
 
 // deps
+#include <windows.h>
 #include <wrl/client.h>
 #include <directx-dxc/dxcapi.h>
 #include <suffer/core/Core.h>

@@ -232,7 +232,7 @@ void SDLPlatform::pollEvents()
         case SDL_EVENT_MOUSE_BUTTON_UP:
         {
             const MouseButtons mask = toMouseButtons(event.button.button);
-            m_mouse.buttons &= ~mask;
+            core::clearFlag(m_mouse.buttons, mask);
             m_mouse.released |= mask;
             break;
         }

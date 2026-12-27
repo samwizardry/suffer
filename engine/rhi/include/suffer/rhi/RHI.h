@@ -23,6 +23,7 @@ struct RenderDeviceDesc
 {
     bool enableDebugRuntime = false;
     bool enableGPUValidation = false;
+    bool enableDred = false;
     bool treatWarningsAsErrors = false;
 
     int adapterIndex = -1;

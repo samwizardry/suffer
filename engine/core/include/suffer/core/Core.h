@@ -88,6 +88,13 @@ template <BitmaskEnum T>
     return (static_cast<U>(value) & static_cast<U>(flag)) == static_cast<U>(flag);
 }
 
+template <BitmaskEnum T>
+constexpr void clearFlag(T& value, T flag) noexcept
+{
+    using U = std::underlying_type_t<T>;
+    value = static_cast<T>(static_cast<U>(value) & static_cast<U>(~static_cast<U>(flag)));
+}
+
 [[nodiscard]] constexpr std::size_t alignUp(std::size_t offset, std::size_t alignment) noexcept
 {
     return (offset + alignment - 1) & ~(alignment - 1);
@@ -131,7 +138,7 @@ template <suffer::core::BitmaskEnum T>
 [[nodiscard]] constexpr T operator~(T a) noexcept
 {
     using U = std::underlying_type_t<T>;
-    return static_cast<T>(~static_cast<U>(a));
+    return static_cast<T>(static_cast<U>(~static_cast<U>(a)));
 }
 
 template <suffer::core::BitmaskEnum T>

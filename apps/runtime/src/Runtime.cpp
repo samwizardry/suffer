@@ -35,6 +35,7 @@ suffer::core::Scope<suffer::rhi::IRenderDevice> createRenderDevice(
     suffer::rhi::RenderDeviceDesc renderDeviceDesc;
     renderDeviceDesc.enableDebugRuntime = SUFFER_ENABLE_GPU_VALIDATION;
     renderDeviceDesc.enableGPUValidation = SUFFER_ENABLE_GPU_VALIDATION;
+    renderDeviceDesc.enableDred = SUFFER_ENABLE_DEV_TOOLS;
     renderDeviceDesc.treatWarningsAsErrors = false;
 
     renderDeviceDesc.logBufferLifetime = SUFFER_ENABLE_GPU_VALIDATION;

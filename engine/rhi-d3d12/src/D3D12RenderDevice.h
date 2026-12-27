@@ -30,9 +30,15 @@ private:
     nvrhi::RefCountPtr<ID3D12CommandQueue> m_computeQueue{ nullptr };
     nvrhi::RefCountPtr<ID3D12CommandQueue> m_copyQueue{ nullptr };
 
+    // Debug / InfoQueue
+    nvrhi::RefCountPtr<ID3D12InfoQueue1> m_infoQueue{ nullptr };
+    DWORD m_infoQueueCallbackCookie{ 0 };
+
     // Fence
-    nvrhi::RefCountPtr<ID3D12Fence> m_frameFence;
-    std::vector<HANDLE> m_frameFenceEvents;
+    nvrhi::RefCountPtr<ID3D12Fence> m_frameFence{ nullptr };
+    HANDLE m_fenceEvent{ nullptr };
+    std::vector<UINT64> m_frameFenceValues;
+    UINT64 m_nextFenceValue{ 0 };
 
     // Swap Chain
     nvrhi::RefCountPtr<IDXGISwapChain3> m_swapChain{ nullptr };
@@ -58,8 +64,6 @@ private:
 
     // Fields
     core::EventScope m_events;
-
-    UINT64 m_frameCount{ 1 };
 
     bool m_resizePending{ false };
     std::uint32_t m_pendingWidth{ 0 };
@@ -130,8 +134,8 @@ private:
     [[nodiscard]] bool createRenderTargets();
 
     void releaseRenderTargets();
-
     [[nodiscard]] bool resizeSwapChain();
+    void logDeviceRemoved(HRESULT hr) const;
 
     //------------------------------------------------------------------------------
     // Events
