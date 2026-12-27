@@ -86,7 +86,7 @@ double nowSeconds() noexcept
 
 void sleepUntil(double targetSeconds) noexcept
 {
-    constexpr double SpinMarginSeconds = 0.0015;
+    constexpr double spinMarginSeconds = 0.0015;
 
     double remaining = targetSeconds - nowSeconds();
     if (remaining <= 0.0)
@@ -94,13 +94,13 @@ void sleepUntil(double targetSeconds) noexcept
         return;
     }
 
-    if (remaining > SpinMarginSeconds)
+    if (remaining > spinMarginSeconds)
     {
         thread_local ThreadLocalWaitableTimer timer{};
 
-        while (remaining > SpinMarginSeconds)
+        while (remaining > spinMarginSeconds)
         {
-            const double sleepSeconds = remaining - SpinMarginSeconds;
+            const double sleepSeconds = remaining - spinMarginSeconds;
             if (timer.handle != nullptr)
             {
                 LARGE_INTEGER dueTime{};

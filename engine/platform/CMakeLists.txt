@@ -12,9 +12,8 @@ target_sources(suffer-platform
             "include/suffer/platform/IPlatform.h"
     PRIVATE
         "src/Constants.h"
-        "src/SDLWindow.h"
-        "src/SDLWindow.cpp"
-        "src/SDLPlatform.cpp"
+        "src/SDLWindow.h" "src/SDLWindow.cpp"
+        "src/SDLPlatform.h" "src/SDLPlatform.cpp"
 )
 
 suffer_configure_module(suffer-platform

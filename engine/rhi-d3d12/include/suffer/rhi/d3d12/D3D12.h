@@ -9,16 +9,16 @@
 #error "SUFFER_D3D12_SDK_VERSION must be defined by suffer-rhi-d3d12 CMake target"
 #endif
 
-#define SUFFER_D3D12_AGILITY_EXPORTS                                                           \
-    extern "C" {                                                                               \
+#define SUFFER_D3D12_AGILITY_EXPORTS                                                                \
+    extern "C" {                                                                                    \
         __declspec(dllexport) extern const unsigned int D3D12SDKVersion = SUFFER_D3D12_SDK_VERSION; \
-        __declspec(dllexport) extern const char* const D3D12SDKPath = ".\\D3D12\\";            \
-    }                                                                                          \
+        __declspec(dllexport) extern const char* const D3D12SDKPath = ".\\D3D12\\";                 \
+    }                                                                                               \
     static_assert(true)
 
 namespace suffer::rhi::d3d12 {
 
-[[nodiscard]] core::Scope<RenderDevice> createRenderDevice(const RenderDeviceDesc& desc,
+[[nodiscard]] core::Scope<IRenderDevice> createRenderDevice(const RenderDeviceDesc& desc,
     platform::IWindow& window,
     core::EventBus& eventBus);
 

@@ -1,158 +1,84 @@
-#include <suffer/rhi/d3d12/D3D12.h>
+// decl
+#include "D3D12RenderDevice.h"
 
+// std
 #include <algorithm>
 #include <cstdint>
 #include <string>
 #include <string_view>
 #include <vector>
 
+// deps
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/d3d12.h>
 #include <nvrhi/validation.h>
 #include <windows.h>
-#include <wrl/client.h>
 #include <directx/d3d12.h>
 #include <directx/d3dx12.h>
 #include <dxgi1_6.h>
 #include <directx-dxc/dxcapi.h>
-
 #include <suffer/core/Core.h>
+#include <suffer/core/Log.h>
 #include <suffer/core/events/EventBus.h>
 #include <suffer/core/events/Events.h>
 #include <suffer/core/events/EventScope.h>
-#include <suffer/core/Log.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/rhi/RHI.h>
+#include <suffer/rhi/d3d12/D3D12.h>
 
+// target
 #include "Constants.h"
 #include "Utils.h"
 
+namespace {
+
+[[nodiscard]] const char* featureLevelToString(D3D_FEATURE_LEVEL level) noexcept
+{
+    switch (level)
+    {
+    case D3D_FEATURE_LEVEL_12_2: return "12_2";
+    case D3D_FEATURE_LEVEL_12_1: return "12_1";
+    case D3D_FEATURE_LEVEL_12_0: return "12_0";
+    default:                     return "unknown";
+    }
+}
+
+void __stdcall d3d12MessageCallback(
+    D3D12_MESSAGE_CATEGORY /*category*/,
+    D3D12_MESSAGE_SEVERITY severity,
+    D3D12_MESSAGE_ID id,
+    LPCSTR description,
+    void* /*context*/)
+{
+    const char* text = (description != nullptr) ? description : "<no description>";
+    const auto idValue = static_cast<std::uint32_t>(id);
+
+    switch (severity)
+    {
+    case D3D12_MESSAGE_SEVERITY_CORRUPTION:
+        SUFFER_LOG_FATAL(suffer::rhi::d3d12::D3D12LogCategory, "[D3D12 #{}] {}", idValue, text);
+        break;
+    case D3D12_MESSAGE_SEVERITY_ERROR:
+        SUFFER_LOG_ERROR(suffer::rhi::d3d12::D3D12LogCategory, "[D3D12 #{}] {}", idValue, text);
+        break;
+    case D3D12_MESSAGE_SEVERITY_WARNING:
+        SUFFER_LOG_WARN(suffer::rhi::d3d12::D3D12LogCategory, "[D3D12 #{}] {}", idValue, text);
+        break;
+    case D3D12_MESSAGE_SEVERITY_INFO:
+        SUFFER_LOG_INFO(suffer::rhi::d3d12::D3D12LogCategory, "[D3D12 #{}] {}", idValue, text);
+        break;
+    case D3D12_MESSAGE_SEVERITY_MESSAGE:
+    default:
+        SUFFER_LOG_DEBUG(suffer::rhi::d3d12::D3D12LogCategory, "[D3D12 #{}] {}", idValue, text);
+        break;
+    }
+}
+
+}
+
 namespace suffer::rhi::d3d12 {
 
-class D3D12RenderDevice final : public RenderDevice
-{
-private:
-    // D3D12
-    nvrhi::RefCountPtr<IDXGIFactory6> m_dxgiFactory{ nullptr };
-    nvrhi::RefCountPtr<IDXGIAdapter> m_dxgiAdapter{ nullptr };
-    nvrhi::RefCountPtr<ID3D12Device> m_device{ nullptr };
-    nvrhi::RefCountPtr<ID3D12CommandQueue> m_graphicsQueue{ nullptr };
-    nvrhi::RefCountPtr<ID3D12CommandQueue> m_computeQueue{ nullptr };
-    nvrhi::RefCountPtr<ID3D12CommandQueue> m_copyQueue{ nullptr };
-
-    // Fence
-    nvrhi::RefCountPtr<ID3D12Fence> m_frameFence;
-    std::vector<HANDLE> m_frameFenceEvents;
-
-    // Swap Chain
-    nvrhi::RefCountPtr<IDXGISwapChain3> m_swapChain{ nullptr };
-    std::uint32_t m_windowId{ 0 };
-    HWND m_hwnd{ nullptr };
-    DXGI_SWAP_CHAIN_DESC1 m_swapChainDesc{};
-    DXGI_SWAP_CHAIN_FULLSCREEN_DESC m_fullScreenDesc{};
-    bool m_tearingSupported{ false };
-
-    // NVRHI
-    nvrhi::DeviceHandle m_nvrhiDevice{ nullptr };
-
-    // Render Targets
-    std::vector<nvrhi::RefCountPtr<ID3D12Resource>> m_swapChainBuffers;
-    std::vector<nvrhi::TextureHandle> m_rhiSwapChainBuffers;
-    std::vector<nvrhi::FramebufferHandle> m_swapChainFramebuffers;
-
-    // Constant Properties
-    std::string m_rendererName;
-
-    // Properties
-    RenderDeviceDesc m_desc{};
-
-    // Fields
-    core::EventScope m_events;
-
-    UINT64 m_frameCount{ 1 };
-
-    bool m_resizePending{ false };
-    std::uint32_t m_pendingWidth{ 0 };
-    std::uint32_t m_pendingHeight{ 0 };
-    bool m_windowVisible{ true };
-    bool m_minimized{ false };
-
-public:
-    [[nodiscard]] static core::Scope<D3D12RenderDevice> create(const RenderDeviceDesc& desc, platform::IWindow& window, core::EventBus& eventBus);
-
-    ~D3D12RenderDevice() override;
-
-    D3D12RenderDevice(const D3D12RenderDevice&) = delete;
-    D3D12RenderDevice& operator=(const D3D12RenderDevice&) = delete;
-    D3D12RenderDevice(D3D12RenderDevice&&) = delete;
-    D3D12RenderDevice& operator=(D3D12RenderDevice&&) = delete;
-
-    [[nodiscard]] const RenderDeviceDesc& getDesc() const noexcept override { return m_desc; }
-    [[nodiscard]] nvrhi::GraphicsAPI getGraphicsAPI() const noexcept override { return nvrhi::GraphicsAPI::D3D12; }
-    [[nodiscard]] std::string_view getRendererName() const noexcept override { return m_rendererName; }
-    [[nodiscard]] nvrhi::IDevice* getDevice() noexcept override { return m_nvrhiDevice.Get(); }
-
-    [[nodiscard]] bool vsyncEnabled() const noexcept override { return m_desc.vsyncEnabled; }
-    void setVSync(bool enabled) noexcept override { m_desc.vsyncEnabled = enabled; }
-
-    [[nodiscard]] std::uint32_t getBackBufferCount() const noexcept override
-    {
-        return static_cast<std::uint32_t>(m_desc.swapChainBufferCount);
-    }
-
-    [[nodiscard]] std::uint32_t getCurrentBackBufferIndex() const noexcept override
-    {
-        return m_swapChain->GetCurrentBackBufferIndex();
-    }
-
-    [[nodiscard]] nvrhi::ITexture* getBackBuffer(std::uint32_t index) noexcept override
-    {
-        return index < m_rhiSwapChainBuffers.size() ? m_rhiSwapChainBuffers[index].Get() : nullptr;
-    }
-
-    [[nodiscard]] nvrhi::ITexture* getCurrentBackBuffer() noexcept override
-    {
-        return getBackBuffer(getCurrentBackBufferIndex());
-    }
-
-    [[nodiscard]] nvrhi::IFramebuffer* getFramebuffer(std::uint32_t index) noexcept override
-    {
-        return index < m_swapChainFramebuffers.size() ? m_swapChainFramebuffers[index].Get() : nullptr;
-    }
-
-    [[nodiscard]] nvrhi::IFramebuffer* getCurrentFramebuffer() noexcept override
-    {
-        return getFramebuffer(getCurrentBackBufferIndex());
-    }
-
-    [[nodiscard]] bool beginFrame() override;
-    [[nodiscard]] bool endFrame() override;
-
-private:
-    explicit D3D12RenderDevice(const RenderDeviceDesc& desc, core::EventBus& bus);
-    [[nodiscard]] bool init(platform::IWindow& window);
-    [[nodiscard]] bool createAdapter();
-    [[nodiscard]] bool createDevice();
-    [[nodiscard]] bool createCommandQueues();
-    [[nodiscard]] bool createNvrhiDevice();
-    [[nodiscard]] bool createFence();
-    [[nodiscard]] bool createSwapChain(platform::IWindow& window);
-    [[nodiscard]] bool createRenderTargets();
-    void releaseRenderTargets();
-
-    //------------------------------------------------------------------------------
-    // Private
-    //------------------------------------------------------------------------------
-    [[nodiscard]] bool resizeSwapChain();
-
-    //------------------------------------------------------------------------------
-    // Events
-    //------------------------------------------------------------------------------
-    void onResize(const core::WindowResizeEvent& event);
-    void onMinimized(const core::WindowMinimizedEvent& event);
-};
-
-core::Scope<RenderDevice> createRenderDevice(const RenderDeviceDesc& desc, platform::IWindow& window, core::EventBus& eventBus)
+core::Scope<IRenderDevice> createRenderDevice(const RenderDeviceDesc& desc, platform::IWindow& window, core::EventBus& eventBus)
 {
     return D3D12RenderDevice::create(desc, window, eventBus);
 }
@@ -193,6 +119,10 @@ D3D12RenderDevice::~D3D12RenderDevice()
     m_dxgiFactory = nullptr;
 }
 
+//------------------------------------------------------------------------------
+// Static
+//------------------------------------------------------------------------------
+
 core::Scope<D3D12RenderDevice> D3D12RenderDevice::create(const RenderDeviceDesc& desc, platform::IWindow& window, core::EventBus& eventBus)
 {
     core::Scope<D3D12RenderDevice> device{ new D3D12RenderDevice{ desc, eventBus } };
@@ -202,6 +132,56 @@ core::Scope<D3D12RenderDevice> D3D12RenderDevice::create(const RenderDeviceDesc&
     }
     return device;
 }
+
+//------------------------------------------------------------------------------
+// Public
+//------------------------------------------------------------------------------
+
+bool D3D12RenderDevice::beginFrame()
+{
+    if (m_minimized || !m_windowVisible)
+    {
+        return false;
+    }
+
+    if (m_resizePending)
+    {
+        if (!resizeSwapChain())
+        {
+            return false;
+        }
+        m_resizePending = false;
+    }
+
+    auto bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
+
+    WaitForSingleObject(m_frameFenceEvents[bufferIndex], INFINITE);
+
+    return true;
+}
+
+bool D3D12RenderDevice::endFrame()
+{
+    auto bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
+
+    UINT presentFlags = 0;
+    if (!m_desc.vsyncEnabled && m_fullScreenDesc.Windowed && m_tearingSupported)
+    {
+        presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
+    }
+
+    const HRESULT hr = m_swapChain->Present(m_desc.vsyncEnabled ? 1 : 0, presentFlags);
+
+    m_frameFence->SetEventOnCompletion(m_frameCount, m_frameFenceEvents[bufferIndex]);
+    m_graphicsQueue->Signal(m_frameFence, m_frameCount);
+    m_nvrhiDevice->runGarbageCollection();
+    m_frameCount++;
+    return SUCCEEDED(hr);
+}
+
+//------------------------------------------------------------------------------
+// Private
+//------------------------------------------------------------------------------
 
 bool D3D12RenderDevice::init(platform::IWindow& window)
 {
@@ -627,56 +607,6 @@ void D3D12RenderDevice::releaseRenderTargets()
     m_rhiSwapChainBuffers.clear();
     m_swapChainBuffers.clear();
 }
-
-//------------------------------------------------------------------------------
-// Public
-//------------------------------------------------------------------------------
-
-bool D3D12RenderDevice::beginFrame()
-{
-    if (m_minimized || !m_windowVisible)
-    {
-        return false;
-    }
-
-    if (m_resizePending)
-    {
-        if (!resizeSwapChain())
-        {
-            return false;
-        }
-        m_resizePending = false;
-    }
-
-    auto bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
-
-    WaitForSingleObject(m_frameFenceEvents[bufferIndex], INFINITE);
-
-    return true;
-}
-
-bool D3D12RenderDevice::endFrame()
-{
-    auto bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
-
-    UINT presentFlags = 0;
-    if (!m_desc.vsyncEnabled && m_fullScreenDesc.Windowed && m_tearingSupported)
-    {
-        presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
-    }
-
-    const HRESULT hr = m_swapChain->Present(m_desc.vsyncEnabled ? 1 : 0, presentFlags);
-
-    m_frameFence->SetEventOnCompletion(m_frameCount, m_frameFenceEvents[bufferIndex]);
-    m_graphicsQueue->Signal(m_frameFence, m_frameCount);
-    m_nvrhiDevice->runGarbageCollection();
-    m_frameCount++;
-    return SUCCEEDED(hr);
-}
-
-//------------------------------------------------------------------------------
-// Private
-//------------------------------------------------------------------------------
 
 bool D3D12RenderDevice::resizeSwapChain()
 {

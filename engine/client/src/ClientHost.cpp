@@ -30,7 +30,7 @@ ClientHost::ClientHost(const ClientHostDesc& desc,
     core::EventBus& eventBus,
     platform::IPlatform& platform,
     platform::IWindow& window,
-    rhi::RenderDevice& renderDevice,
+    rhi::IRenderDevice& renderDevice,
     rhi::IShaderCompiler& shaderCompiler,
     IApplication& app)
     : m_desc{ desc }

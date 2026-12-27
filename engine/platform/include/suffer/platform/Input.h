@@ -1,9 +1,11 @@
 #pragma once
 
-#include <array>
+// std
 #include <cstddef>
 #include <cstdint>
+#include <bitset>
 
+// deps
 #include <suffer/core/Core.h>
 
 namespace suffer::platform {
@@ -419,8 +421,9 @@ struct KeyboardState
 {
     static constexpr std::size_t ScancodeCount = static_cast<std::size_t>(Scancode::SCANCODE_COUNT);
 
-    std::array<bool, ScancodeCount> keys{ false };
-    std::array<bool, ScancodeCount> prevKeys{ false };
+    std::bitset<ScancodeCount> keys{};
+    std::bitset<ScancodeCount> pressed{};
+    std::bitset<ScancodeCount> released{};
 
     [[nodiscard]] bool isDown(Scancode scancode) const noexcept
     {
@@ -434,14 +437,12 @@ struct KeyboardState
 
     [[nodiscard]] bool isPressed(Scancode scancode) const noexcept
     {
-        const auto index = static_cast<std::size_t>(scancode);
-        return keys[index] && !prevKeys[index];
+        return pressed[static_cast<std::size_t>(scancode)];
     }
 
     [[nodiscard]] bool isReleased(Scancode scancode) const noexcept
     {
-        const auto index = static_cast<std::size_t>(scancode);
-        return !keys[index] && prevKeys[index];
+        return released[static_cast<std::size_t>(scancode)];
     }
 };
 
@@ -451,14 +452,14 @@ struct MouseState
     float y{};
     float deltaX{};
     float deltaY{};
-
     float scrollX{};
     float scrollY{};
 
-    bool relativeModeEnabled{};
+    MouseButtons buttons{ MouseButtons::None };
+    MouseButtons pressed{ MouseButtons::None };
+    MouseButtons released{ MouseButtons::None };
 
-    MouseButtons prevButtons{};
-    MouseButtons buttons{};
+    bool relativeModeEnabled{ false };
 
     [[nodiscard]] bool isDown(MouseButtons button) const noexcept
     {
@@ -472,14 +473,12 @@ struct MouseState
 
     [[nodiscard]] bool isPressed(MouseButtons button) const noexcept
     {
-        return suffer::core::hasFlag(buttons, button)
-            && !suffer::core::hasFlag(prevButtons, button);
+        return suffer::core::hasFlag(pressed, button);
     }
 
     [[nodiscard]] bool isReleased(MouseButtons button) const noexcept
     {
-        return !suffer::core::hasFlag(buttons, button)
-            && suffer::core::hasFlag(prevButtons, button);
+        return suffer::core::hasFlag(released, button);
     }
 };
 

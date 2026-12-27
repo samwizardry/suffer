@@ -27,7 +27,7 @@ SUFFER_D3D12_AGILITY_EXPORTS;
 
 namespace {
 
-suffer::core::Scope<suffer::rhi::RenderDevice> createRenderDevice(
+suffer::core::Scope<suffer::rhi::IRenderDevice> createRenderDevice(
     const suffer::platform::WindowDesc& windowDesc,
     suffer::platform::IWindow& window,
     suffer::core::EventBus& eventBus)
@@ -110,7 +110,7 @@ int main()
     SUFFER_LOG_INFO(RuntimeLogCategory, "Window created.");
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Creating render device.");
-    suffer::core::Scope<suffer::rhi::RenderDevice> renderDevice = createRenderDevice(windowDesc, *window, *eventBus);
+    suffer::core::Scope<suffer::rhi::IRenderDevice> renderDevice = createRenderDevice(windowDesc, *window, *eventBus);
     if (!renderDevice)
     {
         SUFFER_LOG_FATAL(RuntimeLogCategory, "Failed to create render device!");

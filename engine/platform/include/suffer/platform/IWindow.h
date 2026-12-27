@@ -1,8 +1,10 @@
 #pragma once
 
+// std
 #include <cstdint>
 #include <string>
 
+// deps
 #include <suffer/core/Core.h>
 
 namespace suffer::platform {
@@ -17,6 +19,12 @@ enum class GraphicsAPIHint : std::uint8_t
 {
     None = 0,
     D3D12 = 2
+};
+
+struct Extent2D
+{
+    std::uint32_t width{ 0 };
+    std::uint32_t height{ 0 };
 };
 
 struct WindowDesc
@@ -42,11 +50,15 @@ public:
     [[nodiscard]] virtual void* getNativeWindowHandle() noexcept = 0;
     [[nodiscard]] virtual void* getNativeDisplayHandle() noexcept = 0;
 
+    [[nodiscard]] virtual Extent2D getLogicalSize() const noexcept = 0;
+    [[nodiscard]] virtual Extent2D getPixelSize() const noexcept = 0;
+    [[nodiscard]] virtual float getDisplayScale() const noexcept = 0;
+
 protected:
     IWindow() = default;
 };
 
-} // namespace suffer::platform
+}
 
 template <>
 inline constexpr bool suffer::core::EnableBitmaskOperators<suffer::platform::WindowHints> = true;

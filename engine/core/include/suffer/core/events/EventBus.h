@@ -1,5 +1,6 @@
 #pragma once
 
+// std
 #include <atomic>
 #include <concepts>
 #include <cstddef>
@@ -10,8 +11,9 @@
 #include <utility>
 #include <vector>
 
-#include <suffer/core/Assert.h>
+// deps
 #include <suffer/core/Core.h>
+#include <suffer/core/Assert.h>
 
 #if SUFFER_ENABLE_ASSERTS
 #include <thread>
@@ -441,4 +443,4 @@ private:
     }
 };
 
-} // namespace suffer::core
+}

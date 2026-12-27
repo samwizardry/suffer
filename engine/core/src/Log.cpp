@@ -1,5 +1,7 @@
+// decl
 #include <suffer/core/Log.h>
 
+// std
 #include <algorithm>
 #include <cstddef>
 #include <ctime>
@@ -12,8 +14,8 @@
 #include <utility>
 #include <vector>
 
+// deps
 #include <suffer/core/Core.h>
-
 #include <spdlog/spdlog.h>
 #include <spdlog/pattern_formatter.h>
 #include <spdlog/sinks/callback_sink.h>
@@ -281,4 +283,4 @@ void Log::write(const LogCategory& category, LogLevel level, std::string_view me
     logger->log(toSpdlogLevel(level), message);
 }
 
-} // namespace suffer::core
+}

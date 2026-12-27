@@ -15,7 +15,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 include(SufferHelpers)
 
-option(SUFFER_ENABLE_CLANG_TIDY "Run clang-tidy during build" ON)
+option(SUFFER_ENABLE_CLANG_TIDY "Run clang-tidy during build" OFF)
 
 if(SUFFER_ENABLE_CLANG_TIDY)
     find_program(SUFFER_CLANG_TIDY_EXE NAMES clang-tidy)

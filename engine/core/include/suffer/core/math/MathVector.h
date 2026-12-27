@@ -1,9 +1,11 @@
 #pragma once
 
+// std
 #include <cstddef>
 #include <cstdint>
 
-#include <suffer/core/math/MathTypes.h>
+// target
+#include "MathTypes.h"
 
 namespace suffer::math {
 

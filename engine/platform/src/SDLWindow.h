@@ -1,7 +1,9 @@
 #pragma once
 
+// std
 #include <cstdint>
 
+// deps
 #include <suffer/core/Core.h>
 #include <suffer/platform/IWindow.h>
 
@@ -32,9 +34,13 @@ public:
     [[nodiscard]] void* getNativeWindowHandle() noexcept override { return m_nativeWindowHandle; }
     [[nodiscard]] void* getNativeDisplayHandle() noexcept override { return m_nativeDisplayHandle; }
 
+    [[nodiscard]] Extent2D getLogicalSize() const noexcept override;
+    [[nodiscard]] Extent2D getPixelSize() const noexcept override;
+    [[nodiscard]] float getDisplayScale() const noexcept override;
+
 private:
     SDLWindow() = default;
     [[nodiscard]] bool init(const WindowDesc& desc);
 };
 
-} // namespace suffer::platform
+}

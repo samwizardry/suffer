@@ -60,14 +60,14 @@ struct AdapterInfo
     std::optional<LUID> luid;
 };
 
-class RenderDevice
+class IRenderDevice
 {
 public:
-    virtual ~RenderDevice() = default;
-    RenderDevice(const RenderDevice&) = delete;
-    RenderDevice& operator=(const RenderDevice&) = delete;
-    RenderDevice(RenderDevice&&) = delete;
-    RenderDevice& operator=(RenderDevice&&) = delete;
+    virtual ~IRenderDevice() = default;
+    IRenderDevice(const IRenderDevice&) = delete;
+    IRenderDevice& operator=(const IRenderDevice&) = delete;
+    IRenderDevice(IRenderDevice&&) = delete;
+    IRenderDevice& operator=(IRenderDevice&&) = delete;
 
     [[nodiscard]] virtual const RenderDeviceDesc& getDesc() const noexcept = 0;
     [[nodiscard]] virtual nvrhi::GraphicsAPI getGraphicsAPI() const noexcept = 0;
@@ -88,7 +88,7 @@ public:
     [[nodiscard]] virtual bool endFrame() = 0;
 
 protected:
-    RenderDevice() = default;
+    IRenderDevice() = default;
 };
 
 struct ShaderHash

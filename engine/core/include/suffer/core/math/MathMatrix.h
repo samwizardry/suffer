@@ -1,6 +1,7 @@
 #pragma once
 
-#include <suffer/core/math/MathTypes.h>
+// target
+#include "MathTypes.h"
 
 namespace suffer::math {
 

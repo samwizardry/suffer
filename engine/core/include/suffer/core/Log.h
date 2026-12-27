@@ -1,5 +1,6 @@
 #pragma once
 
+// std
 #include <cstdint>
 #include <format>
 #include <functional>
@@ -7,6 +8,7 @@
 #include <string_view>
 #include <utility>
 
+// deps
 #include <suffer/core/Core.h>
 
 namespace suffer::core {
@@ -62,7 +64,7 @@ public:
     }
 };
 
-} // namespace suffer::core
+}
 
 #define SUFFER_LOG_LEVEL_VERBOSE  0
 #define SUFFER_LOG_LEVEL_DEBUG    1

@@ -1,6 +1,10 @@
 // decl
 #include "SDLWindow.h"
 
+// std
+#include <algorithm>
+#include <cstdint>
+
 // deps
 #include <SDL3/SDL.h>
 #include <suffer/core/Core.h>
@@ -14,7 +18,7 @@ namespace {
 
 SDL_WindowFlags toSDLWindowFlags(suffer::platform::WindowHints windowHints)
 {
-    SDL_WindowFlags flags = 0;
+    SDL_WindowFlags flags = SDL_WINDOW_HIGH_PIXEL_DENSITY;
 
     if (suffer::core::hasFlag(windowHints, suffer::platform::WindowHints::Resizable))
     {
@@ -24,7 +28,7 @@ SDL_WindowFlags toSDLWindowFlags(suffer::platform::WindowHints windowHints)
     return flags;
 }
 
-} // namespace
+}
 
 namespace suffer::platform {
 
@@ -106,4 +110,46 @@ bool SDLWindow::init(const WindowDesc& desc)
     return true;
 }
 
-} // namespace suffer::platform
+Extent2D SDLWindow::getLogicalSize() const noexcept
+{
+    int w{};
+    int h{};
+    if (SDL_GetWindowSize(m_window, &w, &h))
+    {
+        return Extent2D{
+            .width = static_cast<std::uint32_t>(std::max(0, w)),
+            .height = static_cast<std::uint32_t>(std::max(0, h)) };
+    }
+
+    SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_GetWindowSize failed. {}", SDL_GetError());
+    return {};
+}
+
+Extent2D SDLWindow::getPixelSize() const noexcept
+{
+    int w{};
+    int h{};
+    if (SDL_GetWindowSizeInPixels(m_window, &w, &h))
+    {
+        return Extent2D{
+            .width = static_cast<std::uint32_t>(std::max(0, w)),
+            .height = static_cast<std::uint32_t>(std::max(0, h)) };
+    }
+
+    SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_GetWindowSizeInPixels failed. {}", SDL_GetError());
+    return {};
+}
+
+float SDLWindow::getDisplayScale() const noexcept
+{
+    const float scale = SDL_GetWindowDisplayScale(m_window);
+    if (scale == 0.0f)
+    {
+        SUFFER_LOG_ERROR(PlatformLogCategory, "SDL_GetWindowDisplayScale failed. {}", SDL_GetError());
+        return 1.0f;
+    }
+
+    return scale;
+}
+
+}

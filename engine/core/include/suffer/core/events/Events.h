@@ -1,5 +1,6 @@
 #pragma once
 
+// std
 #include <cstdint>
 
 namespace suffer::core {
@@ -32,6 +33,12 @@ struct WindowFocusEvent
     bool focused{ false };
 };
 
+struct WindowDisplayScaleChangedEvent
+{
+    std::uint32_t windowId{ 0 };
+    float scale{ 1.0f };
+};
+
 //------------------------------------------------------------------------------
 // Render Device Events
 //------------------------------------------------------------------------------
@@ -42,4 +49,4 @@ struct SwapChainResizeEvent
     std::uint32_t height{ 0 };
 };
 
-} // namespace suffer::core
+}

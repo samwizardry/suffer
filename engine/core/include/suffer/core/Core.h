@@ -1,5 +1,6 @@
 #pragma once
 
+// std
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -110,7 +111,7 @@ template <typename... Ts> requires (sizeof...(Ts) > 0)
     return seed;
 }
 
-} // namespace suffer::core
+}
 
 template <suffer::core::BitmaskEnum T>
 [[nodiscard]] constexpr T operator|(T a, T b) noexcept
@@ -137,5 +138,12 @@ template <suffer::core::BitmaskEnum T>
 constexpr T& operator|=(T& a, T b) noexcept
 {
     a = a | b;
+    return a;
+}
+
+template <suffer::core::BitmaskEnum T>
+constexpr T& operator&=(T& a, T b) noexcept
+{
+    a = a & b;
     return a;
 }

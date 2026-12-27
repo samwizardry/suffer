@@ -30,7 +30,7 @@ private:
     core::EventBus* m_eventBus;
     platform::IPlatform* m_platform;
     platform::IWindow* m_window;
-    rhi::RenderDevice* m_renderDevice;
+    rhi::IRenderDevice* m_renderDevice;
     rhi::IShaderCompiler* m_shaderCompiler;
     IApplication* m_app;
 
@@ -50,7 +50,7 @@ public:
         core::EventBus& eventBus,
         platform::IPlatform& platform,
         platform::IWindow& window,
-        rhi::RenderDevice& renderDevice,
+        rhi::IRenderDevice& renderDevice,
         rhi::IShaderCompiler& shaderCompiler,
         IApplication& app);
 

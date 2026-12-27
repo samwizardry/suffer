@@ -1,39 +1,49 @@
 #pragma once
 
-#include <chrono>
+// std
+#include <algorithm>
+
+// deps
+#include <suffer/core/os/OS.h>
 
 namespace suffer::core {
-
-using clock = std::chrono::steady_clock;
 
 class Timer
 {
 private:
-    clock::time_point m_lastTime;
+    double m_startTime{};
+    double m_lastTime{};
 
-    double m_elapsedSinceLastTick{}; // seconds
-    double m_elapsedTotal{}; // seconds
+    double m_elapsedSinceLastTick{};
+    double m_elapsedTotal{};
 
 public:
     void start() noexcept
     {
-        m_lastTime = clock::now();
+        m_startTime = os::nowSeconds();
+        m_lastTime = m_startTime;
+        m_elapsedSinceLastTick = 0;
+        m_elapsedTotal = 0;
     }
 
     void tick() noexcept
     {
-        const clock::time_point now = clock::now();
+        const auto now = os::nowSeconds();
 
-        m_elapsedSinceLastTick = std::chrono::duration<double>{ now - m_lastTime }.count();
-        m_elapsedTotal += m_elapsedSinceLastTick;
+        m_elapsedSinceLastTick = std::max(0.0, now - m_lastTime);
+        m_elapsedTotal = std::max(0.0, now - m_startTime);
 
         m_lastTime = now;
     }
 
     // Seconds elapsed since last tick.
     [[nodiscard]] double delta() const noexcept { return m_elapsedSinceLastTick; }
+
+    // Seconds elapsed since last tick.
+    [[nodiscard]] float deltaF() const noexcept { return static_cast<float>(m_elapsedSinceLastTick); }
+
     // Total seconds elapsed since start.
     [[nodiscard]] double total() const noexcept { return m_elapsedTotal; }
 };
 
-} // namespace suffer::core
+}

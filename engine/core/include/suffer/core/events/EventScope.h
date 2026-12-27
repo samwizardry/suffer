@@ -1,11 +1,13 @@
 #pragma once
 
+// std
 #include <concepts>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
-#include <suffer/core/events/EventBus.h>
+// target
+#include "EventBus.h"
 
 namespace suffer::core {
 

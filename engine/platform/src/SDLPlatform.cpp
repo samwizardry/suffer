@@ -1,21 +1,42 @@
-#include <suffer/platform/IPlatform.h>
+// decl
+#include "SDLPlatform.h"
 
+// std
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
 
+// deps
 #include <SDL3/SDL.h>
-
 #include <suffer/core/Core.h>
-#include <suffer/core/events/EventBus.h>
-#include <suffer/core/events/Events.h>
-#include <suffer/core/events/EventScope.h>
 #include <suffer/core/Log.h>
+#include <suffer/core/events/EventBus.h>
+#include <suffer/core/events/EventScope.h>
+#include <suffer/core/events/Events.h>
+#include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
 #include <suffer/platform/Input.h>
 
+// target
 #include "Constants.h"
 #include "SDLWindow.h"
+
+namespace {
+
+suffer::platform::MouseButtons toMouseButtons(Uint8 button)
+{
+    switch (button)
+    {
+    case SDL_BUTTON_LEFT:   return suffer::platform::MouseButtons::Left;
+    case SDL_BUTTON_MIDDLE: return suffer::platform::MouseButtons::Middle;
+    case SDL_BUTTON_RIGHT:  return suffer::platform::MouseButtons::Right;
+    case SDL_BUTTON_X1:     return suffer::platform::MouseButtons::X1;
+    case SDL_BUTTON_X2:     return suffer::platform::MouseButtons::X2;
+    default:                return suffer::platform::MouseButtons::None;
+    }
+}
+
+}
 
 namespace suffer::platform {
 
@@ -25,47 +46,6 @@ static_assert(static_cast<std::uint8_t>(MouseButtons::Middle) == SDL_BUTTON_MMAS
 static_assert(static_cast<std::uint8_t>(MouseButtons::Right) == SDL_BUTTON_RMASK);
 static_assert(static_cast<std::uint8_t>(MouseButtons::X1) == SDL_BUTTON_X1MASK);
 static_assert(static_cast<std::uint8_t>(MouseButtons::X2) == SDL_BUTTON_X2MASK);
-
-class SDLPlatform final : public IPlatform
-{
-private:
-    bool m_videoInitialized = false;
-    bool m_shouldClose = false;
-
-    KeyboardState m_keyboard{};
-    MouseState m_mouse{};
-
-    core::EventScope m_events;
-
-public:
-    [[nodiscard]] static core::Scope<SDLPlatform> create(core::EventBus& bus);
-
-    ~SDLPlatform() override;
-
-    SDLPlatform(const SDLPlatform&) = delete;
-    SDLPlatform& operator=(const SDLPlatform&) = delete;
-    SDLPlatform(SDLPlatform&&) = delete;
-    SDLPlatform& operator=(SDLPlatform&&) = delete;
-
-    [[nodiscard]] bool shouldClose() const noexcept override { return m_shouldClose; }
-
-    [[nodiscard]] core::Scope<IWindow> createWindow(const WindowDesc& desc) override;
-
-    void pollEvents() override;
-    void close() override;
-
-    [[nodiscard]] const KeyboardState& getKeyboard() const noexcept override { return m_keyboard; }
-    [[nodiscard]] const MouseState& getMouse() const noexcept override { return m_mouse; }
-
-    void setWindowRelativeMouseMode(IWindow& window, bool enabled) override;
-
-private:
-    explicit SDLPlatform(core::EventBus& bus);
-    [[nodiscard]] bool init();
-
-    void updateKeyboard();
-    void updateMouse();
-};
 
 core::Scope<IPlatform> createPlatform(core::EventBus& bus)
 {
@@ -114,8 +94,15 @@ core::Scope<IWindow> SDLPlatform::createWindow(const WindowDesc& desc)
 
 void SDLPlatform::pollEvents()
 {
+    m_keyboard.pressed.reset();
+    m_keyboard.released.reset();
+
+    m_mouse.deltaX = 0.0f;
+    m_mouse.deltaY = 0.0f;
     m_mouse.scrollX = 0.0f;
     m_mouse.scrollY = 0.0f;
+    m_mouse.pressed = MouseButtons::None;
+    m_mouse.released = MouseButtons::None;
 
     SDL_Event event{};
     while (SDL_PollEvent(&event))
@@ -134,10 +121,37 @@ void SDLPlatform::pollEvents()
             m_events.enqueue(
                 core::WindowResizeEvent{
                     .windowId = event.window.windowID,
-                    .width = static_cast<std::uint32_t>(event.window.data1),
-                    .height = static_cast<std::uint32_t>(event.window.data2)
+                    .width = static_cast<std::uint32_t>(std::max(0, event.window.data1)),
+                    .height = static_cast<std::uint32_t>(std::max(0, event.window.data2))
                 });
             break;
+
+        case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
+        {
+            float scale{};
+            SDL_Window* window = SDL_GetWindowFromID(event.window.windowID);
+            if (window != nullptr)
+            {
+                scale = SDL_GetWindowDisplayScale(window);
+                if (scale == 0.0f)
+                {
+                    SUFFER_LOG_WARN(PlatformLogCategory, "SDL_GetWindowDisplayScale failed. {}", SDL_GetError());
+                    scale = 1.0f;
+                }
+            }
+            else
+            {
+                SUFFER_LOG_WARN(PlatformLogCategory, "SDL_GetWindowFromID ({}) failed. {}", event.window.windowID, SDL_GetError());
+                scale = 1.0f;
+            }
+
+            m_events.enqueue(
+                core::WindowDisplayScaleChangedEvent{
+                    .windowId = event.window.windowID,
+                    .scale = scale > 0.0f ? scale : 1.0f
+                });
+            break;
+        }
 
         case SDL_EVENT_WINDOW_MINIMIZED:
             m_events.enqueue(
@@ -164,6 +178,19 @@ void SDLPlatform::pollEvents()
             break;
 
         case SDL_EVENT_WINDOW_FOCUS_LOST:
+            resetInputState();
+            if (SDL_Window* window = SDL_GetWindowFromID(event.window.windowID))
+            {
+                if (!SDL_SetWindowRelativeMouseMode(window, false))
+                {
+                    SUFFER_LOG_WARN(PlatformLogCategory, "SDL_SetWindowRelativeMouseMode failed. {}", SDL_GetError());
+                }
+            }
+            else
+            {
+                SUFFER_LOG_WARN(PlatformLogCategory, "SDL_GetWindowFromID ({}) failed. {}", event.window.windowID, SDL_GetError());
+            }
+
             m_events.enqueue(
                 core::WindowFocusEvent{
                     .windowId = event.window.windowID,
@@ -171,18 +198,64 @@ void SDLPlatform::pollEvents()
                 });
             break;
 
-        case SDL_EVENT_MOUSE_WHEEL:
-            m_mouse.scrollX += event.wheel.x;
-            m_mouse.scrollY += event.wheel.y;
+        case SDL_EVENT_KEY_DOWN:
+            if (!event.key.repeat)
+            {
+                const auto sc = static_cast<std::size_t>(event.key.scancode);
+                if (sc < KeyboardState::ScancodeCount)
+                {
+                    m_keyboard.keys[sc] = true;
+                    m_keyboard.pressed[sc] = true;
+                }
+            }
             break;
+
+        case SDL_EVENT_KEY_UP:
+        {
+            const auto sc = static_cast<std::size_t>(event.key.scancode);
+            if (sc < KeyboardState::ScancodeCount)
+            {
+                m_keyboard.keys[sc] = false;
+                m_keyboard.released[sc] = true;
+            }
+            break;
+        }
+
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        {
+            const MouseButtons mask = toMouseButtons(event.button.button);
+            m_mouse.buttons |= mask;
+            m_mouse.pressed |= mask;
+            break;
+        }
+
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+        {
+            const MouseButtons mask = toMouseButtons(event.button.button);
+            m_mouse.buttons &= ~mask;
+            m_mouse.released |= mask;
+            break;
+        }
+
+        case SDL_EVENT_MOUSE_MOTION:
+            m_mouse.x = event.motion.x;
+            m_mouse.y = event.motion.y;
+            m_mouse.deltaX += event.motion.xrel;
+            m_mouse.deltaY += event.motion.yrel;
+            break;
+
+        case SDL_EVENT_MOUSE_WHEEL:
+        {
+            const float sign = (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) ? -1.0f : 1.0f;
+            m_mouse.scrollX += event.wheel.x * sign;
+            m_mouse.scrollY += event.wheel.y * sign;
+            break;
+        }
 
         default:
             break;
         }
     }
-
-    updateKeyboard();
-    updateMouse();
 }
 
 void SDLPlatform::close()
@@ -205,44 +278,26 @@ void SDLPlatform::setWindowRelativeMouseMode(IWindow& window, bool enabled)
     if (enabled)
     {
         SDL_GetRelativeMouseState(nullptr, nullptr);
+        m_mouse.deltaX = 0.0f;
+        m_mouse.deltaY = 0.0f;
     }
 }
 
-void SDLPlatform::updateKeyboard()
+void SDLPlatform::resetInputState() noexcept
 {
-    m_keyboard.prevKeys = m_keyboard.keys;
-    int numkeys = 0;
-    const bool* keys = SDL_GetKeyboardState(&numkeys);
-    const std::size_t count = std::min(static_cast<std::size_t>(numkeys), KeyboardState::ScancodeCount);
-    std::copy_n(keys, count, m_keyboard.keys.begin());
+    m_keyboard.released |= m_keyboard.keys;
+    m_keyboard.keys.reset();
+    m_keyboard.pressed.reset();
+
+    m_mouse.deltaX = 0.0f;
+    m_mouse.deltaY = 0.0f;
+    m_mouse.scrollX = 0.0f;
+    m_mouse.scrollY = 0.0f;
+    m_mouse.relativeModeEnabled = false;
+
+    m_mouse.released |= m_mouse.buttons;
+    m_mouse.buttons = MouseButtons::None;
+    m_mouse.pressed = MouseButtons::None;
 }
 
-void SDLPlatform::updateMouse()
-{
-    m_mouse.prevButtons = m_mouse.buttons;
-
-    SDL_MouseButtonFlags buttonFlags{};
-    float x{};
-    float y{};
-
-    if (m_mouse.relativeModeEnabled)
-    {
-        buttonFlags = SDL_GetRelativeMouseState(&x, &y);
-        m_mouse.x = 0;
-        m_mouse.y = 0;
-        m_mouse.deltaX = x;
-        m_mouse.deltaY = y;
-    }
-    else
-    {
-        buttonFlags = SDL_GetMouseState(&x, &y);
-        m_mouse.x = x;
-        m_mouse.y = y;
-        m_mouse.deltaX = 0;
-        m_mouse.deltaY = 0;
-    }
-
-    m_mouse.buttons = static_cast<MouseButtons>(buttonFlags);
 }
-
-} // namespace suffer::platform

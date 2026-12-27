@@ -3,12 +3,14 @@
 
 // std
 #include <time.h>
-#include <unistd.h>
 #include <cerrno>
 #include <cmath>
 #include <cstddef>
 #include <filesystem>
 #include <string>
+
+// deps
+#include <unistd.h>
 
 namespace suffer::core::os {
 

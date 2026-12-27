@@ -1,5 +1,6 @@
 #pragma once
 
+// deps
 #include <DirectXMath.h>
 
 #if defined(_MSC_VER) && !defined(_M_ARM) && !defined(_M_ARM64) && !defined(_M_HYBRID_X86_ARM64) && !defined(_M_ARM64EC) && !defined(_MANAGED) && !defined(_M_CEE) && (!defined(_M_IX86_FP) || (_M_IX86_FP > 1))
@@ -89,4 +90,4 @@ inline constexpr vecf32 Forward = { { { 0.0f, 0.0f, -1.0f, 0.0f } } };
 constexpr float toRadians(float degrees) noexcept { return degrees * (Pi / 180.0f); }
 constexpr float toDegrees(float radians) noexcept { return radians * (180.0f / Pi); }
 
-} // namespace suffer::math
+}

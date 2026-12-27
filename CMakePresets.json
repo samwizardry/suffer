@@ -9,8 +9,7 @@
       "installDir": "${sourceDir}/out/install/${presetName}",
       "cacheVariables": {
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "SUFFER_ENABLE_CLANG_TIDY": "ON"
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
     {
@@ -104,6 +103,7 @@
       ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
+        "SUFFER_ENABLE_CLANG_TIDY": "OFF",
         "SUFFER_WITH_D3D12": "ON"
       }
     },
@@ -116,6 +116,7 @@
       ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "SUFFER_ENABLE_CLANG_TIDY": "OFF",
         "SUFFER_WITH_D3D12": "ON"
       }
     },

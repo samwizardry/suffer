@@ -1,8 +1,10 @@
 #pragma once
 
+// std
 #include <format>
 #include <utility>
 
+// deps
 #include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
 
@@ -30,7 +32,7 @@ struct AssertReporter
     }
 };
 
-} // namespace suffer::core::detail
+}
 
 #if SUFFER_ENABLE_ASSERTS
 
