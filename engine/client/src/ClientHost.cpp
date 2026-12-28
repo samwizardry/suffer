@@ -2,23 +2,25 @@
 #include <suffer/client/ClientHost.h>
 
 // std
+#include <algorithm>
 #include <filesystem>
 
 // deps
-#include <suffer/client/ClientContext.h>
-#include <suffer/client/IApplication.h>
+#include <suffer/core/Log.h>
+#include <suffer/core/Timer.h>
 #include <suffer/core/events/EventBus.h>
 #include <suffer/core/events/Events.h>
 #include <suffer/core/events/EventScope.h>
-#include <suffer/core/Log.h>
-#include <suffer/core/Timer.h>
 #include <suffer/core/math/Math.h>
+#include <suffer/simulation/Systems.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
+#include <suffer/rhi/RHI.h>
+#include <suffer/renderer/DebugRenderer.h>
 #include <suffer/renderer/Renderer2D.h>
 #include <suffer/renderer/ShaderFactory.h>
-#include <suffer/rhi/RHI.h>
-#include <suffer/simulation/Systems.h>
+#include <suffer/client/ClientContext.h>
+#include <suffer/client/IApplication.h>
 
 // target
 #include "Constants.h"
@@ -47,6 +49,7 @@ ClientHost::ClientHost(const ClientHostDesc& desc,
 ClientHost::~ClientHost()
 {
     m_events.reset();
+    m_debugRenderer.reset();
     m_renderer2D.reset();
     m_shaderFactory.reset();
 }
@@ -77,7 +80,7 @@ int ClientHost::run()
     while (!m_platform->shouldClose())
     {
         timer.tick();
-        const auto deltaTime = static_cast<float>(timer.delta());
+        const float deltaTime{ std::min(timer.deltaF(), 0.1f) };
 
         m_platform->pollEvents();
         m_eventBus->dispatch();
@@ -99,6 +102,15 @@ int ClientHost::run()
                 m_renderer2D->drawQuad({}, math::matTranslation(-5.0f, 0.0f, 0.0f));
                 m_renderer2D->drawQuad({}, math::matTranslation(0.0f, 0.0f, 0.0f));
                 m_renderer2D->drawQuad({}, math::matTranslation(1.0f, 1.0f, 0.0f));
+
+                m_debugRenderer->clear();
+                m_debugRenderer->drawGrid(10.0f, 1.0f, renderer::DebugColors::Gray);
+
+                math::float4x4 identity{};
+                math::storeFloat4x4(&identity, math::matIdentity());
+                m_debugRenderer->drawAxes(identity, 2.0f);
+
+                m_renderer2D->renderDebug(*m_debugRenderer, *renderView);
 
                 m_renderer2D->endScene(m_renderDevice->getCurrentBackBuffer());
             }
@@ -143,6 +155,14 @@ bool ClientHost::init()
     if (!m_renderer2D)
     {
         SUFFER_LOG_ERROR(ClientHostLogCategory, "Failed to create Renderer2D.");
+        return false;
+    }
+
+    // Create debug renderer
+    m_debugRenderer = renderer::DebugRenderer::create(*m_renderDevice->getDevice(), *m_shaderFactory);
+    if (!m_debugRenderer)
+    {
+        SUFFER_LOG_ERROR(ClientHostLogCategory, "Failed to create DebugRenderer.");
         return false;
     }
 

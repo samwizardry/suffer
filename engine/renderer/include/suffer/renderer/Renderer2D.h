@@ -1,15 +1,18 @@
 #pragma once
 
+// std
 #include <cstdint>
 
+// deps
 #include <nvrhi/nvrhi.h>
-
 #include <suffer/core/Core.h>
 #include <suffer/core/math/MathTypes.h>
 #include <suffer/renderer/RenderView.h>
 #include <suffer/renderer/ShaderFactory.h>
 
 namespace suffer::renderer {
+
+class DebugRenderer;
 
 class Renderer2D
 {
@@ -75,6 +78,8 @@ public:
 
     void beginScene(const RenderView& view);
     void endScene(nvrhi::ITexture* backBuffer);
+
+    void renderDebug(DebugRenderer& debugRenderer, const RenderView& view);
 
     void SUFFER_MATH_CALLCONV drawQuad(math::fvec color, math::fmat transform);
 

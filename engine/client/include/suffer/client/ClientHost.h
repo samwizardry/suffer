@@ -1,18 +1,21 @@
 #pragma once
 
+// std
 #include <filesystem>
 
-#include <suffer/client/IApplication.h>
+// deps
 #include <suffer/core/Core.h>
 #include <suffer/core/events/EventBus.h>
 #include <suffer/core/events/Events.h>
 #include <suffer/core/events/EventScope.h>
+#include <suffer/simulation/World.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
+#include <suffer/rhi/RHI.h>
+#include <suffer/renderer/DebugRenderer.h>
 #include <suffer/renderer/Renderer2D.h>
 #include <suffer/renderer/ShaderFactory.h>
-#include <suffer/rhi/RHI.h>
-#include <suffer/simulation/World.h>
+#include <suffer/client/IApplication.h>
 
 namespace suffer::client {
 
@@ -37,6 +40,7 @@ private:
     // Эти поля создает сам ClientHost и владеет ими
     core::Scope<renderer::ShaderFactory> m_shaderFactory;
     core::Scope<renderer::Renderer2D> m_renderer2D;
+    core::Scope<renderer::DebugRenderer> m_debugRenderer;
 
     // Fields
     simulation::World m_world{};

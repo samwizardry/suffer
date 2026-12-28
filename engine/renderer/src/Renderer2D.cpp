@@ -1,18 +1,22 @@
+// decl
 #include <suffer/renderer/Renderer2D.h>
 
+// std
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
 
+// deps
 #include <nvrhi/utils.h>
-
 #include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
 #include <suffer/core/math/Math.h>
+#include <suffer/renderer/DebugRenderer.h>
 #include <suffer/renderer/RenderView.h>
 #include <suffer/renderer/ShaderFactory.h>
 
+// target
 #include "Constants.h"
 
 namespace suffer::renderer {
@@ -70,21 +74,18 @@ bool Renderer2D::init(ShaderFactory& shaderFactory, std::uint32_t width, std::ui
     }
 
     // Create input layout
-    std::vector<nvrhi::VertexAttributeDesc> ilDesc{};
-
-    ilDesc.push_back(nvrhi::VertexAttributeDesc{}
-        .setName("POSITION")
-        .setFormat(nvrhi::Format::RGB32_FLOAT)
-        .setOffset(offsetof(Vertex, position))
-        .setElementStride(sizeof(Vertex))
-    );
-
-    ilDesc.push_back(nvrhi::VertexAttributeDesc{}
-        .setName("COLOR")
-        .setFormat(nvrhi::Format::RGBA32_FLOAT)
-        .setOffset(offsetof(Vertex, color))
-        .setElementStride(sizeof(Vertex))
-    );
+    const std::array<nvrhi::VertexAttributeDesc, 2> ilDesc{
+        nvrhi::VertexAttributeDesc{}
+            .setName("POSITION")
+            .setFormat(nvrhi::Format::RGB32_FLOAT)
+            .setOffset(offsetof(Vertex, position))
+            .setElementStride(sizeof(Vertex)),
+        nvrhi::VertexAttributeDesc{}
+            .setName("COLOR")
+            .setFormat(nvrhi::Format::RGBA32_FLOAT)
+            .setOffset(offsetof(Vertex, color))
+            .setElementStride(sizeof(Vertex))
+    };
 
     m_il = m_device->createInputLayout(ilDesc.data(), static_cast<std::uint32_t>(ilDesc.size()), nullptr);
     if (!m_il)
@@ -350,6 +351,11 @@ void Renderer2D::endScene(nvrhi::ITexture* backBuffer)
 
     m_commandList->close();
     m_device->executeCommandList(m_commandList);
+}
+
+void Renderer2D::renderDebug(DebugRenderer& debugRenderer, const RenderView& view)
+{
+    debugRenderer.render(*m_commandList, *m_sceneFramebuffer, m_viewportState, view);
 }
 
 void SUFFER_MATH_CALLCONV Renderer2D::drawQuad(math::fvec color, math::fmat transform)
