@@ -9,6 +9,7 @@
 #include <suffer/simulation/World.h>
 #include <suffer/simulation/Components.h>
 #include <suffer/renderer/RenderView.h>
+#include <suffer/client/Components.h>
 
 namespace suffer::client {
 
@@ -16,17 +17,15 @@ void updateCameras(simulation::World& world, float aspectRatio)
 {
     auto view = world.getRegistry().view<
         const simulation::WorldTransformComponent,
-        simulation::CameraComponent,
-        simulation::CameraMatricesComponent>();
+        const CameraComponent,
+        CameraMatricesComponent>();
 
     for (const auto entity : view)
     {
         auto [worldTransform, camera, cameraMatrices] = view.get<
             const simulation::WorldTransformComponent,
-            simulation::CameraComponent,
-            simulation::CameraMatricesComponent>(entity);
-
-        camera.aspectRatio = aspectRatio;
+            CameraComponent,
+            CameraMatricesComponent>(entity);
 
         const math::mat worldMat = math::loadFloat4x4(&worldTransform.transform);
         const math::vec position = worldMat.r[3];
@@ -41,11 +40,11 @@ void updateCameras(simulation::World& world, float aspectRatio)
 
         if (camera.isOrtho)
         {
-            projMat = math::matOrthographicReversedZRH(camera.orthoSize * camera.aspectRatio, camera.orthoSize, camera.nearZ, camera.farZ);
+            projMat = math::matOrthographicReversedZRH(camera.orthoSize * aspectRatio, camera.orthoSize, camera.nearZ, camera.farZ);
         }
         else
         {
-            projMat = math::matPerspectiveReversedZForRH(camera.fovY, camera.aspectRatio, camera.nearZ, camera.farZ);
+            projMat = math::matPerspectiveReversedZForRH(camera.fovY, aspectRatio, camera.nearZ, camera.farZ);
         }
 
         math::storeFloat4x4(&cameraMatrices.proj, projMat);
@@ -57,15 +56,15 @@ std::optional<renderer::RenderView> buildRenderView(const simulation::World& wor
 {
     auto view = world.getRegistry().view<
         const simulation::WorldTransformComponent,
-        const simulation::CameraComponent,
-        const simulation::CameraMatricesComponent>();
+        const CameraComponent,
+        const CameraMatricesComponent>();
 
     for (const auto entity : view)
     {
         const auto [worldTransform, camera, cameraMatrices] = view.get<
             const simulation::WorldTransformComponent,
-            const simulation::CameraComponent,
-            const simulation::CameraMatricesComponent>(entity);
+            const CameraComponent,
+            const CameraMatricesComponent>(entity);
 
         if (!camera.isPrimary)
         {

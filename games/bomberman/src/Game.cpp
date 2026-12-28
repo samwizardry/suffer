@@ -8,6 +8,7 @@
 #include <suffer/simulation/Components.h>
 #include <suffer/platform/Input.h>
 #include <suffer/client/ClientContext.h>
+#include <suffer/client/Components.h>
 
 // target
 #include "Constants.h"
@@ -29,10 +30,10 @@ bool Game::onInit(suffer::client::ClientContext& context)
     transform.position.z = 5.0f;
 
     registry.emplace<suffer::simulation::WorldTransformComponent>(m_camera);
-    auto& camera = registry.emplace<suffer::simulation::CameraComponent>(m_camera);
+    auto& camera = registry.emplace<suffer::client::CameraComponent>(m_camera);
     camera.isPrimary = true;
 
-    registry.emplace<suffer::simulation::CameraMatricesComponent>(m_camera);
+    registry.emplace<suffer::client::CameraMatricesComponent>(m_camera);
 
     m_cameraController = suffer::core::createScope<CameraController>(m_camera);
 

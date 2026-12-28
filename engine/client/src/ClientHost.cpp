@@ -105,10 +105,7 @@ int ClientHost::run()
 
                 m_debugRenderer->clear();
                 m_debugRenderer->drawGrid(10.0f, 1.0f, renderer::DebugColors::Gray);
-
-                math::float4x4 identity{};
-                math::storeFloat4x4(&identity, math::matIdentity());
-                m_debugRenderer->drawAxes(identity, 2.0f);
+                m_debugRenderer->drawAxes(math::matIdentity(), 2.0f);
 
                 m_renderer2D->renderDebug(*m_debugRenderer, *renderView);
 

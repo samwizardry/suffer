@@ -81,8 +81,9 @@ public:
     DebugRenderer& operator=(DebugRenderer&&) = delete;
 
     void drawLine(const math::float3& a, const math::float3& b, std::uint32_t rgba8, bool depthTested = true);
+    void SUFFER_MATH_CALLCONV drawLine(math::fvec a, math::fvec b, std::uint32_t rgba8, bool depthTested = true);
     void drawBox(const math::float3& minBounds, const math::float3& maxBounds, std::uint32_t rgba8, bool depthTested = true);
-    void drawAxes(const math::float4x4& transform, float length = 1.0f, bool depthTested = true);
+    void SUFFER_MATH_CALLCONV drawAxes(math::fmat transform, float length = 1.0f, bool depthTested = true);
     void drawGrid(float halfExtent, float step, std::uint32_t rgba8, float y = 0.0f, bool depthTested = true);
 
     void render(

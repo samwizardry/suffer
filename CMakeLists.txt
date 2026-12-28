@@ -42,7 +42,7 @@ set_property(CACHE SUFFER_GAME PROPERTY STRINGS "bomberman")
 
 add_subdirectory("engine/core")
 add_subdirectory("engine/simulation")
-#add_subdirectory("apps/server")
+add_subdirectory("apps/server")
 
 if(SUFFER_BUILD_CLIENT)
     option(SUFFER_WITH_D3D12 "Build D3D12 RHI backend" ${WIN32})

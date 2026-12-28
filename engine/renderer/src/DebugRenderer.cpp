@@ -13,7 +13,7 @@
 #include <nvrhi/nvrhi.h>
 #include <suffer/core/Core.h>
 #include <suffer/core/Log.h>
-#include <suffer/core/math/MathTypes.h>
+#include <suffer/core/math/Math.h>
 #include <suffer/renderer/RenderView.h>
 #include <suffer/renderer/ShaderFactory.h>
 
@@ -202,6 +202,20 @@ void DebugRenderer::drawLine(const math::float3& a, const math::float3& b, std::
     target.push_back(DebugVertex{ .position = b, .colorRgba8 = rgba8 });
 }
 
+void SUFFER_MATH_CALLCONV DebugRenderer::drawLine(math::fvec a, math::fvec b, std::uint32_t rgba8, bool depthTested)
+{
+    auto& target = depthTested ? m_depthVertices : m_overlayVertices;
+
+    DebugVertex v1{ .colorRgba8 = rgba8 };
+    DebugVertex v2{ .colorRgba8 = rgba8 };
+
+    math::storeFloat3(&v1.position, a);
+    math::storeFloat3(&v2.position, b);
+
+    target.push_back(v1);
+    target.push_back(v2);
+}
+
 void DebugRenderer::drawBox(const math::float3& minBounds, const math::float3& maxBounds, std::uint32_t rgba8, bool depthTested)
 {
     const math::float3 c000{ minBounds.x, minBounds.y, minBounds.z };
@@ -231,13 +245,12 @@ void DebugRenderer::drawBox(const math::float3& minBounds, const math::float3& m
     drawLine(c001, c011, rgba8, depthTested);
 }
 
-void DebugRenderer::drawAxes(const math::float4x4& transform, float length, bool depthTested)
+void SUFFER_MATH_CALLCONV DebugRenderer::drawAxes(math::fmat transform, float length, bool depthTested)
 {
-    // Row-Major (DirectXMath): строки 0/1/2 — оси X/Y/Z, строка 3 — позиция
-    const math::float3 origin{ transform._41, transform._42, transform._43 };
-    const math::float3 xEnd{ origin.x + transform._11 * length, origin.y + transform._12 * length, origin.z + transform._13 * length };
-    const math::float3 yEnd{ origin.x + transform._21 * length, origin.y + transform._22 * length, origin.z + transform._23 * length };
-    const math::float3 zEnd{ origin.x + transform._31 * length, origin.y + transform._32 * length, origin.z + transform._33 * length };
+    auto origin = transform.r[3];
+    math::vec xEnd = math::vecAdd(origin, math::vecScale(transform.r[0], length));
+    math::vec yEnd = math::vecAdd(origin, math::vecScale(transform.r[1], length));
+    math::vec zEnd = math::vecAdd(origin, math::vecScale(transform.r[2], length));
 
     drawLine(origin, xEnd, DebugColors::Red, depthTested);
     drawLine(origin, yEnd, DebugColors::Green, depthTested);

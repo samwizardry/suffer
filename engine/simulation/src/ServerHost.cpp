@@ -2,13 +2,13 @@
 #include <suffer/simulation/ServerHost.h>
 
 // std
-#include <chrono>
+#include <atomic>
 #include <cstdint>
-#include <thread>
 
 // deps
+#include <suffer/core/Assert.h>
 #include <suffer/core/Log.h>
-#include <suffer/simulation/ISimulation.h>
+#include <suffer/core/os/OS.h>
 
 // target
 #include "Constants.h"
@@ -25,18 +25,73 @@ ServerHost::~ServerHost()
     m_simulation = nullptr;
 }
 
-void ServerHost::run(std::uint64_t maxTicks, double fixedDt)
+void ServerHost::run(const ServerHostConfig& config)
 {
-    SUFFER_LOG_INFO(SimulationLogCategory, "ServerHost started (headless simulation loop).");
-
-    const auto sleepDuration = std::chrono::duration<double>(fixedDt);
-    for (std::uint64_t tick = 1; maxTicks == 0 || tick <= maxTicks; ++tick)
+    SUFFER_ASSERT(config.fixedDt > 0.0);
+    if (config.fixedDt <= 0.0)
     {
-        m_simulation->fixedUpdate(tick, fixedDt);
-        std::this_thread::sleep_for(sleepDuration);
+        return;
     }
 
-    SUFFER_LOG_INFO(SimulationLogCategory, "ServerHost stopped cleanly.");
+    m_stopRequested.store(false, std::memory_order_relaxed);
+
+    SUFFER_LOG_INFO(ServerHostLogCategory, "Server started (fixedDt={:.4f}s, maxTicks={}).",
+        config.fixedDt, config.maxTicks);
+
+    std::uint64_t tick{ 0 };
+    double nextTickTime = core::os::nowSeconds();
+
+    while (!m_stopRequested.load(std::memory_order_relaxed))
+    {
+        ++tick;
+        const double tickStart = core::os::nowSeconds();
+
+        m_simulation->fixedUpdate(tick, config.fixedDt);
+
+        const double tickDuration = core::os::nowSeconds() - tickStart;
+        if (tickDuration > config.fixedDt)
+        {
+            SUFFER_LOG_WARN(ServerHostLogCategory, "Server hitch on tick #{}: {:.2f} ms (budget {:.2f} ms)",
+                tick, tickDuration * 1000.0, config.fixedDt * 1000.0);
+        }
+
+        if (config.maxTicks != 0 && tick >= config.maxTicks)
+        {
+            break;
+        }
+
+        if (m_stopRequested.load(std::memory_order_relaxed))
+        {
+            break;
+        }
+
+        nextTickTime += config.fixedDt;
+
+        const double now = core::os::nowSeconds();
+        const double maxLag = config.fixedDt * static_cast<double>(config.maxCatchUpTicks);
+        if (now > nextTickTime + maxLag)
+        {
+            SUFFER_LOG_WARN(ServerHostLogCategory, "Dropping {:.1f} ms of accumulated server lag.",
+                (now - nextTickTime) * 1000.0);
+            nextTickTime = now;
+        }
+        else if (now < nextTickTime)
+        {
+            core::os::sleepUntil(nextTickTime);
+        }
+    }
+
+    SUFFER_LOG_INFO(ServerHostLogCategory, "Server stopped cleanly after {} ticks.", tick);
 }
 
-} // namespace suffer::simulation
+void ServerHost::requestStop() noexcept
+{
+    m_stopRequested.store(true, std::memory_order_relaxed);
+}
+
+bool ServerHost::isStopRequested() const noexcept
+{
+    return m_stopRequested.load(std::memory_order_relaxed);
+}
+
+}

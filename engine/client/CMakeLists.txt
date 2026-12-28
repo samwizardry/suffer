@@ -7,6 +7,7 @@ target_sources(suffer-client
         FILES
             "include/suffer/client/ClientContext.h"
             "include/suffer/client/ClientHost.h"
+            "include/suffer/client/Components.h"
             "include/suffer/client/IApplication.h"
     PRIVATE
         "src/Constants.h"
