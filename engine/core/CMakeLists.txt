@@ -11,6 +11,7 @@ target_sources(suffer-core
             "include/suffer/core/Assert.h"
             "include/suffer/core/Core.h"
             "include/suffer/core/Log.h"
+            "include/suffer/core/Profile.h"
             "include/suffer/core/SlotMap.h"
             "include/suffer/core/Timer.h"
             "include/suffer/core/Utils.h"
@@ -47,3 +48,12 @@ target_compile_definitions(suffer-core PUBLIC
     $<$<CONFIG:RelWithDebInfo>:SUFFER_CONFIG_DEVELOPMENT=1>
     $<$<CONFIG:Release,MinSizeRel>:SUFFER_CONFIG_SHIPPING=1>
 )
+
+if(SUFFER_ENABLE_TRACY)
+    find_package(Tracy CONFIG REQUIRED)
+    target_link_libraries(suffer-core PUBLIC Tracy::TracyClient)
+    target_compile_definitions(suffer-core PUBLIC SUFFER_ENABLE_TRACY=1)
+    set_target_properties(Tracy::TracyClient PROPERTIES IMPORTED_GLOBAL TRUE)
+else()
+    target_compile_definitions(suffer-core PUBLIC SUFFER_ENABLE_TRACY=0)
+endif()

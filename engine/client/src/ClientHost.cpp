@@ -7,6 +7,7 @@
 
 // deps
 #include <suffer/core/Log.h>
+#include <suffer/core/Profile.h>
 #include <suffer/core/Timer.h>
 #include <suffer/core/events/EventBus.h>
 #include <suffer/core/events/Events.h>
@@ -85,6 +86,8 @@ ClientHost::~ClientHost()
 
 int ClientHost::run()
 {
+    SUFFER_PROFILE_THREAD("MainThread");
+
     const GpuIdleGuard gpuIdleGuard{ *m_renderDevice };
 
     if (!init())
@@ -112,51 +115,81 @@ int ClientHost::run()
 
     while (!m_platform->shouldClose())
     {
-        timer.tick();
-        const float deltaTime{ std::min(timer.deltaF(), 0.1f) };
-
-        m_platform->pollEvents();
-        m_eventBus->dispatch();
-
-        m_app->onUpdate(clientContext, deltaTime);
-        m_app->onFixedUpdate(clientContext);
-
-        simulation::updateWorldTransforms(m_world);
-        updateCameras(m_world, m_aspectRatio);
-
-        if (m_renderDevice->beginFrame())
         {
-            if (const auto renderView = buildRenderView(m_world))
+            SUFFER_PROFILE_ZONE_N("ClientHost::Frame");
+
+            timer.tick();
+            const float deltaTime{ std::min(timer.deltaF(), 0.1f) };
+
             {
-                m_warnedNoPrimaryCamera = false;
-
-                m_renderer2D->beginScene(*renderView);
-
-                m_renderer2D->drawQuad({}, math::matTranslation(-5.0f, 0.0f, 0.0f));
-                m_renderer2D->drawQuad({}, math::matTranslation(0.0f, 0.0f, 0.0f));
-                m_renderer2D->drawQuad({}, math::matTranslation(1.0f, 1.0f, 0.0f));
-
-                m_debugRenderer->clear();
-                m_debugRenderer->drawGrid(10.0f, 1.0f, renderer::DebugColors::Gray);
-                m_debugRenderer->drawAxes(math::matIdentity(), 2.0f);
-
-                m_renderer2D->renderDebug(*m_debugRenderer, *renderView);
-
-                m_renderer2D->endScene(m_renderDevice->getCurrentBackBuffer());
-            }
-            else if (!m_warnedNoPrimaryCamera)
-            {
-                SUFFER_LOG_WARN(ClientHostLogCategory, "No primary camera found in World.");
-                m_warnedNoPrimaryCamera = true;
+                SUFFER_PROFILE_ZONE_N("ClientHost::Events");
+                m_platform->pollEvents();
+                m_eventBus->dispatch();
             }
 
-            if (!m_renderDevice->endFrame())
             {
-                SUFFER_LOG_FATAL(ClientHostLogCategory, "IRenderDevice::endFrame() failed. Stopping client loop.");
-                exitCode = 1;
-                break;
+                SUFFER_PROFILE_ZONE_N("ClientHost::Update");
+                m_app->onUpdate(clientContext, deltaTime);
+                m_app->onFixedUpdate(clientContext);
+            }
+
+            {
+                SUFFER_PROFILE_ZONE_N("ClientHost::TransformsAndCameras");
+                simulation::updateWorldTransforms(m_world);
+                updateCameras(m_world, m_aspectRatio);
+            }
+
+            bool frameStarted = false;
+            {
+                SUFFER_PROFILE_ZONE_N("ClientHost::BeginFrame");
+                frameStarted = m_renderDevice->beginFrame();
+            }
+
+            if (frameStarted)
+            {
+                {
+                    SUFFER_PROFILE_ZONE_N("ClientHost::Render");
+                    if (const auto renderView = buildRenderView(m_world))
+                    {
+                        m_warnedNoPrimaryCamera = false;
+
+                        m_renderer2D->beginScene(*renderView);
+
+                        m_renderer2D->drawQuad({}, math::matTranslation(-5.0f, 0.0f, 0.0f));
+                        m_renderer2D->drawQuad({}, math::matTranslation(0.0f, 0.0f, 0.0f));
+                        m_renderer2D->drawQuad({}, math::matTranslation(1.0f, 1.0f, 0.0f));
+
+                        m_debugRenderer->clear();
+                        m_debugRenderer->drawGrid(10.0f, 1.0f, renderer::DebugColors::Gray);
+                        m_debugRenderer->drawAxes(math::matIdentity(), 2.0f);
+
+                        m_renderer2D->renderDebug(*m_debugRenderer, *renderView);
+
+                        m_renderer2D->endScene(m_renderDevice->getCurrentBackBuffer());
+                    }
+                    else if (!m_warnedNoPrimaryCamera)
+                    {
+                        SUFFER_LOG_WARN(ClientHostLogCategory, "No primary camera found in World.");
+                        m_warnedNoPrimaryCamera = true;
+                    }
+                }
+
+                bool frameEnded = false;
+                {
+                    SUFFER_PROFILE_ZONE_N("ClientHost::EndFrame");
+                    frameEnded = m_renderDevice->endFrame();
+                }
+
+                if (!frameEnded)
+                {
+                    SUFFER_LOG_FATAL(ClientHostLogCategory, "IRenderDevice::endFrame() failed. Stopping client loop.");
+                    exitCode = 1;
+                    break;
+                }
             }
         }
+
+        SUFFER_PROFILE_FRAME();
     }
 
     m_renderDevice->getDevice()->waitForIdle();

@@ -20,6 +20,7 @@ option(SUFFER_BUILD_CLIENT "Build client-only engine modules and runtime" ON)
 option(SUFFER_BUILD_EDITOR "Build editor application (Windows only)" OFF)
 option(SUFFER_BUILD_TESTS "Build unit tests" ON)
 option(SUFFER_ENABLE_CLANG_TIDY "Run clang-tidy during build" OFF)
+option(SUFFER_ENABLE_TRACY "Enable Tracy profiler instrumentation" OFF)
 
 set(SUFFER_GAME "bomberman" CACHE STRING "Active game built into runtime and server")
 set_property(CACHE SUFFER_GAME PROPERTY STRINGS "bomberman")
@@ -41,6 +42,10 @@ if(SUFFER_ENABLE_CLANG_TIDY)
         message(FATAL_ERROR "SUFFER_ENABLE_CLANG_TIDY=ON, but clang-tidy was not found in PATH")
     endif()
     message(STATUS "Clang-Tidy enabled: ${SUFFER_CLANG_TIDY_EXE}")
+endif()
+
+if(SUFFER_ENABLE_TRACY AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    message(FATAL_ERROR "SUFFER_ENABLE_TRACY=ON is not allowed in Release (Shipping) builds")
 endif()
 
 #-------------------------------------------------------------------------------

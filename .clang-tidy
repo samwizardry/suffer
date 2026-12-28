@@ -18,5 +18,5 @@ HeaderFilterRegex: '.*[/\\](engine|games|apps|tests)[/\\].*'
 FormatStyle: none
 
 CheckOptions:
-    misc-include-cleaner.IgnoreHeaders: 'DirectXMath.*;spdlog[/\\].*;entt[/\\].*;SDL3[/\\].*;nvrhi[/\\].*;directx[/\\].*;directx-dxc[/\\].*;catch2[/\\].*;imgui.*;windows\.h;wrl[/\\].*;dxgi.*;(um|shared|winrt)[/\\].*'
+    misc-include-cleaner.IgnoreHeaders: 'catch2[/\\].*;DirectXMath.*;directx[/\\].*;directx-dxc[/\\].*;dxgi.*;entt[/\\].*;imgui.*;nvrhi[/\\].*;spdlog[/\\].*;SDL3[/\\].*;tracy[/\\].*;windows\.h;wrl[/\\].*;(um|shared|winrt)[/\\].*'
 ...

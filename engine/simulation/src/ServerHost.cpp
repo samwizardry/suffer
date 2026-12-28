@@ -8,6 +8,7 @@
 // deps
 #include <suffer/core/Assert.h>
 #include <suffer/core/Log.h>
+#include <suffer/core/Profile.h>
 #include <suffer/core/os/OS.h>
 
 // target
@@ -27,6 +28,8 @@ ServerHost::~ServerHost()
 
 void ServerHost::run(const ServerHostConfig& config)
 {
+    SUFFER_PROFILE_THREAD("ServerSimThread");
+
     SUFFER_ASSERT(config.fixedDt > 0.0);
     if (config.fixedDt <= 0.0)
     {
@@ -46,9 +49,15 @@ void ServerHost::run(const ServerHostConfig& config)
         ++tick;
         const double tickStart = core::os::nowSeconds();
 
-        m_simulation->fixedUpdate(tick, config.fixedDt);
+        {
+            SUFFER_PROFILE_ZONE_N("ServerHost::FixedUpdate");
+            m_simulation->fixedUpdate(tick, config.fixedDt);
+        }
 
         const double tickDuration = core::os::nowSeconds() - tickStart;
+
+        SUFFER_PROFILE_PLOT("Server/TickMs", tickDuration * 1000.0);
+
         if (tickDuration > config.fixedDt)
         {
             SUFFER_LOG_WARN(ServerHostLogCategory, "Server hitch on tick #{}: {:.2f} ms (budget {:.2f} ms)",
@@ -77,8 +86,11 @@ void ServerHost::run(const ServerHostConfig& config)
         }
         else if (now < nextTickTime)
         {
+            SUFFER_PROFILE_ZONE_N("ServerHost::SleepUntil");
             core::os::sleepUntil(nextTickTime);
         }
+
+        SUFFER_PROFILE_FRAME_N("ServerTick");
     }
 
     SUFFER_LOG_INFO(ServerHostLogCategory, "Server stopped cleanly after {} ticks.", tick);

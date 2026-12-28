@@ -71,6 +71,7 @@ function(suffer_configure_app target_name)
     cmake_parse_arguments(ARG "WITH_D3D12" "" "DEPS" ${ARGN})
 
     suffer_apply_common_settings(${target_name})
+    suffer_copy_tracy_dll(${target_name})
 
     if(ARG_DEPS)
         target_link_libraries(${target_name} PRIVATE ${ARG_DEPS})
@@ -94,10 +95,24 @@ endfunction()
 
 function(suffer_configure_test target_name)
     cmake_parse_arguments(ARG "" "" "DEPS" ${ARGN})
+
     suffer_apply_common_settings(${target_name})
+
     target_link_libraries(${target_name} PRIVATE
         Catch2::Catch2WithMain
         ${ARG_DEPS}
     )
+
+    suffer_copy_tracy_dll(${target_name})
     catch_discover_tests(${target_name})
+endfunction()
+
+function(suffer_copy_tracy_dll target_name)
+    if(WIN32 AND SUFFER_ENABLE_TRACY AND TARGET Tracy::TracyClient)
+        add_custom_command(TARGET ${target_name} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "$<TARGET_FILE:Tracy::TracyClient>"
+                "$<TARGET_FILE_DIR:${target_name}>/"
+        )
+    endif()
 endfunction()

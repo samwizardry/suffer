@@ -15,6 +15,29 @@
         "catch2"
       ]
     },
+    "profiling": {
+      "description": "Profiling dependencies.",
+      "dependencies": [
+        {
+          "name": "tracy",
+          "features": [
+            "on-demand"
+          ]
+        }
+      ]
+    },
+    "dev-tools": {
+      "description": "Client developer UI tools.",
+      "dependencies": [
+        {
+          "name": "imgui",
+          "features": [
+            "docking-experimental",
+            "sdl3-binding"
+          ]
+        }
+      ]
+    },
     "client": {
       "description": "Client dependencies.",
       "dependencies": [
@@ -31,13 +54,6 @@
         {
           "name": "directx-dxc",
           "platform": "windows"
-        },
-        {
-          "name": "imgui",
-          "features": [
-            "docking-experimental",
-            "sdl3-binding"
-          ]
         }
       ]
     }
