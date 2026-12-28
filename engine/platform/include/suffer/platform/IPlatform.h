@@ -1,5 +1,9 @@
 #pragma once
 
+// std
+#include <string_view>
+
+// deps
 #include <suffer/core/Core.h>
 #include <suffer/core/events/EventBus.h>
 #include <suffer/platform/IWindow.h>
@@ -33,5 +37,6 @@ protected:
 };
 
 [[nodiscard]] core::Scope<IPlatform> createPlatform(core::EventBus& bus);
+void showFatalErrorDialog(std::string_view title, std::string_view message);
 
-} // namespace suffer::platform
+}

@@ -52,6 +52,13 @@ core::Scope<IPlatform> createPlatform(core::EventBus& bus)
     return SDLPlatform::create(bus);
 }
 
+void showFatalErrorDialog(std::string_view title, std::string_view message)
+{
+    const std::string titleStr{ title };
+    const std::string messageStr{ message };
+    (void)SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, titleStr.c_str(), messageStr.c_str(), nullptr);
+}
+
 SDLPlatform::SDLPlatform(core::EventBus& bus)
     : m_events{ bus }
 {
@@ -260,9 +267,7 @@ void SDLPlatform::pollEvents()
 
 void SDLPlatform::close()
 {
-    SDL_Event event{};
-    event.type = SDL_EVENT_QUIT;
-    SDL_PushEvent(&event);
+    m_shouldClose = true;
 }
 
 void SDLPlatform::setWindowRelativeMouseMode(IWindow& window, bool enabled)
