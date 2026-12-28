@@ -6,13 +6,13 @@
 
 // deps
 #include <suffer/core/math/Math.h>
+#include <suffer/simulation/Components.h>
+#include <suffer/simulation/World.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/Input.h>
-#include <suffer/simulation/World.h>
-#include <suffer/simulation/Components.h>
 #include <suffer/client/ClientContext.h>
 
-namespace games::bomberman {
+namespace games::bm::client {
 
 CameraController::CameraController(suffer::simulation::Entity camera)
     : m_camera{ camera }
@@ -83,4 +83,4 @@ void CameraController::update(suffer::client::ClientContext& context, float delt
     }
 }
 
-} // namespace games::bomberman
+}

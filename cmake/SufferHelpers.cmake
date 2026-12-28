@@ -68,7 +68,7 @@ function(suffer_configure_module target_name)
 endfunction()
 
 function(suffer_configure_app target_name)
-    cmake_parse_arguments(ARG "" "" "DEPS" ${ARGN})
+    cmake_parse_arguments(ARG "WITH_D3D12" "" "DEPS" ${ARGN})
 
     suffer_apply_common_settings(${target_name})
 
@@ -80,7 +80,7 @@ function(suffer_configure_app target_name)
         target_sources(${target_name} PRIVATE "${CMAKE_SOURCE_DIR}/cmake/SegmentHeap.manifest")
     endif()
 
-    if(WIN32 AND TARGET Microsoft::DirectX12-Core)
+    if(ARG_WITH_D3D12 AND WIN32 AND TARGET Microsoft::DirectX12-Core)
         add_custom_command(TARGET ${target_name} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${target_name}>/D3D12"
             COMMAND ${CMAKE_COMMAND} -E copy_if_different

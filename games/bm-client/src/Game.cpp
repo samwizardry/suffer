@@ -1,5 +1,5 @@
 // decl
-#include <games/bomberman/Game.h>
+#include <games/bm/client/Game.h>
 
 // deps
 #include <suffer/core/Core.h>
@@ -14,7 +14,7 @@
 #include "Constants.h"
 #include "CameraController.h"
 
-namespace games::bomberman {
+namespace games::bm::client {
 
 Game::Game() = default;
 Game::~Game() = default;
@@ -66,4 +66,4 @@ void Game::onShutdown([[maybe_unused]] suffer::client::ClientContext& context)
     m_camera = suffer::simulation::NullEntity;
 }
 
-} // namespace games::bomberman
+}

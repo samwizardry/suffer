@@ -6,10 +6,15 @@
   "dependencies": [
     "spdlog",
     "directxmath",
-    "catch2",
     "entt"
   ],
   "features": {
+    "tests": {
+      "description": "Unit testing dependencies.",
+      "dependencies": [
+        "catch2"
+      ]
+    },
     "client": {
       "description": "Client dependencies.",
       "dependencies": [

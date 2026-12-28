@@ -1,11 +1,12 @@
 #pragma once
 
-#include <suffer/client/ClientContext.h>
-#include <suffer/client/IApplication.h>
+// deps
 #include <suffer/core/Core.h>
 #include <suffer/simulation/World.h>
+#include <suffer/client/ClientContext.h>
+#include <suffer/client/IApplication.h>
 
-namespace games::bomberman {
+namespace games::bm::client {
 
 class CameraController;
 
@@ -30,4 +31,4 @@ public:
     void onShutdown(suffer::client::ClientContext& context) override;
 };
 
-} // namespace games::bomberman
+}

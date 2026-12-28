@@ -6,10 +6,16 @@ target_sources(runtime
         "src/Runtime.cpp"
 )
 
+set(runtime_app_flags)
+if(SUFFER_WITH_D3D12)
+    list(APPEND runtime_app_flags WITH_D3D12)
+endif()
+
 suffer_configure_app(runtime
+    ${runtime_app_flags}
     DEPS
         suffer::client
-        ${SUFFER_ACTIVE_GAME_TARGET}
+        ${SUFFER_ACTIVE_GAME_CLIENT_TARGET}
 )
 
 target_compile_definitions(runtime PRIVATE

@@ -20,7 +20,7 @@
 #include <suffer/client/IApplication.h>
 
 #ifdef SUFFER_GAME_BOMBERMAN
-#include <games/bomberman/Game.h>
+#include <games/bm/client/Game.h>
 #else
 #error "No SUFFER_GAME_* macro defined!"
 #endif
@@ -140,7 +140,7 @@ suffer::core::Scope<suffer::rhi::IShaderCompiler> createShaderCompiler()
 suffer::core::Scope<suffer::client::IApplication> createApplication()
 {
 #ifdef SUFFER_GAME_BOMBERMAN
-    return suffer::core::createScope<games::bomberman::Game>();
+    return suffer::core::createScope<games::bm::client::Game>();
 #else
     return nullptr;
 #endif

@@ -1,11 +1,11 @@
-add_library(suffer-game-bomberman STATIC)
+add_library(games-bm-client STATIC)
 
-target_sources(suffer-game-bomberman
+target_sources(games-bm-client
     PUBLIC
         FILE_SET HEADERS
         BASE_DIRS include
         FILES
-            "include/games/bomberman/Game.h"
+            "include/games/bm/client/Game.h"
     PRIVATE
         "src/Constants.h"
         "src/CameraController.h"
@@ -13,8 +13,9 @@ target_sources(suffer-game-bomberman
         "src/Game.cpp"
 )
 
-suffer_configure_module(suffer-game-bomberman
-    ALIAS games::bomberman
+suffer_configure_module(games-bm-client
+    ALIAS games::bm-client
     PUBLIC_DEPS
+        games::bm-sim
         suffer::client
 )

@@ -9,7 +9,8 @@
       "installDir": "${sourceDir}/out/install/${presetName}",
       "cacheVariables": {
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "SUFFER_ENABLE_CLANG_TIDY": "OFF"
       }
     },
     {
@@ -41,166 +42,136 @@
       }
     },
     {
-      "name": "headless-base",
+      "name": "headless-dev",
       "hidden": true,
       "cacheVariables": {
         "SUFFER_BUILD_CLIENT": "OFF",
         "SUFFER_BUILD_EDITOR": "OFF",
-        "VCPKG_MANIFEST_FEATURES": "",
-        "VCPKG_INSTALLED_DIR": "${sourceDir}/out/vcpkg/headless"
+        "SUFFER_BUILD_TESTS": "ON",
+        "VCPKG_MANIFEST_FEATURES": "tests",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/out/vcpkg/headless-dev"
       }
     },
     {
-      "name": "client-base",
+      "name": "headless-shipping",
+      "hidden": true,
+      "cacheVariables": {
+        "SUFFER_BUILD_CLIENT": "OFF",
+        "SUFFER_BUILD_EDITOR": "OFF",
+        "SUFFER_BUILD_TESTS": "OFF",
+        "VCPKG_MANIFEST_FEATURES": "",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/out/vcpkg/headless-shipping"
+      }
+    },
+    {
+      "name": "client-dev",
       "hidden": true,
       "cacheVariables": {
         "SUFFER_BUILD_CLIENT": "ON",
         "SUFFER_BUILD_EDITOR": "OFF",
+        "SUFFER_BUILD_TESTS": "ON",
+        "VCPKG_MANIFEST_FEATURES": "client;tests",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/out/vcpkg/client-dev"
+      }
+    },
+    {
+      "name": "client-shipping",
+      "hidden": true,
+      "cacheVariables": {
+        "SUFFER_BUILD_CLIENT": "ON",
+        "SUFFER_BUILD_EDITOR": "OFF",
+        "SUFFER_BUILD_TESTS": "OFF",
         "VCPKG_MANIFEST_FEATURES": "client",
-        "VCPKG_INSTALLED_DIR": "${sourceDir}/out/vcpkg/client"
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/out/vcpkg/client-shipping"
       }
     },
     {
       "name": "editor-base",
       "hidden": true,
+      "inherits": "client-shipping",
       "cacheVariables": {
-        "SUFFER_BUILD_CLIENT": "ON",
-        "SUFFER_BUILD_EDITOR": "ON",
-        "VCPKG_MANIFEST_FEATURES": "client",
-        "VCPKG_INSTALLED_DIR": "${sourceDir}/out/vcpkg/client"
+        "SUFFER_BUILD_EDITOR": "ON"
       }
     },
     {
       "name": "win-x64-headless-debug",
-      "displayName": "Win x64 Headless (Debug)",
-      "hidden": true,
-      "inherits": [
-        "windows-base",
-        "headless-base"
-      ],
+      "inherits": [ "windows-base", "headless-dev" ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
       "name": "win-x64-headless-release",
-      "displayName": "Win x64 Headless (Release)",
-      "hidden": true,
-      "inherits": [
-        "windows-base",
-        "headless-base"
-      ],
+      "inherits": [ "windows-base", "headless-shipping" ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
     },
     {
       "name": "win-x64-client-debug",
-      "displayName": "Win x64 Client (Debug)",
-      "inherits": [
-        "windows-base",
-        "client-base"
-      ],
+      "inherits": [ "windows-base", "client-dev" ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "SUFFER_ENABLE_CLANG_TIDY": "OFF",
-        "SUFFER_WITH_D3D12": "ON"
+        "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
       "name": "win-x64-client-development",
-      "displayName": "Win x64 Client (Development)",
-      "inherits": [
-        "windows-base",
-        "client-base"
-      ],
+      "inherits": [ "windows-base", "client-dev" ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "SUFFER_ENABLE_CLANG_TIDY": "OFF",
-        "SUFFER_WITH_D3D12": "ON"
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
       }
     },
     {
       "name": "win-x64-client-release",
-      "displayName": "Win x64 Client (Release)",
-      "inherits": [
-        "windows-base",
-        "client-base"
-      ],
+      "inherits": [ "windows-base", "client-shipping" ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
     },
     {
       "name": "win-x64-editor-debug",
-      "displayName": "Win x64 Editor (Debug)",
       "hidden": true,
-      "inherits": [
-        "windows-base",
-        "editor-base"
-      ],
+      "inherits": [ "windows-base", "editor-base" ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "SUFFER_WITH_D3D12": "ON"
+        "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
       "name": "win-x64-editor-release",
-      "displayName": "Win x64 Editor (Release)",
       "hidden": true,
-      "inherits": [
-        "windows-base",
-        "editor-base"
-      ],
+      "inherits": [ "windows-base", "editor-base" ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
     },
     {
       "name": "linux-x64-headless-debug",
-      "displayName": "Linux x64 Headless (Debug)",
       "hidden": true,
-      "inherits": [
-        "linux-base",
-        "headless-base"
-      ],
+      "inherits": [ "linux-base", "headless-dev" ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
       "name": "linux-x64-headless-release",
-      "displayName": "Linux x64 Headless (Release)",
       "hidden": true,
-      "inherits": [
-        "linux-base",
-        "headless-base"
-      ],
+      "inherits": [ "linux-base", "headless-shipping" ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
     },
     {
       "name": "linux-x64-client-debug",
-      "displayName": "Linux x64 Client (Debug)",
       "hidden": true,
-      "inherits": [
-        "linux-base",
-        "client-base"
-      ],
+      "inherits": [ "linux-base", "client-dev" ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "SUFFER_WITH_D3D12": "OFF"
+        "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
       "name": "linux-x64-client-release",
-      "displayName": "Linux x64 Client (Release)",
       "hidden": true,
-      "inherits": [
-        "linux-base",
-        "client-base"
-      ],
+      "inherits": [ "linux-base", "client-shipping" ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
@@ -209,13 +180,11 @@
   "buildPresets": [
     {
       "name": "win-x64-headless-debug",
-      "configurePreset": "win-x64-headless-debug",
-      "hidden": true
+      "configurePreset": "win-x64-headless-debug"
     },
     {
       "name": "win-x64-headless-release",
-      "configurePreset": "win-x64-headless-release",
-      "hidden": true
+      "configurePreset": "win-x64-headless-release"
     },
     {
       "name": "win-x64-client-debug",

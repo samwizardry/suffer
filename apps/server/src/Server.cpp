@@ -1,43 +1,56 @@
-// std
-#include <cstdint>
-
 // deps
 #include <suffer/core/Log.h>
-#include <suffer/simulation/ISimulation.h>
 #include <suffer/simulation/ServerHost.h>
+
+#ifdef SUFFER_GAME_BOMBERMAN
+#include <games/bm/sim/BombermanSim.h>
+#else
+#error "No SUFFER_GAME_* macro defined!"
+#endif
 
 namespace {
 
 inline constexpr suffer::core::LogCategory ServerLogCategory{ .name = "Server" };
 
-class DummySimulation final : public suffer::simulation::ISimulation {
-public:
-    void fixedUpdate(std::uint64_t tick, double fixedDt) override
+struct LogGuard
+{
+    explicit LogGuard(const suffer::core::LogConfig& config = {})
     {
-        SUFFER_LOG_INFO(ServerLogCategory, "Server tick #{} (dt={})", tick, fixedDt);
+        suffer::core::Log::init(config);
     }
+
+    ~LogGuard()
+    {
+        suffer::core::Log::shutdown();
+    }
+
+    LogGuard(const LogGuard&) = delete;
+    LogGuard& operator=(const LogGuard&) = delete;
+    LogGuard(LogGuard&&) = delete;
+    LogGuard& operator=(LogGuard&&) = delete;
 };
 
 }
 
 int main()
 {
-    suffer::core::Log::init();
-
-    //SUFFER_LOG_INFO(RuntimeLogCategory, "Initializing server...");
-
-    DummySimulation sim;
-
-    suffer::simulation::ServerHost host(sim);
-    suffer::simulation::ServerHostConfig cfg{
-        .fixedDt = 0.25f,
-        .maxTicks = 5,
-        .maxCatchUpTicks = 4
+    const LogGuard logGuard{
+           {
+               .appName = "server",
+               .flushOnLevel = suffer::core::LogLevel::Info
+           }
     };
 
-    host.run(cfg);
+    SUFFER_LOG_INFO(ServerLogCategory, "Starting suffer dedicated server...");
 
-    suffer::core::Log::shutdown();
+#ifdef SUFFER_GAME_BOMBERMAN
+    games::bm::sim::BombermanSim simulation{};
+#endif
+
+    suffer::simulation::ServerHost host{ simulation };
+    host.run({ .fixedDt = 1.0 / 60.0, .maxTicks = 60 });
+
+    SUFFER_LOG_INFO(ServerLogCategory, "Server exited cleanly.");
 
     return 0;
 }

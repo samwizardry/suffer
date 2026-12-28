@@ -1,9 +1,10 @@
 #pragma once
 
-#include <suffer/client/ClientContext.h>
+// deps
 #include <suffer/simulation/World.h>
+#include <suffer/client/ClientContext.h>
 
-namespace games::bomberman {
+namespace games::bm::client {
 
 class CameraController
 {
@@ -24,4 +25,4 @@ public:
     void update(suffer::client::ClientContext& context, float deltaTime);
 };
 
-} // namespace games::bomberman
+}
