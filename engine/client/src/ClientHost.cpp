@@ -26,6 +26,35 @@
 #include "Constants.h"
 #include "Systems.h"
 
+namespace {
+
+struct GpuIdleGuard
+{
+private:
+    suffer::rhi::IRenderDevice* m_renderDevice{ nullptr };
+
+public:
+    explicit GpuIdleGuard(suffer::rhi::IRenderDevice& renderDevice)
+        : m_renderDevice{ &renderDevice }
+    {
+    }
+
+    ~GpuIdleGuard()
+    {
+        if (m_renderDevice->getDevice() != nullptr)
+        {
+            m_renderDevice->getDevice()->waitForIdle();
+        }
+    }
+
+    GpuIdleGuard(const GpuIdleGuard&) = delete;
+    GpuIdleGuard& operator=(const GpuIdleGuard&) = delete;
+    GpuIdleGuard(GpuIdleGuard&&) = delete;
+    GpuIdleGuard& operator=(GpuIdleGuard&&) = delete;
+};
+
+}
+
 namespace suffer::client {
 
 ClientHost::ClientHost(const ClientHostDesc& desc,
@@ -56,6 +85,8 @@ ClientHost::~ClientHost()
 
 int ClientHost::run()
 {
+    const GpuIdleGuard gpuIdleGuard{ *m_renderDevice };
+
     if (!init())
     {
         return 1;
@@ -73,6 +104,8 @@ int ClientHost::run()
     {
         return 1;
     }
+
+    int exitCode = 0;
 
     core::Timer timer{};
     timer.start();
@@ -117,15 +150,19 @@ int ClientHost::run()
                 m_warnedNoPrimaryCamera = true;
             }
 
-            (void)m_renderDevice->endFrame();
+            if (!m_renderDevice->endFrame())
+            {
+                SUFFER_LOG_FATAL(ClientHostLogCategory, "IRenderDevice::endFrame() failed. Stopping client loop.");
+                exitCode = 1;
+                break;
+            }
         }
     }
 
     m_renderDevice->getDevice()->waitForIdle();
-
     m_app->onShutdown(clientContext);
 
-    return 0;
+    return exitCode;
 }
 
 bool ClientHost::init()
@@ -144,8 +181,10 @@ bool ClientHost::init()
         return false;
     }
 
-    // Create 2D renderer
     const rhi::RenderDeviceDesc& rdDesc = m_renderDevice->getDesc();
+    updateAspectRatio(rdDesc.backBufferWidth, rdDesc.backBufferHeight);
+
+    // Create 2D renderer
     m_renderer2D = renderer::Renderer2D::create(*m_renderDevice->getDevice(), *m_shaderFactory,
         rdDesc.backBufferWidth, rdDesc.backBufferHeight, rdDesc.swapChainFormat);
 
@@ -163,17 +202,24 @@ bool ClientHost::init()
         return false;
     }
 
-    m_aspectRatio = static_cast<float>(rdDesc.backBufferWidth) / static_cast<float>(rdDesc.backBufferHeight);
-
     // Events
-    m_events.subscribe(this, &ClientHost::onResize);
+    m_events.subscribe(this, &ClientHost::onSwapChainResize);
+    m_events.subscribe(this, &ClientHost::onWindowClose);
 
     return true;
 }
 
-void ClientHost::onResize(const core::SwapChainResizeEvent& event)
+void ClientHost::updateAspectRatio(std::uint32_t width, std::uint32_t height) noexcept
 {
-    SUFFER_LOG_DEBUG(ClientHostLogCategory, "onResize ({}, {})", event.width, event.height);
+    if (width > 0 && height > 0)
+    {
+        m_aspectRatio = static_cast<float>(width) / static_cast<float>(height);
+    }
+}
+
+void ClientHost::onSwapChainResize(const core::SwapChainResizeEvent& event)
+{
+    SUFFER_LOG_DEBUG(ClientHostLogCategory, "onSwapChainResize ({}, {})", event.width, event.height);
 
     if (event.width == 0 || event.height == 0)
     {
@@ -185,7 +231,18 @@ void ClientHost::onResize(const core::SwapChainResizeEvent& event)
         SUFFER_LOG_ERROR(ClientHostLogCategory, "Failed to create render targets for Renderer2D.");
     }
 
-    m_aspectRatio = static_cast<float>(event.width) / static_cast<float>(event.height);
+    updateAspectRatio(event.width, event.height);
+}
+
+void ClientHost::onWindowClose(const core::WindowCloseEvent& event)
+{
+    SUFFER_LOG_DEBUG(ClientHostLogCategory, "onWindowClose");
+
+    if (event.windowId == m_window->getWindowId())
+    {
+        SUFFER_LOG_INFO(ClientHostLogCategory, "Window close requested (windowId={}).", event.windowId);
+        m_platform->close();
+    }
 }
 
 }

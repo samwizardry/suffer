@@ -1,6 +1,7 @@
 #pragma once
 
 // std
+#include <cstdint>
 #include <filesystem>
 
 // deps
@@ -70,7 +71,10 @@ public:
 private:
     [[nodiscard]] bool init();
 
-    void onResize(const core::SwapChainResizeEvent& event);
+    void updateAspectRatio(std::uint32_t width, std::uint32_t height) noexcept;
+
+    void onWindowClose(const core::WindowCloseEvent& event);
+    void onSwapChainResize(const core::SwapChainResizeEvent& event);
 };
 
-} // namespace suffer::client
+}

@@ -28,7 +28,6 @@ SUFFER_D3D12_AGILITY_EXPORTS;
 namespace {
 
 suffer::core::Scope<suffer::rhi::IRenderDevice> createRenderDevice(
-    const suffer::platform::WindowDesc& windowDesc,
     suffer::platform::IWindow& window,
     suffer::core::EventBus& eventBus)
 {
@@ -41,8 +40,9 @@ suffer::core::Scope<suffer::rhi::IRenderDevice> createRenderDevice(
     renderDeviceDesc.logBufferLifetime = SUFFER_ENABLE_GPU_VALIDATION;
     renderDeviceDesc.enableNvrhiValidationLayer = SUFFER_ENABLE_GPU_VALIDATION;
 
-    renderDeviceDesc.backBufferWidth = windowDesc.width;
-    renderDeviceDesc.backBufferHeight = windowDesc.height;
+    auto size = window.getPixelSize();
+    renderDeviceDesc.backBufferWidth = size.width;
+    renderDeviceDesc.backBufferHeight = size.height;
 
     renderDeviceDesc.vsyncEnabled = true;
 
@@ -111,7 +111,7 @@ int main()
     SUFFER_LOG_INFO(RuntimeLogCategory, "Window created.");
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Creating render device.");
-    suffer::core::Scope<suffer::rhi::IRenderDevice> renderDevice = createRenderDevice(windowDesc, *window, *eventBus);
+    suffer::core::Scope<suffer::rhi::IRenderDevice> renderDevice = createRenderDevice(*window, *eventBus);
     if (!renderDevice)
     {
         SUFFER_LOG_FATAL(RuntimeLogCategory, "Failed to create render device!");
