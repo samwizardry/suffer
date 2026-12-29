@@ -1,7 +1,7 @@
 #pragma once
 
 // deps
-#include <suffer/core/SlotMap.h>
+#include <suffer/core/containers/SlotMap.h>
 
 namespace suffer::renderer {
 

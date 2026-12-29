@@ -10,6 +10,7 @@
 #include <suffer/core/Log.h>
 #include <suffer/core/Profile.h>
 #include <suffer/core/os/OS.h>
+#include <suffer/simulation/ISimulation.h>
 
 // target
 #include "Constants.h"

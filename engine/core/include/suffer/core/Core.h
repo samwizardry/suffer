@@ -3,7 +3,6 @@
 // std
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <memory>
 #include <type_traits>
 #include <utility>
@@ -98,24 +97,6 @@ constexpr void clearFlag(T& value, T flag) noexcept
 [[nodiscard]] constexpr std::size_t alignUp(std::size_t offset, std::size_t alignment) noexcept
 {
     return (offset + alignment - 1) & ~(alignment - 1);
-}
-
-template <typename T>
-inline void hashCombine(std::size_t& seed, const T& value) noexcept
-{
-    constexpr std::size_t goldenRatio = sizeof(std::size_t) == 8
-        ? static_cast<std::size_t>(0x9e3779b97f4a7c15ull)
-        : static_cast<std::size_t>(0x9e3779b9u);
-
-    seed ^= std::hash<T>{}(value) + goldenRatio + (seed << 6u) + (seed >> 2u);
-}
-
-template <typename... Ts> requires (sizeof...(Ts) > 0)
-[[nodiscard]] inline std::size_t hashValues(const Ts&... values) noexcept
-{
-    std::size_t seed = 0;
-    (hashCombine(seed, values), ...);
-    return seed;
 }
 
 }

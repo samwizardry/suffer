@@ -193,10 +193,14 @@ public:
     [[nodiscard]] std::vector<T>::iterator end() noexcept { return m_data.end(); }
     [[nodiscard]] std::vector<T>::const_iterator begin() const noexcept { return m_data.begin(); }
     [[nodiscard]] std::vector<T>::const_iterator end() const noexcept { return m_data.end(); }
+    [[nodiscard]] std::vector<T>::const_iterator cbegin() const noexcept { return m_data.cbegin(); }
+    [[nodiscard]] std::vector<T>::const_iterator cend() const noexcept { return m_data.cend(); }
     [[nodiscard]] std::vector<T>::reverse_iterator rbegin() noexcept { return m_data.rbegin(); }
     [[nodiscard]] std::vector<T>::reverse_iterator rend() noexcept { return m_data.rend(); }
     [[nodiscard]] std::vector<T>::const_reverse_iterator rbegin() const noexcept { return m_data.rbegin(); }
     [[nodiscard]] std::vector<T>::const_reverse_iterator rend() const noexcept { return m_data.rend(); }
+    [[nodiscard]] std::vector<T>::const_reverse_iterator crbegin() const noexcept { return m_data.crbegin(); }
+    [[nodiscard]] std::vector<T>::const_reverse_iterator crend() const noexcept { return m_data.crend(); }
 
     bool erase(THandle handle) noexcept(std::is_nothrow_move_assignable_v<T>)
     {

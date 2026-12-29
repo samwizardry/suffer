@@ -3,6 +3,7 @@
 
 // std
 #include <algorithm>
+#include <cstdint>
 #include <filesystem>
 
 // deps

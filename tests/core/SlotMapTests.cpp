@@ -1,12 +1,13 @@
 // std
+#include <algorithm>
 #include <cstdint>
 #include <type_traits>
+#include <vector>
 
 // deps
 #include <catch2/catch_test_macros.hpp>
-
-// sut
-#include <suffer/core/SlotMap.h>
+#include <suffer/core/Core.h>
+#include <suffer/core/containers/SlotMap.h>
 
 namespace {
 
@@ -56,4 +57,94 @@ TEST_CASE("SlotMap works with 64-bit handles", "[core][SlotMap]")
     REQUIRE(bodies.erase(h));
     REQUIRE_FALSE(bodies.erase(h));
     REQUIRE(bodies.empty());
+}
+
+TEST_CASE("SlotMap preserves remaining handles across swap-and-pop erasures and iteration", "[core][SlotMap]")
+{
+    suffer::core::SlotMap<TextureHandle, int> map;
+    const TextureHandle h0 = map.pushBack(10);
+    const TextureHandle h1 = map.pushBack(20);
+    const TextureHandle h2 = map.pushBack(30);
+    const TextureHandle h3 = map.pushBack(40);
+    const TextureHandle h4 = map.pushBack(50);
+
+    // Erase middle, first and last
+    REQUIRE(map.erase(h2));
+    REQUIRE(map.erase(h0));
+    REQUIRE(map.erase(h4));
+
+    CHECK(map.count() == 2);
+    CHECK_FALSE(map.isValid(h0));
+    CHECK_FALSE(map.isValid(h2));
+    CHECK_FALSE(map.isValid(h4));
+
+    REQUIRE(map.isValid(h1));
+    REQUIRE(map.isValid(h3));
+    CHECK(map.get(h1) == 20);
+    CHECK(map.get(h3) == 40);
+
+    std::vector<int> values(map.begin(), map.end());
+    std::sort(values.begin(), values.end());
+    CHECK(values == std::vector<int>{ 20, 40 });
+}
+
+TEST_CASE("SlotMap clear invalidates all handles and reuses slots", "[core][SlotMap]")
+{
+    suffer::core::SlotMap<TextureHandle, int> map;
+    map.reserve(16);
+    CHECK(map.capacity() >= 16);
+
+    const TextureHandle h1 = map.emplaceBack(1);
+    const TextureHandle h2 = map.emplaceBack(2);
+    const TextureHandle h3 = map.emplaceBack(3);
+    const std::uint32_t slotsBeforeClear = map.slotCount();
+
+    map.clear();
+    CHECK(map.empty());
+    CHECK(map.count() == 0);
+    CHECK_FALSE(map.isValid(h1));
+    CHECK_FALSE(map.isValid(h2));
+    CHECK_FALSE(map.isValid(h3));
+    CHECK(map.tryGet(h1) == nullptr);
+
+    const TextureHandle n1 = map.emplaceBack(101);
+    const TextureHandle n2 = map.emplaceBack(102);
+    const TextureHandle n3 = map.emplaceBack(103);
+
+    CHECK(map.slotCount() == slotsBeforeClear);
+    CHECK(map.get(n1) == 101);
+    CHECK(map.get(n2) == 102);
+    CHECK(map.get(n3) == 103);
+    CHECK_FALSE(map.isValid(h1));
+}
+
+TEST_CASE("SlotMap supports move-only types and generation wrap-around", "[core][SlotMap]")
+{
+    // Move-only payload across swap-and-pop
+    {
+        suffer::core::SlotMap<TextureHandle, suffer::core::Scope<int>> map;
+        const TextureHandle h1 = map.pushBack(suffer::core::createScope<int>(10));
+        const TextureHandle h2 = map.pushBack(suffer::core::createScope<int>(20));
+        const TextureHandle h3 = map.pushBack(suffer::core::createScope<int>(30));
+
+        REQUIRE(map.erase(h1));
+        REQUIRE(map.isValid(h2));
+        REQUIRE(map.isValid(h3));
+        CHECK(*map.get(h2) == 20);
+        CHECK(*map.get(h3) == 30);
+    }
+
+    // 12-bit generation wraps from 4095 -> 1 (never 0)
+    {
+        suffer::core::SlotMap<TextureHandle, int> map;
+        for (int i = 0; i < 4200; ++i)
+        {
+            const TextureHandle h = map.emplaceBack(i);
+            REQUIRE(h.isValid());
+            REQUIRE(h.generation != 0u);
+            REQUIRE(map.get(h) == i);
+            REQUIRE(map.erase(h));
+        }
+        CHECK(map.slotCount() == 1);
+    }
 }

@@ -130,7 +130,7 @@ bool DebugRenderer::ensurePipelines(const nvrhi::FramebufferInfo& fbInfo)
         return true;
     }
 
-    nvrhi::GraphicsPipelineDesc psoDesc{};
+    nvrhi::GraphicsPipelineDesc psoDesc;
     psoDesc
         .setPrimType(nvrhi::PrimitiveType::LineList)
         .setVertexShader(m_vs)

@@ -1,5 +1,6 @@
-find_package(spdlog CONFIG REQUIRED)
 find_package(directxmath CONFIG REQUIRED)
+find_package(spdlog CONFIG REQUIRED)
+find_package(xxHash CONFIG REQUIRED)
 
 add_library(suffer-core STATIC)
 
@@ -10,11 +11,17 @@ target_sources(suffer-core
         FILES
             "include/suffer/core/Assert.h"
             "include/suffer/core/Core.h"
+            "include/suffer/core/Hash.h"
             "include/suffer/core/Log.h"
             "include/suffer/core/Profile.h"
-            "include/suffer/core/SlotMap.h"
+            "include/suffer/core/Result.h"
+            "include/suffer/core/Serialization.h"
+            "include/suffer/core/StringId.h"
             "include/suffer/core/Timer.h"
             "include/suffer/core/Utils.h"
+            "include/suffer/core/Uuid.h"
+            "include/suffer/core/containers/SlotMap.h"
+            "include/suffer/core/containers/SmallVector.h"
             "include/suffer/core/events/EventBus.h"
             "include/suffer/core/events/Events.h"
             "include/suffer/core/events/EventScope.h"
@@ -26,7 +33,10 @@ target_sources(suffer-core
             "include/suffer/core/math/MathVector.h"
             "include/suffer/core/os/OS.h"
     PRIVATE
+        "src/Hash.cpp"
         "src/Log.cpp"
+        "src/StringId.cpp"
+        "src/Uuid.cpp"
 )
 
 if(WIN32)
@@ -41,6 +51,7 @@ suffer_configure_module(suffer-core
         Microsoft::DirectXMath
     PRIVATE_DEPS
         spdlog::spdlog
+        xxHash::xxhash
 )
 
 target_compile_definitions(suffer-core PUBLIC

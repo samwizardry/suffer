@@ -1,17 +1,21 @@
 #pragma once
 
+// std
 #include <cstddef>
 #include <filesystem>
 #include <string>
 #include <string_view>
 #include <unordered_map>
 
+// deps
 #include <nvrhi/nvrhi.h>
-
 #include <suffer/core/Core.h>
+#include <suffer/core/Hash.h>
 #include <suffer/rhi/RHI.h>
 
-namespace suffer::renderer::detail {
+namespace suffer::renderer {
+
+namespace detail {
 
 struct ShaderDefinition
 {
@@ -30,9 +34,7 @@ struct ShaderDefinitionHash
     }
 };
 
-} // namespace suffer::renderer::detail
-
-namespace suffer::renderer {
+}
 
 class ShaderFactory
 {
@@ -60,4 +62,4 @@ private:
     ShaderFactory(nvrhi::IDevice& device, rhi::IShaderCompiler& shaderCompiler, std::filesystem::path basePath, bool debug);
 };
 
-} // namespace suffer::renderer
+}

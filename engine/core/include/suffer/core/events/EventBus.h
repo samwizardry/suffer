@@ -74,10 +74,10 @@ struct HandlerTraits<void (TClass::*)(const TEvent&) noexcept> { using EventType
 template<typename TFunc>
 struct DeducedEvent {};
 
-template<typename TFunc> requires requires { HandlerTraits<decltype(&TFunc::operator())>::EventType; }
+template<typename TFunc> requires requires { typename HandlerTraits<decltype(&TFunc::operator())>::EventType; }
 struct DeducedEvent<TFunc>
 {
-    using Type = HandlerTraits<decltype(&TFunc::operator())>::EventType;
+    using Type = typename HandlerTraits<decltype(&TFunc::operator())>::EventType;
 };
 
 template<typename TEvent>

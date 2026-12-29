@@ -4,9 +4,10 @@
   "version-semver": "0.1.0",
   "default-features": [],
   "dependencies": [
-    "spdlog",
     "directxmath",
-    "entt"
+    "entt",
+    "spdlog",
+    "xxhash"
   ],
   "features": {
     "tests": {
