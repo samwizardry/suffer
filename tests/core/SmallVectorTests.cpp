@@ -28,7 +28,6 @@ struct Tracked
         : value{ v }
     {
         ++alive;
-
     }
 
     Tracked(const Tracked& other) noexcept
@@ -79,6 +78,7 @@ struct Tracked
 struct alignas(64) OverAligned
 {
     std::uint64_t data{ 0 };
+    std::uint64_t padding[7]{};
 };
 
 }
@@ -185,7 +185,7 @@ TEST_CASE("SmallVector copy and move cover all inline/heap combinations", "[core
         CHECK(movedFromInline.isInline());
         CHECK(movedFromInline.size() == 2);
         CHECK(movedFromInline[1].value == 20);
-        CHECK(copyInline.empty());
+        CHECK(copyInline.empty()); // NOLINT(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
 
         // Move heap -> heap (steals pointer with 0 element moves)
         const int movesBefore = Tracked::moves;
@@ -193,8 +193,8 @@ TEST_CASE("SmallVector copy and move cover all inline/heap combinations", "[core
         SmallVector<Tracked, 3> movedFromHeap{ std::move(copyHeap) };
         CHECK(movedFromHeap.data() == oldData);
         CHECK(Tracked::moves == movesBefore);
-        CHECK(copyHeap.isInline());
-        CHECK(copyHeap.empty());
+        CHECK(copyHeap.isInline()); // NOLINT(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
+        CHECK(copyHeap.empty()); // NOLINT(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
 
         // Move-assign heap = inline
         movedFromHeap = std::move(movedFromInline);

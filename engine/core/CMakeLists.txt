@@ -31,6 +31,9 @@ target_sources(suffer-core
             "include/suffer/core/math/MathMisc.h"
             "include/suffer/core/math/MathTypes.h"
             "include/suffer/core/math/MathVector.h"
+            "include/suffer/core/memory/LinearAllocator.h"
+            "include/suffer/core/memory/PoolAllocator.h"
+            "include/suffer/core/threading/SpinLock.h"
             "include/suffer/core/os/OS.h"
     PRIVATE
         "src/Hash.cpp"

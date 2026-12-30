@@ -11,6 +11,7 @@ Checks:
 
     - '-bugprone-easily-swappable-parameters'
     - '-portability-avoid-pragma-once'
+    - '-clang-analyzer-optin.core.EnumCastOutOfRange'
 
 WarningsAsErrors: ''
 HeaderFilterRegex: '.*[/\\](engine|games|apps|tests)[/\\].*'

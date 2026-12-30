@@ -1,8 +1,12 @@
 #pragma once
 
 // std
+#include <compare>
+#include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <limits>
+#include <span>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -12,195 +16,242 @@
 
 namespace suffer::core {
 
-template<typename TTag>
-struct SlotHandle
+template <typename TTag>
+class SlotHandle
 {
+public:
     static constexpr std::uint32_t IndexBits = 20;
     static constexpr std::uint32_t GenerationBits = 12;
-    static constexpr std::uint32_t MaxSlots = (1u << IndexBits) - 1u;
+    static constexpr std::uint32_t IndexMask = (1u << IndexBits) - 1u;
+    static constexpr std::uint32_t GenerationMask = (1u << GenerationBits) - 1u;
+    static constexpr std::uint32_t MaxSlots = IndexMask;
 
-    static_assert(IndexBits + GenerationBits == sizeof(std::uint32_t) * 8);
+private:
+    std::uint32_t m_bits{ 0 };
 
-    struct Slot
+public:
+    constexpr SlotHandle() noexcept = default;
+
+    constexpr SlotHandle(std::uint32_t index, std::uint32_t generation) noexcept
+        : m_bits{ ((generation & GenerationMask) << IndexBits) | (index & IndexMask) }
     {
-        std::uint32_t dataIndex : IndexBits{ 0 };
-        std::uint32_t generation : GenerationBits{ 0 };
-    };
-    static_assert(sizeof(Slot) == sizeof(std::uint32_t));
+    }
 
-    std::uint32_t index : IndexBits{ 0 };
-    std::uint32_t generation : GenerationBits{ 0 };
+    [[nodiscard]] static constexpr SlotHandle fromRaw(std::uint32_t raw) noexcept
+    {
+        SlotHandle h{};
+        h.m_bits = raw;
+        return h;
+    }
 
-    constexpr bool operator==(const SlotHandle&) const noexcept = default;
-    [[nodiscard]] constexpr bool isValid() const noexcept { return generation > 0; }
-    constexpr explicit operator bool() const noexcept { return isValid(); }
+    [[nodiscard]] constexpr std::uint32_t index() const noexcept { return m_bits & IndexMask; }
+    [[nodiscard]] constexpr std::uint32_t generation() const noexcept { return (m_bits >> IndexBits) & GenerationMask; }
+    [[nodiscard]] constexpr std::uint32_t raw() const noexcept { return m_bits; }
+
+    [[nodiscard]] constexpr bool isValid() const noexcept { return generation() != 0u; }
+    [[nodiscard]] constexpr explicit operator bool() const noexcept { return isValid(); }
+
+    [[nodiscard]] constexpr bool operator==(const SlotHandle&) const noexcept = default;
+    [[nodiscard]] constexpr auto operator<=>(const SlotHandle&) const noexcept = default;
 };
 
 static_assert(sizeof(SlotHandle<void>) == sizeof(std::uint32_t));
 
-template<typename TTag>
-struct SlotHandle64
+template <typename TTag>
+class SlotHandle64
 {
+public:
     static constexpr std::uint32_t IndexBits = 32;
     static constexpr std::uint32_t GenerationBits = 32;
     static constexpr std::uint32_t MaxSlots = std::numeric_limits<std::uint32_t>::max();
 
-    struct Slot
+private:
+    std::uint64_t m_bits{ 0 };
+
+public:
+    constexpr SlotHandle64() noexcept = default;
+
+    constexpr SlotHandle64(std::uint32_t index, std::uint32_t generation) noexcept
+        : m_bits{ (static_cast<std::uint64_t>(generation) << 32u) | static_cast<std::uint64_t>(index) }
     {
-        std::uint32_t dataIndex{ 0 };
-        std::uint32_t generation{ 0 };
-    };
-    static_assert(sizeof(Slot) == sizeof(std::uint64_t));
+    }
 
-    std::uint32_t index{ 0 };
-    std::uint32_t generation{ 0 };
+    [[nodiscard]] static constexpr SlotHandle64 fromRaw(std::uint64_t raw) noexcept
+    {
+        SlotHandle64 h{};
+        h.m_bits = raw;
+        return h;
+    }
 
-    constexpr bool operator==(const SlotHandle64&) const noexcept = default;
-    [[nodiscard]] constexpr bool isValid() const noexcept { return generation > 0; }
-    constexpr explicit operator bool() const noexcept { return isValid(); }
+    [[nodiscard]] constexpr std::uint32_t index() const noexcept { return static_cast<std::uint32_t>(m_bits); }
+    [[nodiscard]] constexpr std::uint32_t generation() const noexcept { return static_cast<std::uint32_t>(m_bits >> 32u); }
+    [[nodiscard]] constexpr std::uint64_t raw() const noexcept { return m_bits; }
+
+    [[nodiscard]] constexpr bool isValid() const noexcept { return generation() != 0u; }
+    [[nodiscard]] constexpr explicit operator bool() const noexcept { return isValid(); }
+
+    [[nodiscard]] constexpr bool operator==(const SlotHandle64&) const noexcept = default;
+    [[nodiscard]] constexpr auto operator<=>(const SlotHandle64&) const noexcept = default;
 };
 
 static_assert(sizeof(SlotHandle64<void>) == sizeof(std::uint64_t));
 
 namespace detail {
 
-template<typename T>
+template <typename T>
 struct IsSlotHandle : std::false_type {};
 
-template<typename TTag>
+template <typename TTag>
 struct IsSlotHandle<SlotHandle<TTag>> : std::true_type {};
 
-template<typename TTag>
+template <typename TTag>
 struct IsSlotHandle<SlotHandle64<TTag>> : std::true_type {};
 
-} // namespace detail
+template <typename THandle>
+struct SlotStorage;
 
-template<typename T>
+template <typename TTag>
+struct SlotStorage<SlotHandle<TTag>>
+{
+    std::uint32_t valueOrNext : SlotHandle<TTag>::IndexBits{ 0 };
+    std::uint32_t generation : SlotHandle<TTag>::GenerationBits{ 0 };
+};
+
+template <typename TTag>
+struct SlotStorage<SlotHandle64<TTag>>
+{
+    std::uint32_t valueOrNext{ 0 };
+    std::uint32_t generation{ 0 };
+};
+
+}
+
+template <typename T>
 concept SlotHandleType = detail::IsSlotHandle<T>::value;
 
-template<SlotHandleType THandle, typename T>
+template <SlotHandleType THandle, typename T>
 class SlotMap
 {
 private:
-    using Slot = typename THandle::Slot;
+    using Slot = detail::SlotStorage<THandle>;
 
     static constexpr std::uint32_t InvalidIndex = THandle::MaxSlots;
 
     std::vector<Slot> m_slots;
+    std::vector<T> m_denseData;
+    std::vector<std::uint32_t> m_denseToSlot;
     std::uint32_t m_freeHead{ InvalidIndex };
 
-    std::vector<T> m_data;
-    std::vector<std::uint32_t> m_erase;
+    static void bumpGeneration(Slot& slot) noexcept
+    {
+        ++slot.generation;
+        if (slot.generation == 0u)
+        {
+            slot.generation = 1u;
+        }
+    }
 
 public:
+    using value_type = T;
+    using handle_type = THandle;
+    using iterator = typename std::vector<T>::iterator;
+    using const_iterator = typename std::vector<T>::const_iterator;
+
     SlotMap() = default;
     ~SlotMap() = default;
 
     SlotMap(const SlotMap&) = delete;
     SlotMap& operator=(const SlotMap&) = delete;
-    SlotMap(SlotMap&& other) = delete;
-    SlotMap& operator=(SlotMap&& other) = delete;
 
-    void reserve(std::uint32_t capacity)
+    SlotMap(SlotMap&& other) noexcept
+        : m_slots{ std::move(other.m_slots) }
+        , m_denseData{ std::move(other.m_denseData) }
+        , m_denseToSlot{ std::move(other.m_denseToSlot) }
+        , m_freeHead{ std::exchange(other.m_freeHead, InvalidIndex) }
     {
-        m_slots.reserve(capacity);
-        m_data.reserve(capacity);
-        m_erase.reserve(capacity);
     }
 
-    [[nodiscard]] std::uint32_t slotCapacity() const noexcept { return static_cast<std::uint32_t>(m_slots.capacity()); }
+    SlotMap& operator=(SlotMap&& other) noexcept
+    {
+        if (this != &other)
+        {
+            m_slots = std::move(other.m_slots);
+            m_denseData = std::move(other.m_denseData);
+            m_denseToSlot = std::move(other.m_denseToSlot);
+            m_freeHead = std::exchange(other.m_freeHead, InvalidIndex);
+        }
+        return *this;
+    }
+
+    void reserve(std::uint32_t newCapacity)
+    {
+        m_slots.reserve(newCapacity);
+        m_denseData.reserve(newCapacity);
+        m_denseToSlot.reserve(newCapacity);
+    }
+
+    [[nodiscard]] std::uint32_t size() const noexcept { return static_cast<std::uint32_t>(m_denseData.size()); }
+    [[nodiscard]] std::uint32_t capacity() const noexcept { return static_cast<std::uint32_t>(m_denseData.capacity()); }
     [[nodiscard]] std::uint32_t slotCount() const noexcept { return static_cast<std::uint32_t>(m_slots.size()); }
-    [[nodiscard]] std::uint32_t capacity() const noexcept { return static_cast<std::uint32_t>(m_data.capacity()); }
-    [[nodiscard]] std::uint32_t count() const noexcept { return static_cast<std::uint32_t>(m_data.size()); }
-    [[nodiscard]] bool empty() const noexcept { return m_data.empty(); }
+    [[nodiscard]] bool empty() const noexcept { return m_denseData.empty(); }
 
     [[nodiscard]] bool isValid(THandle handle) const noexcept
     {
-        return handle.generation > 0
-            && handle.index < m_slots.size()
-            && m_slots[handle.index].generation == handle.generation;
+        const std::uint32_t idx = handle.index();
+        return handle.isValid()
+            && idx < m_slots.size()
+            && m_slots[idx].generation == handle.generation();
     }
 
-    template<typename... Args>
-    [[nodiscard]] THandle emplaceBack(Args&&... args)
+    template <typename... Args>
+    [[nodiscard]] THandle emplace(Args&&... args)
     {
         SUFFER_ASSERT(m_freeHead != InvalidIndex || m_slots.size() < InvalidIndex);
-        const auto dataIndex = static_cast<std::uint32_t>(m_data.size());
-        m_data.emplace_back(std::forward<Args>(args)...);
 
-        std::uint32_t slotIndex{};
+        const auto denseIndex = static_cast<std::uint32_t>(m_denseData.size());
+        m_denseData.emplace_back(std::forward<Args>(args)...);
 
+        std::uint32_t slotIndex = 0;
         if (m_freeHead != InvalidIndex)
         {
             slotIndex = m_freeHead;
-            m_freeHead = m_slots[m_freeHead].dataIndex;
-            m_slots[slotIndex].dataIndex = dataIndex;
+            m_freeHead = m_slots[slotIndex].valueOrNext;
+            m_slots[slotIndex].valueOrNext = denseIndex;
         }
         else
         {
             slotIndex = static_cast<std::uint32_t>(m_slots.size());
-            m_slots.push_back(Slot{ .dataIndex = dataIndex, .generation = 1u });
+            m_slots.push_back(Slot{ .valueOrNext = denseIndex, .generation = 1u });
         }
 
-        m_erase.push_back(slotIndex);
-
-        return THandle{ .index = slotIndex, .generation = m_slots[slotIndex].generation };
+        m_denseToSlot.push_back(slotIndex);
+        return THandle{ slotIndex, m_slots[slotIndex].generation };
     }
 
-    [[nodiscard]] THandle pushBack(const T& value)
-    {
-        return emplaceBack(value);
-    }
-
-    [[nodiscard]] THandle pushBack(T&& value)
-    {
-        return emplaceBack(std::move(value));
-    }
+    [[nodiscard]] THandle insert(const T& value) { return emplace(value); }
+    [[nodiscard]] THandle insert(T&& value) { return emplace(std::move(value)); }
 
     [[nodiscard]] T& get(THandle handle) noexcept
     {
         SUFFER_ASSERT(isValid(handle));
-        return m_data[m_slots[handle.index].dataIndex];
+        return m_denseData[m_slots[handle.index()].valueOrNext];
     }
 
     [[nodiscard]] const T& get(THandle handle) const noexcept
     {
         SUFFER_ASSERT(isValid(handle));
-        return m_data[m_slots[handle.index].dataIndex];
+        return m_denseData[m_slots[handle.index()].valueOrNext];
     }
 
     [[nodiscard]] T* tryGet(THandle handle) noexcept
     {
-        if (isValid(handle))
-        {
-            return &m_data[m_slots[handle.index].dataIndex];
-        }
-
-        return nullptr;
+        return isValid(handle) ? &m_denseData[m_slots[handle.index()].valueOrNext] : nullptr;
     }
 
     [[nodiscard]] const T* tryGet(THandle handle) const noexcept
     {
-        if (isValid(handle))
-        {
-            return &m_data[m_slots[handle.index].dataIndex];
-        }
-
-        return nullptr;
+        return isValid(handle) ? &m_denseData[m_slots[handle.index()].valueOrNext] : nullptr;
     }
-
-    [[nodiscard]] std::vector<T>::iterator begin() noexcept { return m_data.begin(); }
-    [[nodiscard]] std::vector<T>::iterator end() noexcept { return m_data.end(); }
-    [[nodiscard]] std::vector<T>::const_iterator begin() const noexcept { return m_data.begin(); }
-    [[nodiscard]] std::vector<T>::const_iterator end() const noexcept { return m_data.end(); }
-    [[nodiscard]] std::vector<T>::const_iterator cbegin() const noexcept { return m_data.cbegin(); }
-    [[nodiscard]] std::vector<T>::const_iterator cend() const noexcept { return m_data.cend(); }
-    [[nodiscard]] std::vector<T>::reverse_iterator rbegin() noexcept { return m_data.rbegin(); }
-    [[nodiscard]] std::vector<T>::reverse_iterator rend() noexcept { return m_data.rend(); }
-    [[nodiscard]] std::vector<T>::const_reverse_iterator rbegin() const noexcept { return m_data.rbegin(); }
-    [[nodiscard]] std::vector<T>::const_reverse_iterator rend() const noexcept { return m_data.rend(); }
-    [[nodiscard]] std::vector<T>::const_reverse_iterator crbegin() const noexcept { return m_data.crbegin(); }
-    [[nodiscard]] std::vector<T>::const_reverse_iterator crend() const noexcept { return m_data.crend(); }
 
     bool erase(THandle handle) noexcept(std::is_nothrow_move_assignable_v<T>)
     {
@@ -209,53 +260,70 @@ public:
             return false;
         }
 
-        Slot& slotToErase = m_slots[handle.index];
+        const std::uint32_t slotIndex = handle.index();
+        Slot& slot = m_slots[slotIndex];
 
-        const std::uint32_t dataIndex = slotToErase.dataIndex;
-        const auto lastDataIndex = static_cast<std::uint32_t>(m_data.size() - 1u);
+        const std::uint32_t denseIndex = slot.valueOrNext;
+        const auto lastDenseIndex = static_cast<std::uint32_t>(m_denseData.size() - 1u);
 
-        if (dataIndex != lastDataIndex)
+        if (denseIndex != lastDenseIndex)
         {
-            const std::uint32_t movedSlotIndex = m_erase[lastDataIndex];
-            m_data[dataIndex] = std::move(m_data[lastDataIndex]);
-            m_erase[dataIndex] = movedSlotIndex;
-            m_slots[movedSlotIndex].dataIndex = dataIndex;
+            const std::uint32_t movedSlotIndex = m_denseToSlot[lastDenseIndex];
+            m_denseData[denseIndex] = std::move(m_denseData[lastDenseIndex]);
+            m_denseToSlot[denseIndex] = movedSlotIndex;
+            m_slots[movedSlotIndex].valueOrNext = denseIndex;
         }
 
-        m_data.pop_back();
-        m_erase.pop_back();
+        m_denseData.pop_back();
+        m_denseToSlot.pop_back();
 
-        ++slotToErase.generation;
-        if (slotToErase.generation == 0)
-        {
-            slotToErase.generation = 1u;
-        }
-
-        slotToErase.dataIndex = m_freeHead;
-        m_freeHead = handle.index;
-
+        bumpGeneration(slot);
+        slot.valueOrNext = m_freeHead;
+        m_freeHead = slotIndex;
         return true;
     }
 
     void clear() noexcept
     {
-        for (const std::uint32_t slotIndex : m_erase)
+        for (const std::uint32_t slotIndex : m_denseToSlot)
         {
             Slot& slot = m_slots[slotIndex];
-
-            ++slot.generation;
-            if (slot.generation == 0)
-            {
-                slot.generation = 1u;
-            }
-
-            slot.dataIndex = m_freeHead;
+            bumpGeneration(slot);
+            slot.valueOrNext = m_freeHead;
             m_freeHead = slotIndex;
         }
 
-        m_data.clear();
-        m_erase.clear();
+        m_denseData.clear();
+        m_denseToSlot.clear();
     }
+
+    [[nodiscard]] std::span<T> values() noexcept { return m_denseData; }
+    [[nodiscard]] std::span<const T> values() const noexcept { return m_denseData; }
+
+    [[nodiscard]] iterator begin() noexcept { return m_denseData.begin(); }
+    [[nodiscard]] iterator end() noexcept { return m_denseData.end(); }
+    [[nodiscard]] const_iterator begin() const noexcept { return m_denseData.begin(); }
+    [[nodiscard]] const_iterator end() const noexcept { return m_denseData.end(); }
+    [[nodiscard]] const_iterator cbegin() const noexcept { return m_denseData.cbegin(); }
+    [[nodiscard]] const_iterator cend() const noexcept { return m_denseData.cend(); }
 };
 
 }
+
+template <typename TTag>
+struct std::hash<suffer::core::SlotHandle<TTag>> // NOLINT(bugprone-std-namespace-modification)
+{
+    [[nodiscard]] std::size_t operator()(suffer::core::SlotHandle<TTag> h) const noexcept
+    {
+        return static_cast<std::size_t>(h.raw());
+    }
+};
+
+template <typename TTag>
+struct std::hash<suffer::core::SlotHandle64<TTag>> // NOLINT(bugprone-std-namespace-modification)
+{
+    [[nodiscard]] std::size_t operator()(suffer::core::SlotHandle64<TTag> h) const noexcept
+    {
+        return static_cast<std::size_t>(h.raw());
+    }
+};
