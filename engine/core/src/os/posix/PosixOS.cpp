@@ -3,16 +3,43 @@
 
 // std
 #include <time.h>
+#include <algorithm>
 #include <cerrno>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <string>
+#include <string_view>
+#include <thread>
 
 // deps
+#include <pthread.h>
 #include <unistd.h>
 
 namespace suffer::core::os {
+
+std::uint32_t getLogicalCoreCount() noexcept
+{
+    const unsigned int count = std::thread::hardware_concurrency();
+    return count > 0u ? static_cast<std::uint32_t>(count) : 1u;
+}
+
+void setCurrentThreadName(std::string_view name) noexcept
+{
+    if (name.empty())
+    {
+        return;
+    }
+
+    // Linux pthread_setname_np allows up to 15 chars + null terminator
+    char buffer[16]{};
+    const std::size_t copyLen = std::min<std::size_t>(name.size(), 15u);
+    std::memcpy(buffer, name.data(), copyLen);
+    buffer[copyLen] = '\0';
+    (void)::pthread_setname_np(::pthread_self(), buffer);
+}
 
 std::filesystem::path getExecutableDirectory()
 {

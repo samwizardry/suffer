@@ -1,5 +1,6 @@
 // std
 #include <filesystem>
+#include <thread>
 
 // deps
 #include <catch2/catch_test_macros.hpp>
@@ -20,4 +21,17 @@ TEST_CASE("core::os returns valid executable directory and sleeps accurately", "
 
     REQUIRE(end >= target);
     REQUIRE((end - target) < 0.010);
+}
+
+TEST_CASE("core::os reports logical cores and sets thread name safely", "[core][os]")
+{
+    CHECK(suffer::core::os::getLogicalCoreCount() >= 1u);
+
+    std::thread worker([]()
+        {
+            suffer::core::os::setCurrentThreadName("SufferWorker0");
+            suffer::core::os::setCurrentThreadName("VeryLongThreadNameExceedingLinux15CharLimit");
+            suffer::core::os::setCurrentThreadName("");
+        });
+    worker.join();
 }

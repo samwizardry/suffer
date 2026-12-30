@@ -2,8 +2,11 @@
 #include <suffer/core/os/OS.h>
 
 // std
+#include <cstdint>
 #include <filesystem>
 #include <string>
+#include <string_view>
+#include <thread>
 
 // deps
 #include <windows.h>
@@ -46,6 +49,30 @@ struct ThreadLocalWaitableTimer
     ThreadLocalWaitableTimer& operator=(ThreadLocalWaitableTimer&&) = delete;
 };
 
+}
+
+std::uint32_t getLogicalCoreCount() noexcept
+{
+    const unsigned int count = std::thread::hardware_concurrency();
+    return count > 0u ? static_cast<std::uint32_t>(count) : 1u;
+}
+
+void setCurrentThreadName(std::string_view name) noexcept
+{
+    if (name.empty())
+    {
+        return;
+    }
+
+    const std::string_view clamped = name.substr(0, 127);
+    wchar_t wideName[128]{};
+    const int written = MultiByteToWideChar(
+        CP_UTF8, 0, clamped.data(), static_cast<int>(clamped.size()), wideName, 127);
+    if (written > 0)
+    {
+        wideName[written] = L'\0';
+        (void)SetThreadDescription(GetCurrentThread(), wideName);
+    }
 }
 
 std::filesystem::path getExecutableDirectory()

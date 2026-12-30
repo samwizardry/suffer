@@ -35,9 +35,12 @@ target_sources(suffer-core
             "include/suffer/core/math/MathVector.h"
             "include/suffer/core/memory/LinearAllocator.h"
             "include/suffer/core/memory/PoolAllocator.h"
+            "include/suffer/core/threading/JobSystem.h"
             "include/suffer/core/threading/SpinLock.h"
+            "include/suffer/core/threading/WorkStealingDeque.h"
             "include/suffer/core/os/OS.h"
     PRIVATE
+        "src/threading/JobSystem.cpp"
         "src/Hash.cpp"
         "src/Log.cpp"
         "src/StringId.cpp"

@@ -8,6 +8,7 @@ target_sources(suffer-core-tests
         "core/CoreTests.cpp"
         "core/EventBusTests.cpp"
         "core/HashTests.cpp"
+        "core/JobSystemTests.cpp"
         "core/LinearAllocatorTests.cpp"
         "core/LogTests.cpp"
         "core/MathTests.cpp"
@@ -24,9 +25,12 @@ target_sources(suffer-core-tests
         "core/TimerTests.cpp"
         "core/UtilsTests.cpp"
         "core/UuidTests.cpp"
+        "core/WorkStealingDequeTests.cpp"
+        "simulation/SystemsTests.cpp"
 )
 
 suffer_configure_test(suffer-core-tests
     DEPS
         suffer::core
+        suffer::simulation
 )
