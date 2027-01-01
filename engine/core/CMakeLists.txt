@@ -10,6 +10,7 @@ target_sources(suffer-core
         BASE_DIRS include
         FILES
             "include/suffer/core/Assert.h"
+            "include/suffer/core/CommandLineArgs.h"
             "include/suffer/core/Core.h"
             "include/suffer/core/Hash.h"
             "include/suffer/core/Log.h"
@@ -40,6 +41,7 @@ target_sources(suffer-core
             "include/suffer/core/threading/WorkStealingDeque.h"
             "include/suffer/core/os/OS.h"
     PRIVATE
+        "src/CommandLineArgs.cpp"
         "src/threading/JobSystem.cpp"
         "src/Hash.cpp"
         "src/Log.cpp"

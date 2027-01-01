@@ -1,7 +1,10 @@
-### Assertions
+## Assertions
 
-| Макрос | В `Debug` / `Development` | В `Shipping` |
-|---|---|---|
-| `SUFFER_ASSERT(x)` | Проверяет `x`, при `false` → лог + брейк | **Ничего** (`x` НЕ вычисляется) |
-| `SUFFER_VERIFY(f())` | Вызывает `f()`, при `false` → лог + брейк | **Вызывает `f()`** без проверки |
-| `SUFFER_UNREACHABLE()` | Всегда → лог + брейк | Подсказка оптимизатору выкинуть ветку |
+### SUFFER_ASSERT
+`SUFFER_ASSERT(x)` - для debug / development сборок проверяет `x`, при `false` -> лог + брейк. Для shipping вырезается (`x` НЕ вычисляется).
+
+### SUFFER_VERIFY 
+`SUFFER_VERIFY(f())` - для debug / development сборок вызывает `f()`, при `false` -> лог + брейк. Для shipping вызывает `f()` без проверки.
+
+### SUFFER_UNREACHABLE
+`SUFFER_UNREACHABLE()` - для debug / development сборок всегда вызывает лог + брейк. Для shipping подсказка оптимизатору обрезать ветку.

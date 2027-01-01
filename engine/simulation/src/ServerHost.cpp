@@ -11,6 +11,8 @@
 #include <suffer/core/Profile.h>
 #include <suffer/core/os/OS.h>
 #include <suffer/simulation/ISimulation.h>
+#include <suffer/simulation/SimulationContext.h>
+#include <suffer/simulation/SimulationTime.h>
 
 // target
 #include "Constants.h"
@@ -27,17 +29,22 @@ ServerHost::~ServerHost()
     m_simulation = nullptr;
 }
 
-void ServerHost::run(const ServerHostConfig& config)
+int ServerHost::run(SimulationContext& context, const ServerHostConfig& config)
 {
     SUFFER_PROFILE_THREAD("ServerSimThread");
 
     SUFFER_ASSERT(config.fixedDt > 0.0);
     if (config.fixedDt <= 0.0)
     {
-        return;
+        return 1;
     }
 
     m_stopRequested.store(false, std::memory_order_relaxed);
+
+    if (!m_simulation->onInit(context))
+    {
+        return 1;
+    }
 
     SUFFER_LOG_INFO(ServerHostLogCategory, "Server started (fixedDt={:.4f}s, maxTicks={}).",
         config.fixedDt, config.maxTicks);
@@ -49,10 +56,18 @@ void ServerHost::run(const ServerHostConfig& config)
     {
         ++tick;
         const double tickStart = core::os::nowSeconds();
+        const SimulationTime time
+        {
+            .tick{ tick },
+            .fixedDt{ config.fixedDt },
+            .totalSeconds{ static_cast<double>(tick) * config.fixedDt }
+        };
+
+        m_simulation->getWorld().getTime() = time;
 
         {
             SUFFER_PROFILE_ZONE_N("ServerHost::FixedUpdate");
-            m_simulation->fixedUpdate(tick, config.fixedDt);
+            m_simulation->fixedUpdate(time);
         }
 
         const double tickDuration = core::os::nowSeconds() - tickStart;
@@ -94,7 +109,10 @@ void ServerHost::run(const ServerHostConfig& config)
         SUFFER_PROFILE_FRAME_N("ServerTick");
     }
 
+    m_simulation->onShutdown();
+
     SUFFER_LOG_INFO(ServerHostLogCategory, "Server stopped cleanly after {} ticks.", tick);
+    return 0;
 }
 
 void ServerHost::requestStop() noexcept

@@ -21,8 +21,7 @@ CameraController::CameraController(suffer::simulation::Entity camera)
 
 void CameraController::update(suffer::client::ClientContext& context, float deltaTime)
 {
-    auto& registry = context.world.getRegistry();
-    if (!registry.valid(m_camera))
+    if (!context.world.isValid(m_camera))
     {
         return;
     }
@@ -30,7 +29,7 @@ void CameraController::update(suffer::client::ClientContext& context, float delt
     const auto& keyboard = context.platform.getKeyboard();
     const auto& mouse = context.platform.getMouse();
 
-    auto& transform = registry.get<suffer::simulation::TransformComponent>(m_camera);
+    auto& transform = context.world.get<suffer::simulation::TransformComponent>(m_camera);
     suffer::math::vec rotation = suffer::math::loadFloat4(&transform.rotation);
 
     if (mouse.relativeModeEnabled)

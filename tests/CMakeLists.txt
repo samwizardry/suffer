@@ -5,6 +5,7 @@ add_executable(suffer-core-tests)
 
 target_sources(suffer-core-tests
     PRIVATE
+        "core/CommandLineArgsTests.cpp"
         "core/CoreTests.cpp"
         "core/EventBusTests.cpp"
         "core/HashTests.cpp"
@@ -27,6 +28,7 @@ target_sources(suffer-core-tests
         "core/UuidTests.cpp"
         "core/WorkStealingDequeTests.cpp"
         "simulation/SystemsTests.cpp"
+        "simulation/WorldTests.cpp"
 )
 
 suffer_configure_test(suffer-core-tests

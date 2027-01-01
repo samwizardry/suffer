@@ -5,6 +5,8 @@
 
 namespace suffer::client {
 
+
+
 struct CameraComponent
 {
     float fovY{ math::toRadians(70.f) }; // Angle around the y-axis, in radians.

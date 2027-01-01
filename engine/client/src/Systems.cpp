@@ -6,8 +6,8 @@
 
 // deps
 #include <suffer/core/math/Math.h>
-#include <suffer/simulation/World.h>
 #include <suffer/simulation/Components.h>
+#include <suffer/simulation/World.h>
 #include <suffer/renderer/RenderView.h>
 #include <suffer/client/Components.h>
 
@@ -15,7 +15,7 @@ namespace suffer::client {
 
 void updateCameras(simulation::World& world, float aspectRatio)
 {
-    auto view = world.getRegistry().view<
+    auto view = world.view<
         const simulation::WorldTransformComponent,
         const CameraComponent,
         CameraMatricesComponent>();
@@ -54,7 +54,7 @@ void updateCameras(simulation::World& world, float aspectRatio)
 
 std::optional<renderer::RenderView> buildRenderView(const simulation::World& world)
 {
-    auto view = world.getRegistry().view<
+    auto view = world.view<
         const simulation::WorldTransformComponent,
         const CameraComponent,
         const CameraMatricesComponent>();

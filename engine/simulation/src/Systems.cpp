@@ -30,8 +30,7 @@ namespace suffer::simulation {
 
 void updateWorldTransforms(World& world)
 {
-    auto& registry = world.getRegistry();
-    auto view = registry.view<const TransformComponent, WorldTransformComponent>();
+    auto view = world.view<const TransformComponent, WorldTransformComponent>();
 
     for (const auto entity : view)
     {
@@ -42,8 +41,7 @@ void updateWorldTransforms(World& world)
 
 void updateWorldTransforms(World& world, core::JobSystem& jobs)
 {
-    auto& registry = world.getRegistry();
-    auto group = registry.group<>(entt::get<const TransformComponent, WorldTransformComponent>);
+    auto group = world.group<>(entt::get<const TransformComponent, WorldTransformComponent>);
 
     jobs.parallelFor(static_cast<std::uint32_t>(group.size()), 256u, [&group](const suffer::core::ParallelForRange& range)
         {
@@ -51,6 +49,23 @@ void updateWorldTransforms(World& world, core::JobSystem& jobs)
             {
                 auto [transform, worldTransform] = group.get<const TransformComponent, WorldTransformComponent>(group[i]);
                 computeWorldTransform(transform, worldTransform);
+            }
+        });
+}
+
+void snapshotPreviousTransforms(World& world, core::JobSystem& jobs)
+{
+    auto group = world.group<>(entt::get<const TransformComponent, PreviousTransformComponent>);
+
+    jobs.parallelFor(static_cast<std::uint32_t>(group.size()), 256u, [&group](const suffer::core::ParallelForRange& range)
+        {
+            for (std::uint32_t i = range.begin; i < range.end; ++i)
+            {
+                auto [transform, prevTransform] = group.get<const TransformComponent, PreviousTransformComponent>(group[i]);
+
+                prevTransform.position = transform.position;
+                prevTransform.rotation = transform.rotation;
+                prevTransform.scale = transform.scale;
             }
         });
 }

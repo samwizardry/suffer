@@ -23,17 +23,16 @@ bool Game::onInit(suffer::client::ClientContext& context)
 {
     SUFFER_LOG_INFO(BombermanLogCategory, "Initializing Bomberman...");
 
-    auto& registry = context.world.getRegistry();
-    m_camera = registry.create();
+    m_camera = context.world.createEntity();
 
-    auto& transform = registry.emplace<suffer::simulation::TransformComponent>(m_camera);
+    auto& transform = context.world.emplace<suffer::simulation::TransformComponent>(m_camera);
     transform.position.z = 5.0f;
 
-    registry.emplace<suffer::simulation::WorldTransformComponent>(m_camera);
-    auto& camera = registry.emplace<suffer::client::CameraComponent>(m_camera);
+    context.world.emplace<suffer::simulation::WorldTransformComponent>(m_camera);
+    auto& camera = context.world.emplace<suffer::client::CameraComponent>(m_camera);
     camera.isPrimary = true;
 
-    registry.emplace<suffer::client::CameraMatricesComponent>(m_camera);
+    context.world.emplace<suffer::client::CameraMatricesComponent>(m_camera);
 
     m_cameraController = suffer::core::createScope<CameraController>(m_camera);
 

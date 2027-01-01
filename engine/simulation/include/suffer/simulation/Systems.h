@@ -8,5 +8,6 @@ namespace suffer::simulation {
 
 void updateWorldTransforms(World& world);
 void updateWorldTransforms(World& world, core::JobSystem& jobs);
+void snapshotPreviousTransforms(World& world, core::JobSystem& jobs);
 
 }

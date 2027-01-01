@@ -64,6 +64,24 @@ public:
     }
 };
 
+struct LogGuard
+{
+    explicit LogGuard(const LogConfig& config = {})
+    {
+        Log::init(config);
+    }
+
+    ~LogGuard()
+    {
+        Log::shutdown();
+    }
+
+    LogGuard(const LogGuard&) = delete;
+    LogGuard& operator=(const LogGuard&) = delete;
+    LogGuard(LogGuard&&) = delete;
+    LogGuard& operator=(LogGuard&&) = delete;
+};
+
 }
 
 #define SUFFER_LOG_LEVEL_VERBOSE  0

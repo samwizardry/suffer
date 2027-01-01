@@ -6,6 +6,7 @@
 
 // deps
 #include <suffer/simulation/ISimulation.h>
+#include <suffer/simulation/SimulationContext.h>
 
 namespace suffer::simulation {
 
@@ -30,7 +31,7 @@ public:
     ServerHost(ServerHost&&) = delete;
     ServerHost& operator=(ServerHost&&) = delete;
 
-    void run(const ServerHostConfig& config = {});
+    [[nodiscard]] int run(SimulationContext& context, const ServerHostConfig& config = {});
     void requestStop() noexcept;
     [[nodiscard]] bool isStopRequested() const noexcept;
 };

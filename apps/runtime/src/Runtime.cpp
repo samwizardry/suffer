@@ -1,9 +1,11 @@
 // std
+#include <array>
 #include <filesystem>
 #include <string_view>
 
 // deps
 #include <suffer/core/Core.h>
+#include <suffer/core/CommandLineArgs.h>
 #include <suffer/core/Log.h>
 #include <suffer/core/os/OS.h>
 #include <suffer/core/events/EventBus.h>
@@ -25,33 +27,13 @@
 #error "No SUFFER_GAME_* macro defined!"
 #endif
 
-// target
-#include "Constants.h"
-
 #ifdef SUFFER_WITH_D3D12
 SUFFER_D3D12_AGILITY_EXPORTS;
 #endif
 
 namespace {
 
-struct LogGuard
-{
-public:
-    explicit LogGuard(const suffer::core::LogConfig& config = {})
-    {
-        suffer::core::Log::init(config);
-    }
-
-    ~LogGuard()
-    {
-        suffer::core::Log::shutdown();
-    }
-
-    LogGuard(const LogGuard&) = delete;
-    LogGuard& operator=(const LogGuard&) = delete;
-    LogGuard(LogGuard&&) = delete;
-    LogGuard& operator=(LogGuard&&) = delete;
-};
+inline constexpr suffer::core::LogCategory RuntimeLogCategory{ .name = "Runtime" };
 
 struct LaunchArgs
 {
@@ -62,28 +44,26 @@ struct LaunchArgs
 
 LaunchArgs parseArgs(int argc, char** argv)
 {
-    LaunchArgs args{};
+    const auto cli = suffer::core::CommandLineArgs::parse(argc, argv);
 
-    for (int i = 1; i < argc; ++i)
+    constexpr std::array<std::string_view, 3> knownOptions{ "shaders", "gpu-validation", "no-vsync" };
+    for (const std::string_view unknown : cli.getUnknownOptions(knownOptions))
     {
-        const std::string_view arg{ argv[i] };
+        SUFFER_LOG_WARN(RuntimeLogCategory, "Unknown CLI argument: '--{}'", unknown);
+    }
 
-        if (arg.starts_with("--shaders="))
-        {
-            args.shaderDirectory = arg.substr(std::string_view{ "--shaders=" }.size());
-        }
-        else if (arg == "--gpu-validation")
-        {
-            args.enableGpuValidation = true;
-        }
-        else if (arg == "--no-vsync")
-        {
-            args.vsyncEnabled = false;
-        }
-        else
-        {
-            SUFFER_LOG_WARN(RuntimeLogCategory, "Unknown CLI argument: '{}'", arg);
-        }
+    LaunchArgs args{};
+    if (const auto shaders = cli.getString("shaders"))
+    {
+        args.shaderDirectory = *shaders;
+    }
+    if (cli.hasFlag("gpu-validation"))
+    {
+        args.enableGpuValidation = true;
+    }
+    if (cli.hasFlag("no-vsync"))
+    {
+        args.vsyncEnabled = false;
     }
 
     if (args.shaderDirectory.empty())
@@ -150,8 +130,15 @@ suffer::core::Scope<suffer::client::IApplication> createApplication()
 
 int main(int argc, char** argv)
 {
-    const LogGuard logGuard{ { .appName = "runtime" } };
-    const LaunchArgs args = parseArgs(argc, argv);
+    const suffer::core::LogGuard logGuard
+    {
+        suffer::core::LogConfig
+        {
+            .appName = "runtime"
+        }
+    };
+
+    const LaunchArgs args{ parseArgs(argc, argv) };
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Initializing runtime...");
 
@@ -218,7 +205,7 @@ int main(int argc, char** argv)
 
     if (result != 0)
     {
-        suffer::platform::showFatalErrorDialog("Suffer - Fatal Error", "Something went wrong while running!");
+        failStartup("Something went wrong while running!");
     }
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Shutting down runtime...");
