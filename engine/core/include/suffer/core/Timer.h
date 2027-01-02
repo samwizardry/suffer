@@ -28,7 +28,7 @@ public:
 
     void tick() noexcept
     {
-        const auto now = os::nowSeconds();
+        const double now = os::nowSeconds();
 
         m_elapsedSinceLastTick = std::max(0.0, now - m_lastTime);
         m_elapsedTotal = std::max(0.0, now - m_startTime);

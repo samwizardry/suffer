@@ -9,6 +9,7 @@
 #include <suffer/core/Log.h>
 #include <suffer/core/os/OS.h>
 #include <suffer/core/events/EventBus.h>
+#include <suffer/core/threading/JobSystem.h>
 
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
@@ -130,13 +131,7 @@ suffer::core::Scope<suffer::client::IApplication> createApplication()
 
 int main(int argc, char** argv)
 {
-    const suffer::core::LogGuard logGuard
-    {
-        suffer::core::LogConfig
-        {
-            .appName = "runtime"
-        }
-    };
+    const suffer::core::LogGuard logGuard{ { .appName = "runtime" } };
 
     const LaunchArgs args{ parseArgs(argc, argv) };
 
@@ -145,6 +140,10 @@ int main(int argc, char** argv)
     SUFFER_LOG_INFO(RuntimeLogCategory, "Creating event bus.");
     suffer::core::Scope<suffer::core::EventBus> eventBus = suffer::core::createScope<suffer::core::EventBus>();
     SUFFER_LOG_INFO(RuntimeLogCategory, "Event bus created.");
+
+    SUFFER_LOG_INFO(RuntimeLogCategory, "Creating job system.");
+    suffer::core::Scope<suffer::core::JobSystem> jobs = suffer::core::JobSystem::create();
+    SUFFER_LOG_INFO(RuntimeLogCategory, "Job system created.");
 
     SUFFER_LOG_INFO(RuntimeLogCategory, "Creating platform.");
     suffer::core::Scope<suffer::platform::IPlatform> platform = suffer::platform::createPlatform(*eventBus);
@@ -194,12 +193,14 @@ int main(int argc, char** argv)
         return failStartup("Failed to create an application!");
     }
 
-    suffer::client::ClientHostDesc hostDesc{};
-    hostDesc.shaderDirectory = args.shaderDirectory;
-    hostDesc.enableShaderDebug = SUFFER_ENABLE_SHADER_DEBUG;
+    suffer::client::ClientHostDesc hostDesc{
+        .shaderDirectory{ args.shaderDirectory },
+        .enableShaderDebug{ SUFFER_ENABLE_SHADER_DEBUG },
+        .loopConfig{}
+    };
 
     suffer::core::Scope<suffer::client::ClientHost> host = suffer::core::createScope<suffer::client::ClientHost>(
-        hostDesc, *eventBus, *platform, *window, *renderDevice, *shaderCompiler, *app);
+        hostDesc, *eventBus, *jobs, *platform, *window, *renderDevice, *shaderCompiler, *app);
 
     const int result = host->run();
 
@@ -216,6 +217,7 @@ int main(int argc, char** argv)
     renderDevice.reset();
     window.reset();
     platform.reset();
+    jobs.reset();
     eventBus.reset();
 
     return result;

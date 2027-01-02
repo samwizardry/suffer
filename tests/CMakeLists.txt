@@ -36,3 +36,18 @@ suffer_configure_test(suffer-core-tests
         suffer::core
         suffer::simulation
 )
+
+if(SUFFER_BUILD_CLIENT)
+    add_executable(suffer-client-tests)
+
+    target_sources(suffer-client-tests
+        PRIVATE
+            "client/ClientSystemsTests.cpp"
+            "client/FixedTimestepTests.cpp"
+    )
+
+    suffer_configure_test(suffer-client-tests
+        DEPS
+            suffer::client
+    )
+endif()

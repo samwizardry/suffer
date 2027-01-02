@@ -2,7 +2,6 @@
 #include <suffer/client/ClientHost.h>
 
 // std
-#include <algorithm>
 #include <cstdint>
 #include <filesystem>
 
@@ -13,7 +12,9 @@
 #include <suffer/core/events/EventBus.h>
 #include <suffer/core/events/Events.h>
 #include <suffer/core/events/EventScope.h>
+#include <suffer/core/threading/JobSystem.h>
 #include <suffer/core/math/Math.h>
+#include <suffer/simulation/SimulationTime.h>
 #include <suffer/simulation/Systems.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
@@ -22,11 +23,13 @@
 #include <suffer/renderer/Renderer2D.h>
 #include <suffer/renderer/ShaderFactory.h>
 #include <suffer/client/ClientContext.h>
+#include <suffer/client/FixedTimestep.h>
 #include <suffer/client/IApplication.h>
+#include <suffer/client/RenderTime.h>
+#include <suffer/client/Systems.h>
 
 // target
 #include "Constants.h"
-#include "Systems.h"
 
 namespace {
 
@@ -61,6 +64,7 @@ namespace suffer::client {
 
 ClientHost::ClientHost(const ClientHostDesc& desc,
     core::EventBus& eventBus,
+    core::JobSystem& jobs,
     platform::IPlatform& platform,
     platform::IWindow& window,
     rhi::IRenderDevice& renderDevice,
@@ -68,6 +72,7 @@ ClientHost::ClientHost(const ClientHostDesc& desc,
     IApplication& app)
     : m_desc{ desc }
     , m_eventBus{ &eventBus }
+    , m_jobs{ &jobs }
     , m_platform{ &platform }
     , m_window{ &window }
     , m_renderDevice{ &renderDevice }
@@ -96,9 +101,9 @@ int ClientHost::run()
         return 1;
     }
 
-    ClientContext clientContext
-    {
+    ClientContext clientContext{
         .eventBus = *m_eventBus,
+        .jobs = *m_jobs,
         .platform = *m_platform,
         .window = *m_window,
         .world = m_world
@@ -110,8 +115,9 @@ int ClientHost::run()
     }
 
     int exitCode = 0;
-
     core::Timer timer{};
+    detail::FixedTimestep timestep{ m_desc.loopConfig };
+
     timer.start();
 
     while (!m_platform->shouldClose())
@@ -120,7 +126,6 @@ int ClientHost::run()
             SUFFER_PROFILE_ZONE_N("ClientHost::Frame");
 
             timer.tick();
-            const float deltaTime{ std::min(timer.deltaF(), 0.1f) };
 
             {
                 SUFFER_PROFILE_ZONE_N("ClientHost::Events");
@@ -128,15 +133,27 @@ int ClientHost::run()
                 m_eventBus->dispatch();
             }
 
+            RenderTime renderTime;
+
+            {
+                SUFFER_PROFILE_ZONE_N("ClientHost::FixedUpdate");
+                renderTime = timestep.advance(timer.delta(), [&](const simulation::SimulationTime& simTime)
+                    {
+                        simulation::snapshotPreviousTransforms(m_world, *m_jobs);
+                        m_world.getTime() = simTime;
+                        m_app->onFixedUpdate(clientContext, simTime);
+                    });
+            }
+
             {
                 SUFFER_PROFILE_ZONE_N("ClientHost::Update");
-                m_app->onUpdate(clientContext, deltaTime);
-                m_app->onFixedUpdate(clientContext);
+                m_app->onUpdate(clientContext, renderTime);
             }
 
             {
                 SUFFER_PROFILE_ZONE_N("ClientHost::TransformsAndCameras");
-                simulation::updateWorldTransforms(m_world);
+                simulation::updateWorldTransforms(m_world, *m_jobs);
+                updateInterpolatedTransforms(m_world, renderTime.interpolationAlpha, *m_jobs);
                 updateCameras(m_world, m_aspectRatio);
             }
 

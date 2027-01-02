@@ -8,12 +8,14 @@ target_sources(suffer-client
             "include/suffer/client/ClientContext.h"
             "include/suffer/client/ClientHost.h"
             "include/suffer/client/Components.h"
+            "include/suffer/client/FixedTimestep.h"
             "include/suffer/client/IApplication.h"
+            "include/suffer/client/RenderTime.h"
+            "include/suffer/client/Systems.h"
     PRIVATE
-        "src/Constants.h"
-        "src/Systems.h"
-        "src/Systems.cpp"
         "src/ClientHost.cpp"
+        "src/Constants.h"
+        "src/Systems.cpp"
 )
 
 suffer_configure_module(suffer-client

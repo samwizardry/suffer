@@ -6,9 +6,11 @@
 #include <suffer/core/Log.h>
 #include <suffer/simulation/World.h>
 #include <suffer/simulation/Components.h>
+#include <suffer/simulation/SimulationTime.h>
 #include <suffer/platform/Input.h>
 #include <suffer/client/ClientContext.h>
 #include <suffer/client/Components.h>
+#include <suffer/client/RenderTime.h>
 
 // target
 #include "Constants.h"
@@ -29,8 +31,8 @@ bool Game::onInit(suffer::client::ClientContext& context)
     transform.position.z = 5.0f;
 
     context.world.emplace<suffer::simulation::WorldTransformComponent>(m_camera);
-    auto& camera = context.world.emplace<suffer::client::CameraComponent>(m_camera);
-    camera.isPrimary = true;
+    context.world.emplace<suffer::client::CameraComponent>(m_camera);
+    context.world.emplace<suffer::client::PrimaryCameraTagComponent>(m_camera);
 
     context.world.emplace<suffer::client::CameraMatricesComponent>(m_camera);
 
@@ -39,7 +41,7 @@ bool Game::onInit(suffer::client::ClientContext& context)
     return true;
 }
 
-void Game::onUpdate(suffer::client::ClientContext& context, float deltaTime)
+void Game::onUpdate(suffer::client::ClientContext& context, const suffer::client::RenderTime& time)
 {
     if (context.platform.getMouse().isPressed(suffer::platform::MouseButtons::Right))
     {
@@ -50,10 +52,10 @@ void Game::onUpdate(suffer::client::ClientContext& context, float deltaTime)
         context.platform.setWindowRelativeMouseMode(context.window, false);
     }
 
-    m_cameraController->update(context, deltaTime);
+    m_cameraController->update(context, time.frameDtF());
 }
 
-void Game::onFixedUpdate([[maybe_unused]] suffer::client::ClientContext& context)
+void Game::onFixedUpdate([[maybe_unused]] suffer::client::ClientContext& context, const suffer::simulation::SimulationTime& time)
 {
 }
 

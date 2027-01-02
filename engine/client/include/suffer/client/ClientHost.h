@@ -9,6 +9,7 @@
 #include <suffer/core/events/EventBus.h>
 #include <suffer/core/events/Events.h>
 #include <suffer/core/events/EventScope.h>
+#include <suffer/core/threading/JobSystem.h>
 #include <suffer/simulation/World.h>
 #include <suffer/platform/IPlatform.h>
 #include <suffer/platform/IWindow.h>
@@ -16,6 +17,7 @@
 #include <suffer/renderer/DebugRenderer.h>
 #include <suffer/renderer/Renderer2D.h>
 #include <suffer/renderer/ShaderFactory.h>
+#include <suffer/client/FixedTimestep.h>
 #include <suffer/client/IApplication.h>
 
 namespace suffer::client {
@@ -24,6 +26,8 @@ struct ClientHostDesc
 {
     std::filesystem::path shaderDirectory;
     bool enableShaderDebug = false;
+
+    ClientLoopConfig loopConfig;
 };
 
 class ClientHost
@@ -32,6 +36,7 @@ private:
     // Получаемые platform specific поля
     ClientHostDesc m_desc;
     core::EventBus* m_eventBus;
+    core::JobSystem* m_jobs;
     platform::IPlatform* m_platform;
     platform::IWindow* m_window;
     rhi::IRenderDevice* m_renderDevice;
@@ -53,6 +58,7 @@ private:
 public:
     ClientHost(const ClientHostDesc& desc,
         core::EventBus& eventBus,
+        core::JobSystem& jobs,
         platform::IPlatform& platform,
         platform::IWindow& window,
         rhi::IRenderDevice& renderDevice,

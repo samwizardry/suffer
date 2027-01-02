@@ -3,8 +3,10 @@
 // deps
 #include <suffer/core/Core.h>
 #include <suffer/simulation/World.h>
+#include <suffer/simulation/SimulationTime.h>
 #include <suffer/client/ClientContext.h>
 #include <suffer/client/IApplication.h>
+#include <suffer/client/RenderTime.h>
 
 namespace games::bm::client {
 
@@ -26,8 +28,8 @@ public:
     Game& operator=(Game&&) = delete;
 
     [[nodiscard]] bool onInit(suffer::client::ClientContext& context) override;
-    void onUpdate(suffer::client::ClientContext& context, float deltaTime) override;
-    void onFixedUpdate(suffer::client::ClientContext& context) override;
+    void onUpdate(suffer::client::ClientContext& context, const suffer::client::RenderTime& time) override;
+    void onFixedUpdate(suffer::client::ClientContext& context, const suffer::simulation::SimulationTime& time) override;
     void onShutdown(suffer::client::ClientContext& context) override;
 };
 

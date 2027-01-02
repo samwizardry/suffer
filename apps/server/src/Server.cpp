@@ -73,10 +73,7 @@ suffer::core::Scope<suffer::simulation::ISimulation> createSimulation()
 
 int main(int argc, char** argv)
 {
-    const suffer::core::LogGuard logGuard
-    {
-        suffer::core::LogConfig
-        {
+    const suffer::core::LogGuard logGuard{ {
             .appName = "server",
             .flushOnLevel = suffer::core::LogLevel::Info
         }
